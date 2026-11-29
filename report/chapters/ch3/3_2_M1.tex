@@ -4,15 +4,23 @@
 % =============================================================================
 \section{M1: Hồi quy đơn}\label{sec:M1-design}
 
-\paragraph{Câu hỏi.} Riêng dung lượng pin giải thích được bao nhiêu biến thiên của range? Mỗi kWh pin ứng với thêm bao nhiêu km?
+\paragraph{Câu hỏi.} Riêng dung lượng pin giải thích được bao nhiêu phần biến thiên của range? Mỗi kWh pin ứng với
+thêm bao nhiêu km?
 
 \paragraph{Công thức.}
 \begin{equation}\label{eq:M1}
   \range = \beta_0 + \beta_1 \cdot \pin + \varepsilon
 \end{equation}
+trong đó $\pin$ là dung lượng pin khả dụng (kWh), $\range$ tính bằng km, $\varepsilon$ là sai số.
 
-\paragraph{Biến và phép biến đổi.} \todo{Danh sách biến, biến giả, phép biến đổi}
+\paragraph{Biến và phép biến đổi.} Một biến đầu vào là \texttt{battery\_kwh}, không biến đổi. Biến mục tiêu giữ ở
+thang km vì phân phối của nó gần đối xứng (mục~\ref{sec:data-target}).
 
-\paragraph{Lý do thiết kế.} \todo{Dựa trên EDA hoặc kết quả của mô hình trước}
+\paragraph{Lý do thiết kế.} Pin là biến có tương quan với range cao nhất ($r = 0{,}88$) và hình~\ref{fig:eda-scatter}
+cho thấy quan hệ gần tuyến tính. M1 đóng vai trò mô hình cơ sở: mọi mô hình sau đều chứa pin, nên so với M1 sẽ thấy
+phần cải thiện đến từ các biến được thêm vào. Hệ số $\beta_1$ của M1 cũng là mốc để xem hệ số của pin thay đổi thế nào
+khi thêm biến (mục~\ref{sec:discussion}).
 
-\paragraph{Giả thuyết.} \todo{Điều mô hình muốn kiểm tra}
+\paragraph{Giả thuyết.} $\beta_1 > 0$ và quan hệ giữa range và pin là tuyến tính. Nếu giả định này đủ tốt, phần dư
+của M1 phải phân tán đều quanh 0 và không phụ thuộc vào các đặc điểm khác của xe; nếu phần dư khác nhau có hệ thống
+giữa các nhóm xe thì M1 đang bỏ sót thông tin.

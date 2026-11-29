@@ -17,6 +17,7 @@
 % --- Trang -------------------------------------------------------------------
 \usepackage[a4paper, margin=2.5cm]{geometry}
 \linespread{1.15}
+\setlength{\emergencystretch}{3em}  % tránh tràn lề khi có tên biến dài (\texttt{...})
 \setlength{\parskip}{0.4em}
 
 % --- Toán, bảng, hình ---------------------------------------------------------
@@ -24,6 +25,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs, multirow, array, tabularx}
 \usepackage{caption, subcaption}
+\usepackage{adjustbox}
 \usepackage{float}
 \usepackage{siunitx}   % TODO(TV5): chốt dấu thập phân, ví dụ \sisetup{output-decimal-marker={,}}
 \usepackage{xcolor}
@@ -34,6 +36,7 @@
 \addbibresource{references.bib}
 
 % --- Link (để cuối) ----------------------------------------------------------
+\usepackage{xurl}  % cho phép ngắt dòng URL dài ở mọi vị trí
 \usepackage[colorlinks=true, linkcolor=blue!50!black, citecolor=green!40!black, urlcolor=blue!60!black]{hyperref}
 
 % =============================================================================
@@ -51,6 +54,10 @@
 % \inputtable{M1_coef}: chèn report/tables/M1_coef.tex (phần tabular do export.save_table_tex sinh).
 \newcommand{\inputtable}[1]{%
   \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\missingbox{tables/#1.tex}}}
+
+% \inputtablefit{data_columns}: như \inputtable nhưng tự thu nhỏ nếu bảng rộng hơn trang.
+\newcommand{\inputtablefit}[1]{%
+  \IfFileExists{tables/#1.tex}{\begin{adjustbox}{max width=\linewidth}\input{tables/#1.tex}\end{adjustbox}}{\missingbox{tables/#1.tex}}}
 
 % \figslot{M1/qq}{width}: chèn figures/M1/qq.pdf (hoặc .png), thiếu thì hiện khung.
 \newcommand{\figslot}[2]{%

@@ -1,0 +1,26 @@
+\begin{tabular}{p{3.2cm}llp{4.5cm}p{3.3cm}}
+\toprule
+Cột & Kiểu & Đơn vị & Ý nghĩa & Xử lý \\
+\midrule
+brand & phân loại &  & Hãng xe & gộp hãng < 5 xe vào Other \\
+model & chữ &  & Tên phiên bản xe & chỉ để hiển thị; sinh model\_group \\
+range\_km & số & km & Quãng đường thực tế ước tính (EVDB Real Range) & biến mục tiêu \\
+battery\_kwh & số & kWh & Dung lượng pin khả dụng & giữ \\
+efficiency\_wh\_km & số & Wh/km & Mức tiêu thụ điện & giữ, xem mục rò rỉ \\
+top\_speed\_kmh & số & km/h & Tốc độ tối đa & giữ \\
+accel\_0\_100\_s & số & s & Thời gian tăng tốc 0–100 km/h & giữ \\
+fast\_charge\_kw & số & kW & Công suất sạc nhanh DC trung bình 10–80\% & bỏ 1 dòng thiếu \\
+seats & số & chỗ & Số chỗ ngồi & giữ \\
+length\_mm, width\_mm, height\_mm & số & mm & Kích thước xe & giữ \\
+drivetrain & phân loại &  & Kiểu dẫn động (AWD, FWD, RWD) & giữ \\
+car\_body\_type & phân loại &  & Kiểu thân xe & gộp Cabriolet, Coupe \\
+torque\_nm & số & Nm & Mô-men xoắn & giữ, thiếu 7 \\
+towing\_capacity\_kg & số & kg & Khả năng kéo & giữ, thiếu 26 \\
+cargo\_volume\_l & chữ → số & L & Thể tích khoang hành lý & đổi sang số, thiếu 4 \\
+number\_of\_cells & số &  & Số cell pin & bỏ (thiếu 42\%) \\
+battery\_type & phân loại &  & Loại pin & bỏ (hằng số) \\
+fast\_charge\_port & phân loại &  & Cổng sạc nhanh & bỏ (gần hằng số) \\
+segment & phân loại &  & Phân khúc & bỏ (gần trùng car\_body\_type) \\
+source\_url & chữ &  & Link trang ev-database của xe & bỏ (định danh) \\
+\bottomrule
+\end{tabular}
