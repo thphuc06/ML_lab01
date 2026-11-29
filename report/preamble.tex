@@ -1,0 +1,90 @@
+% =============================================================================
+% preamble.tex: package, font tiếng Việt, macro dùng chung. Chủ: TV5.
+% Biên dịch bằng XeLaTeX + biber (latexmk đã cấu hình trong .latexmkrc).
+% =============================================================================
+
+% --- Font và ngôn ngữ --------------------------------------------------------
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension      = .otf,
+  UprightFont    = *-regular,
+  BoldFont       = *-bold,
+  ItalicFont     = *-italic,
+  BoldItalicFont = *-bolditalic,
+]
+\usepackage[vietnamese]{babel}
+
+% --- Trang -------------------------------------------------------------------
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\linespread{1.15}
+\setlength{\parskip}{0.4em}
+
+% --- Toán, bảng, hình ---------------------------------------------------------
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs, multirow, array, tabularx}
+\usepackage{caption, subcaption}
+\usepackage{float}
+\usepackage{siunitx}   % TODO(TV5): chốt dấu thập phân, ví dụ \sisetup{output-decimal-marker={,}}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+% --- Tài liệu tham khảo ------------------------------------------------------
+\usepackage[backend=biber, style=numeric, sorting=none]{biblatex}
+\addbibresource{references.bib}
+
+% --- Link (để cuối) ----------------------------------------------------------
+\usepackage[colorlinks=true, linkcolor=blue!50!black, citecolor=green!40!black, urlcolor=blue!60!black]{hyperref}
+
+% =============================================================================
+% Macro dùng chung (xem docs/quy_uoc.md mục 4)
+% =============================================================================
+
+% Chỗ chưa viết: hiện chữ đỏ. TV5 xoá hết trước khi nộp.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+% Khung báo thiếu file (bảng/hình chưa được notebook sinh ra).
+\newcommand{\missingbox}[2][0.8\linewidth]{%
+  \fbox{\parbox[c][2.5cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\small
+    \textcolor{red}{Chưa có file:}\\ \texttt{\detokenize{#2}}}}}
+
+% \inputtable{M1_coef}: chèn report/tables/M1_coef.tex (phần tabular do export.save_table_tex sinh).
+\newcommand{\inputtable}[1]{%
+  \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\missingbox{tables/#1.tex}}}
+
+% \figslot{M1/qq}{width}: chèn figures/M1/qq.pdf (hoặc .png), thiếu thì hiện khung.
+\newcommand{\figslot}[2]{%
+  \IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{figures/#1.pdf}}{%
+    \IfFileExists{figures/#1.png}{\includegraphics[width=#2]{figures/#1.png}}{%
+      \missingbox[#2]{figures/#1.pdf}}}}
+
+% \modelfig[width]{M1/scatter_fit}{Chú thích}{fig:m1-scatter}: một hình có caption và label.
+\newcommand{\modelfig}[4][0.75\linewidth]{%
+  \begin{figure}[htbp]
+    \centering
+    \figslot{#2}{#1}
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+% \residpair{M1}: hai hình chẩn đoán theo mẫu chung (phần dư theo dự đoán, Q-Q plot).
+% Label sinh ra: fig:M1-resid
+\newcommand{\residpair}[1]{%
+  \begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+      \centering
+      \figslot{#1/residuals_vs_fitted}{\linewidth}
+      \caption{Phần dư theo giá trị dự đoán}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+      \centering
+      \figslot{#1/qq}{\linewidth}
+      \caption{Q-Q plot của phần dư chuẩn hóa}
+    \end{subfigure}
+    \caption{Chẩn đoán phần dư của #1}\label{fig:#1-resid}
+  \end{figure}}
+
+% Ký hiệu hay dùng
+\newcommand{\range}{\text{range}}
+\newcommand{\pin}{\text{pin}}
+\newcommand{\R}{\mathbb{R}}

@@ -1,0 +1,28 @@
+% =============================================================================
+% Chương 6. Ứng dụng
+% Chủ: TV3 (Học) · Mục tiêu: khoảng 2 trang
+% Ảnh chụp giao diện để trong report/figures/app/ (png hoặc pdf).
+% Trả lời mục 3.4 của đề và phần "mô tả ngắn ứng dụng" của report.
+% =============================================================================
+\chapter{Ứng dụng}\label{ch:application}
+
+\section{Tính năng chính và giao diện}
+% React \cite{react} cho giao diện, FastAPI \cite{fastapi} cho backend.
+\todo{Tính năng chính}
+\modelfig[0.95\linewidth]{app/overview}{Giao diện chính của ứng dụng}{fig:app-overview}
+
+\section{Đầu vào và đầu ra}
+% Người dùng nhập những biến nào; app trả về range dự đoán kèm khoảng dự báo 95%.
+\todo{Input, output}
+
+\section{Tích hợp mô hình đã huấn luyện}
+% Cách lưu và nạp mô hình (results/models/), dùng lại đúng pipeline tiền xử lý (src/evrange).
+\todo{Kiến trúc: notebook lưu mô hình, backend nạp mô hình, frontend gọi API}
+
+\section{Trực quan hóa ảnh hưởng của các biến}
+% Biểu đồ giúp người dùng hiểu biến đầu vào ảnh hưởng tới dự đoán thế nào; hiển thị R² và RMSE.
+\todo{Các biểu đồ trong app}
+\modelfig[0.95\linewidth]{app/effects}{Biểu đồ ảnh hưởng của biến đầu vào tới dự đoán}{fig:app-effects}
+
+\section{Cảnh báo ngoại suy}
+\todo{Cảnh báo khi giá trị nhập nằm ngoài vùng dữ liệu đã train}

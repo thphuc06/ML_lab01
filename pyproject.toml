@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evrange"
+version = "0.1.0"
+description = "Code dùng chung cho Lab 01: dự đoán range_km của xe điện bằng hồi quy tuyến tính"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]

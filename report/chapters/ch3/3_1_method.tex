@@ -1,0 +1,28 @@
+% =============================================================================
+% 3.1 Phương pháp chung
+% Chủ: TV2 (Loan) · Mục tiêu: khoảng 1 trang
+% Trả lời các lời dặn của thầy: phân biệt loss với lỗi thực tế; sai số xấp xỉ chuẩn;
+% hồi quy đơn khác hồi quy bội; không phải bài toán nào cũng dùng được hồi quy tuyến tính.
+% =============================================================================
+\section{Phương pháp chung}\label{sec:method}
+
+\subsection{Mô hình hồi quy tuyến tính và ước lượng OLS}
+% y = X beta + epsilon; nghiệm OLS dạng đóng; giáo trình \cite{builen_ptdl}.
+\todo{Mô hình và ước lượng OLS}
+
+\subsection{Hồi quy đơn và hồi quy bội}
+\todo{Khác nhau giữa hồi quy đơn và hồi quy bội, ý nghĩa hệ số ``khi các biến khác giữ nguyên''}
+
+\subsection{Các giả định và cách kiểm tra}
+% Tuyến tính, độc lập, phương sai không đổi (Breusch--Pagan \cite{breusch1979}),
+% phần dư xấp xỉ chuẩn, chuẩn hóa thì xấp xỉ N(0,1) (Q-Q plot, Jarque--Bera \cite{jarque1980}),
+% đa cộng tuyến (VIF).
+\todo{Từng giả định và công cụ kiểm tra}
+
+\subsection{Quy trình đánh giá}
+% Chỉ số: R², R² hiệu chỉnh, AIC, BIC trên train; R², RMSE, MAE trên dữ liệu chưa thấy
+% (GroupKFold, mục~\ref{sec:data-split}); mô hình log thì đổi về km trước khi tính.
+\todo{Chỉ số nào, đo trên dữ liệu nào}
+
+\subsection{Loss khi huấn luyện và lỗi trên dữ liệu mới}
+\todo{Phân biệt loss của mô hình (trên train) với độ lỗi thực tế (trên dữ liệu chưa thấy)}

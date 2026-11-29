@@ -1,0 +1,28 @@
+% =============================================================================
+% 4.3 M3. Đa biến dùng cho ứng dụng: kết quả (theo mẫu chung, docs/phan_cong.md mục 6)
+% Chủ: TV3 (Học) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M3_multiple_app.ipynb
+% Bảng và hình do notebook sinh ra; không chép số tay.
+% =============================================================================
+\section{M3: Đa biến dùng cho ứng dụng}\label{sec:M3-results}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Bảng hệ số của M3}\label{tab:M3-coef}
+  \inputtable{M3_coef}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{M3: độ khớp trên train (R², R² hiệu chỉnh, AIC, BIC) và đánh giá chéo (R², RMSE, MAE, km)}\label{tab:M3-fit}
+  \inputtable{M3_fit}
+\end{table}
+
+\residpair{M3}
+
+\paragraph{Độ khớp và độ tổng quát.} \todo{R² train so với R² CV; RMSE, MAE bằng km}
+
+\paragraph{Ý nghĩa hệ số chính.} \todo{Hệ số của pin, ``khi các biến khác giữ nguyên'', khoảng tin cậy}
+
+\paragraph{Chẩn đoán.} \todo{Phần dư, Q-Q, Jarque--Bera, Breusch--Pagan, VIF}
+
+\paragraph{Có dùng được không.} \todo{Kết luận và khác gì mô hình trước}

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node / frontend
+node_modules/
+app/frontend/dist/
+
+# LaTeX build
+report/build/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# Nộp bài và file lớn (video, zip chỉ nộp lên Moodle, không đưa lên git)
+submission/
+*.zip
+*.mp4
+*.mov
+*.mkv
+
+# Bí mật
+kaggle.json
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

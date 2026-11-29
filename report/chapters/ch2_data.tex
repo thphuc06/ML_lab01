@@ -1,0 +1,54 @@
+% =============================================================================
+% Chương 2. Dữ liệu
+% Chủ: TV1 (Phúc) · Mục tiêu: 3--4 trang
+% Hình và bảng sinh từ notebooks/01_data_cleaning.ipynb và 02_eda.ipynb
+% (report/figures/eda/, report/tables/eda_*.tex).
+% =============================================================================
+\chapter{Dữ liệu}\label{ch:data}
+
+\section{Nguồn dữ liệu}\label{sec:data-source}
+% Link Kaggle \cite{kaggle_ev2025}, nguồn gốc ev-database \cite{evdatabase}, license CC BY 4.0,
+% ngày cập nhật, kích thước (478 dòng x 22 cột), mô tả từng cột và đơn vị.
+\todo{Nguồn, license, kích thước}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Mô tả các cột dữ liệu}\label{tab:data-columns}
+  \todo{Bảng cột, kiểu, đơn vị, ý nghĩa (lấy từ data/README.md)}
+\end{table}
+
+\section{Kiểm chứng dữ liệu}\label{sec:data-verify}
+% Đối chiếu vài xe với trang ev-database.org.
+\todo{Kết quả đối chiếu}
+
+\section{Thống kê mô tả của biến mục tiêu}\label{sec:data-target}
+% Trung bình, trung vị, độ lệch chuẩn, skewness, ngoại lai; kết luận có cần log target hay không.
+\todo{Thống kê target}
+\modelfig{eda/range_hist}{Phân phối của range\_km}{fig:eda-range-hist}
+
+\section{Tiền xử lý}\label{sec:data-preprocess}
+% Mỗi bước kèm lý do: dữ liệu thiếu, cột hằng số, cột ID, cột số lưu dạng chữ,
+% gộp các hãng có ít xe, segment gần trùng car_body_type.
+\todo{Các bước tiền xử lý và lý do}
+
+\section{Trực quan hóa}\label{sec:data-viz}
+% Ma trận tương quan, scatter range theo các biến mạnh nhất,
+% boxplot range theo kiểu dẫn động và kiểu thân xe.
+\modelfig{eda/corr}{Ma trận tương quan giữa các biến số}{fig:eda-corr}
+\modelfig[\linewidth]{eda/scatter_top}{range\_km theo các biến có tương quan mạnh nhất}{fig:eda-scatter}
+\modelfig[\linewidth]{eda/box_drivetrain_body}{range\_km theo kiểu dẫn động và kiểu thân xe}{fig:eda-box}
+\todo{Nhận xét từ các hình}
+
+\section{Rò rỉ dữ liệu và đa cộng tuyến}\label{sec:data-leak-vif}
+% Efficiency có được tính từ range không? VIF của các biến số.
+\todo{Kiểm tra rò rỉ}
+\begin{table}[htbp]
+  \centering
+  \caption{VIF của các biến số}\label{tab:eda-vif}
+  \inputtable{eda_vif}
+\end{table}
+
+\section{Chia dữ liệu và đánh giá}\label{sec:data-split}
+% GroupKFold 5 lần theo mẫu xe, seed cố định; vì sao không chia ngẫu nhiên
+% (nhiều phiên bản của cùng một mẫu xe có thông số gần như trùng nhau).
+\todo{Cách chia dữ liệu và lý do}

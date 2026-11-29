@@ -1,0 +1,16 @@
+% =============================================================================
+% 4.6 So sánh các mô hình
+% Chủ: TV4 (Minh) · Bảng và hình sinh từ notebooks/90_comparison.ipynb
+% =============================================================================
+\section{So sánh các mô hình}\label{sec:comparison}
+
+\begin{table}[htbp]
+  \centering
+  \caption{So sánh các mô hình: độ khớp trên train và kết quả đánh giá chéo (km)}\label{tab:comparison}
+  \inputtable{comparison}
+\end{table}
+
+\modelfig[0.9\linewidth]{comparison/cv_metrics}{R², RMSE và MAE qua 5 fold của các mô hình}{fig:comparison-cv}
+\modelfig[0.9\linewidth]{comparison/pred_vs_true}{Dự đoán out-of-fold so với giá trị thật}{fig:comparison-pred}
+
+\todo{Nhận xét bảng và hình}

@@ -1,0 +1,30 @@
+% =============================================================================
+% main.tex: file gốc của report. Chủ: TV5.
+% Build: .\scripts\build_report.ps1 (ở thư mục gốc repo) -> report/build/main.pdf
+% Mỗi người chỉ sửa file chương của mình trong chapters/, không sửa file này.
+% =============================================================================
+\documentclass[12pt, a4paper, oneside]{report}
+\input{preamble}
+
+\begin{document}
+
+\input{titlepage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\input{chapters/ch1_problem}
+\input{chapters/ch2_data}
+\input{chapters/ch3_design}
+\input{chapters/ch4_evaluation}
+\input{chapters/ch5_conclusion}
+\input{chapters/ch6_application}
+
+\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
+
+\appendix
+\input{appendix/A_phan_cong}
+\input{appendix/B_adam}
+
+\end{document}

@@ -1,0 +1,29 @@
+% =============================================================================
+% 4.1 M1. Hồi quy đơn: kết quả (theo mẫu chung, docs/phan_cong.md mục 6)
+% Chủ: TV1 (Phúc) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M1_simple.ipynb
+% Bảng và hình do notebook sinh ra; không chép số tay.
+% =============================================================================
+\section{M1: Hồi quy đơn}\label{sec:M1-results}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Bảng hệ số của M1}\label{tab:M1-coef}
+  \inputtable{M1_coef}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{M1: độ khớp trên train (R², R² hiệu chỉnh, AIC, BIC) và đánh giá chéo (R², RMSE, MAE, km)}\label{tab:M1-fit}
+  \inputtable{M1_fit}
+\end{table}
+
+\modelfig{M1/scatter_fit}{range\_km theo dung lượng pin và đường hồi quy của M1}{fig:M1-scatter}
+\residpair{M1}
+
+\paragraph{Độ khớp và độ tổng quát.} \todo{R² train so với R² CV; RMSE, MAE bằng km}
+
+\paragraph{Ý nghĩa hệ số chính.} \todo{Hệ số của pin, ``khi các biến khác giữ nguyên'', khoảng tin cậy}
+
+\paragraph{Chẩn đoán.} \todo{Phần dư, Q-Q, Jarque--Bera, Breusch--Pagan, VIF}
+
+\paragraph{Có dùng được không.} \todo{Kết luận và khác gì mô hình trước}

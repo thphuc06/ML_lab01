@@ -1,0 +1,28 @@
+# Môi trường chạy notebook, report figures và backend của app.
+# TV5 chốt phiên bản cụ thể (pip freeze) trước khi nộp.
+
+# Dữ liệu và tính toán
+numpy>=1.26
+pandas>=2.2
+scipy>=1.12
+
+# Mô hình
+statsmodels>=0.14
+scikit-learn>=1.4
+joblib>=1.3
+
+# Trực quan hóa
+matplotlib>=3.8
+seaborn>=0.13
+
+# Notebook
+jupyterlab>=4.1
+ipykernel>=6.29
+
+# Backend của app
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+
+# Package dùng chung của nhóm (src/evrange), cài editable
+-e .

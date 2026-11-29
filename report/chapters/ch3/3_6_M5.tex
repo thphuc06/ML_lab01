@@ -1,0 +1,19 @@
+% =============================================================================
+% 3.6 M5. Ridge và Lasso: thiết kế
+% Chủ: TV5 (Khải) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M5_ridge_lasso.ipynb
+% =============================================================================
+\section{M5: Ridge và Lasso}\label{sec:M5-design}
+% Trích \cite{hoerl1970ridge} và \cite{tibshirani1996lasso}.
+
+\paragraph{Câu hỏi.} Phạt hệ số có xử lý được đa cộng tuyến và nhiều biến giả không? Lasso giữ lại những biến nào?
+
+\paragraph{Công thức.}
+\begin{equation}\label{eq:M5}
+  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta} \lVert \mathbf{y} - X\boldsymbol\beta \rVert^2 + \lambda \lVert \boldsymbol\beta \rVert_2^2 \quad (\text{Ridge}),\qquad \ldots + \lambda \lVert \boldsymbol\beta \rVert_1 \quad (\text{Lasso})
+\end{equation}
+
+\paragraph{Biến và phép biến đổi.} \todo{Danh sách biến, biến giả, phép biến đổi}
+
+\paragraph{Lý do thiết kế.} \todo{Dựa trên EDA hoặc kết quả của mô hình trước}
+
+\paragraph{Giả thuyết.} \todo{Điều mô hình muốn kiểm tra}
