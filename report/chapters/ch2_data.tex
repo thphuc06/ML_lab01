@@ -15,8 +15,8 @@ File gốc có 478 dòng và 22 cột. Bảng~\ref{tab:data-columns} mô tả c�
 \begin{table}[htbp]
   \centering
   \caption{Các cột của dữ liệu, đơn vị và cách xử lý}\label{tab:data-columns}
-  \small
-  \inputtable{data_columns}
+  \footnotesize
+  \inputtablefit{data_columns}
 \end{table}
 
 \section{Kiểm chứng dữ liệu}\label{sec:data-verify}
@@ -35,9 +35,10 @@ Abarth 500e lệch nhẹ (37,8 so với 37,3~kWh) vì trang nguồn đã cập n
 
 \begin{table}[htbp]
   \centering
-  \caption{Đối chiếu dữ liệu với ev-database.org (truy cập 29/11/2026)}\label{tab:data-verify}
-  \small
-  \inputtable{data_verify}
+  \caption{Đối chiếu dữ liệu với ev-database.org (truy cập 29/11/2026). Mỗi ô: giá trị trong dữ liệu / giá trị
+    trên trang (trong ngoặc là trường khác trên trang để so sánh)}\label{tab:data-verify}
+  \footnotesize
+  \inputtablefit{data_verify}
 \end{table}
 
 \section{Tiền xử lý}\label{sec:data-preprocess}
@@ -65,43 +66,45 @@ Các bước làm sạch nằm trong \texttt{src/evrange/data.py}; lý do của 
 Sau làm sạch còn \textbf{477 dòng, 19 cột, 162 mẫu xe}.
 
 \section{Biến mục tiêu}\label{sec:data-target}
-Bảng~\ref{tab:eda-target} và hình~\ref{fig:eda-range-hist} cho thấy \texttt{range\_km} trải từ 135 đến 685~km,
-trung bình 393~km, trung vị 400~km. Phân phối gần đối xứng (skewness $-0{,}16$), không có ngoại lai theo quy tắc
+Hình~\ref{fig:eda-range-hist} cho thấy \texttt{range\_km} trải từ 135 đến 685~km, trung bình 393~km, trung vị
+400~km, độ lệch chuẩn 103~km. Phân phối gần đối xứng (skewness $-0{,}16$), không có ngoại lai theo quy tắc
 1,5 IQR. Lấy log làm phân phối lệch trái hơn (skewness $-0{,}83$), nên nhóm giữ range ở thang km cho các mô hình cơ sở;
 mô hình log-log (M2) dùng log vì dạng hàm chứ không vì phân phối của biến mục tiêu.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Thống kê mô tả của \texttt{range\_km}}\label{tab:eda-target}
-  \small
-  \inputtable{eda_target_stats}
-\end{table}
-
-\modelfig[0.9\linewidth]{eda/range_hist}{Phân phối của \texttt{range\_km} và \texttt{log(range\_km)}}{fig:eda-range-hist}
+\modelfig[0.72\linewidth]{eda/range_hist}{Phân phối của \texttt{range\_km} và \texttt{log(range\_km)}}{fig:eda-range-hist}
 
 \section{Trực quan hóa}\label{sec:data-viz}
 \paragraph{Biến số.} Bảng~\ref{tab:eda-describe} tóm tắt các biến số. Ma trận tương quan (hình~\ref{fig:eda-corr})
 cho thấy dung lượng pin tương quan mạnh nhất với range ($r = 0{,}88$), sau đó là tốc độ tối đa ($0{,}73$), công suất
-sạc DC ($0{,}72$) và thời gian tăng tốc ($-0{,}71$). Mức tiêu thụ điện gần như không tương quan tuyến tính với range
+sạc DC ($0{,}72$) và thời gian tăng tốc ($-0{,}71$); theo thang trong giáo trình~\cite[tr.~165]{builen_ptdl}, $|r|$
+từ 0,7 đến dưới 0,9 là tương quan mạnh. Mức tiêu thụ điện gần như không tương quan tuyến tính với range
 ($r = 0{,}02$). Hình~\ref{fig:eda-scatter} cho thấy quan hệ giữa range và bốn biến mạnh nhất gần tuyến tính, với pin
 là rõ nhất; các biến còn lại có độ phân tán lớn hơn quanh đường thẳng.
 
 \begin{table}[htbp]
   \centering
   \caption{Thống kê mô tả các biến số sau làm sạch}\label{tab:eda-describe}
-  \small
+  \footnotesize
   \inputtablefit{eda_describe}
 \end{table}
 
-\modelfig[0.8\linewidth]{eda/corr}{Ma trận tương quan Pearson giữa các biến số}{fig:eda-corr}
-\modelfig[0.9\linewidth]{eda/scatter_top}{\texttt{range\_km} theo bốn biến số tương quan mạnh nhất}{fig:eda-scatter}
+\modelfig[0.6\linewidth]{eda/corr}{Ma trận tương quan Pearson giữa các biến số}{fig:eda-corr}
+\modelfig[0.68\linewidth]{eda/scatter_top}{\texttt{range\_km} theo bốn biến số tương quan mạnh nhất}{fig:eda-scatter}
 
 \paragraph{Biến phân loại.} Hình~\ref{fig:eda-box} cho thấy range khác nhau rõ giữa các nhóm. Theo kiểu dẫn động, trung
 vị của xe FWD là 295~km, thấp hơn RWD (435~km) và AWD (455~km). Theo kiểu thân xe, van có trung vị thấp nhất (235~km),
 sedan, liftback và station/estate cao nhất (485--495~km). Vì các nhóm này cũng khác nhau về dung lượng pin, chênh lệch
 ở đây chưa tách được ảnh hưởng riêng của kiểu xe; điều đó cần mô hình nhiều biến (M3, M4).
 
-\modelfig[\linewidth]{eda/box_drivetrain_body}{\texttt{range\_km} theo kiểu dẫn động và kiểu thân xe}{fig:eda-box}
+\modelfig[0.9\linewidth]{eda/box_drivetrain_body}{\texttt{range\_km} theo kiểu dẫn động và kiểu thân xe; $n$ là số xe của
+mỗi nhóm}{fig:eda-box}
+
+\paragraph{Mất cân bằng.} Dữ liệu lệch ở cả biến mục tiêu và biến phân loại. 66\% số xe có range từ 300 đến 500~km,
+chỉ 14 xe dưới 200~km và 6 xe từ 600~km trở lên (hình~\ref{fig:eda-range-hist}), nên dự đoán ở hai đầu dựa trên ít
+dữ liệu và kém tin cậy hơn. SUV chiếm 51\% số xe, còn Coupe/Cabriolet chỉ có 7 xe (hình~\ref{fig:eda-box}). Nhóm
+không lấy mẫu lại (oversampling, undersampling) vì dữ liệu là danh mục xe thực và hệ số của mô hình cần phản ánh đúng
+danh mục này. Thay vào đó, nhóm gộp các nhóm quá nhỏ (mục~\ref{sec:data-preprocess}) và khi đánh giá thì xem sai số
+theo từng nhóm xe, không chỉ sai số trung bình (ví dụ bảng~\ref{tab:M1-resid-body} cho M1).
 
 \section{Rò rỉ dữ liệu và đa cộng tuyến}\label{sec:data-leak-vif}
 \paragraph{Rò rỉ.} Nếu mức tiêu thụ được tính bằng pin chia range thì tỉ số
@@ -112,24 +115,44 @@ chia efficiency cho quãng đường dài hơn range (đúng với efficiency th
 4,2\% số xe có tỉ số trong khoảng $1 \pm 2\%$. Nhóm kết luận không có rò rỉ toàn bộ và giữ efficiency, nhưng mô hình
 dùng efficiency (M2) cần lưu ý rằng một nhóm nhỏ xe có efficiency được suy ra từ range.
 
+% Bảng và hình kiểm tra rò rỉ đặt cạnh nhau cho gọn.
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[c]{0.42\linewidth}
+    \centering
+    \captionof{table}{Kiểm tra rò rỉ: tỉ số $\text{pin} \times 1000 / (\text{efficiency} \times \text{range})$}\label{tab:eda-leakage}
+    \footnotesize
+    \inputtable{eda_leakage}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.54\linewidth}
+    \centering
+    \figslot{eda/leakage_ratio}{\linewidth}
+    \caption{Phân phối của tỉ số kiểm tra rò rỉ; đường đứt là giá trị 1}\label{fig:eda-leakage}
+  \end{minipage}
+\end{figure}
+
+\paragraph{Đa cộng tuyến.} Bảng~\ref{tab:eda-vif} đánh giá VIF theo thang trong giáo
+trình~\cite[tr.~166]{builen_ptdl}. Năm biến có VIF từ 2 đến 5 (tương quan vừa phải, không nghiêm trọng) và mức tiêu
+thụ có VIF dưới 2. Riêng tốc độ tối đa có VIF 5,3, thuộc khoảng 5--10 (khá nghiêm trọng); biến này tương quan mạnh với
+thời gian tăng tốc ($r = -0{,}82$, hình~\ref{fig:eda-corr}). Không biến nào vượt 10 nên nhóm chưa bỏ biến, nhưng
+trong mô hình bội, hệ số của tốc độ tối đa và thời gian tăng tốc sẽ có sai số chuẩn lớn hơn và cần diễn giải thận
+trọng. M5 (Ridge, Lasso) kiểm tra trực tiếp vấn đề này.
+
+% Bảng VIF và bảng kích thước fold (mục 2.7) đặt cạnh nhau cho gọn.
 \begin{table}[htbp]
   \centering
-  \caption{Kiểm tra rò rỉ: tỉ số $\text{pin} \times 1000 / (\text{efficiency} \times \text{range})$}\label{tab:eda-leakage}
-  \small
-  \inputtable{eda_leakage}
-\end{table}
-
-\modelfig[0.6\linewidth]{eda/leakage_ratio}{Phân phối của tỉ số kiểm tra rò rỉ; đường đứt là giá trị 1}{fig:eda-leakage}
-
-\paragraph{Đa cộng tuyến.} VIF của bảy biến số chính đều nhỏ hơn 10 (bảng~\ref{tab:eda-vif}); lớn nhất là tốc độ tối
-đa (5,3), sau đó là pin và thời gian tăng tốc (khoảng 4,0). Đa cộng tuyến ở mức vừa phải: không cần bỏ biến, nhưng
-hệ số của các biến này trong mô hình bội sẽ có sai số chuẩn lớn hơn và cần diễn giải thận trọng.
-
-\begin{table}[htbp]
-  \centering
-  \caption{VIF của các biến số chính}\label{tab:eda-vif}
-  \small
-  \inputtable{eda_vif}
+  \begin{minipage}[t]{0.44\linewidth}
+    \centering
+    \caption{VIF của các biến số chính}\label{tab:eda-vif}
+    \footnotesize
+    \inputtable{eda_vif}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.52\linewidth}
+    \centering
+    \caption{Kích thước các fold của GroupKFold}\label{tab:eda-folds}
+    \footnotesize
+    \inputtable{eda_folds}
+  \end{minipage}
 \end{table}
 
 \section{Chia dữ liệu và đánh giá}\label{sec:data-split}
@@ -144,9 +167,7 @@ nên các fold có kích thước gần bằng nhau (bảng~\ref{tab:eda-folds})
 (\texttt{src/evrange/cv.py}). Chỉ số trên dữ liệu chưa thấy của mọi mô hình (R², RMSE, MAE) được tính trên từng fold
 rồi lấy trung bình và độ lệch chuẩn qua 5 fold, luôn ở thang km.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Kích thước các fold của GroupKFold}\label{tab:eda-folds}
-  \small
-  \inputtable{eda_folds}
-\end{table}
+Việc các phiên bản gần trùng nhau cũng có nghĩa là dữ liệu không thỏa trọn giả định Gauss--Markov thứ nhất (mẫu ngẫu
+nhiên và độc lập~\cite[tr.~139]{builen_ptdl}): sai số của các phiên bản cùng mẫu xe có thể tương quan với nhau, khiến
+sai số chuẩn của hệ số bị ước lượng thấp hơn thực tế. GroupKFold giúp đo lỗi dự đoán trung thực hơn, nhưng không sửa
+được sai số chuẩn, nên kết quả kiểm định $t$ của các mô hình cần đọc thận trọng.
