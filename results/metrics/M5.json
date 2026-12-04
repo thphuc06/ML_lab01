@@ -1,0 +1,68 @@
+{
+  "model": "M5",
+  "owner": "TV5",
+  "formula": "range_km ~ battery_kwh + efficiency_wh_km + top_speed_kmh + accel_0_100_s + fast_charge_kw + seats + length_mm + one_hot(drivetrain) + one_hot(car_body_type) + one_hot(brand)",
+  "target_scale": "km",
+  "n_obs": 477,
+  "n_params": 50,
+  "train": {
+    "r2": 0.9628030517351798,
+    "adj_r2": null,
+    "aic": null,
+    "bic": null
+  },
+  "cv": {
+    "r2": {
+      "mean": 0.9244251432847086,
+      "std": 0.0509183521688542,
+      "folds": [
+        0.9530358295165713,
+        0.9366701260985052,
+        0.9526181516555661,
+        0.9456838563579423,
+        0.8341177527949583
+      ]
+    },
+    "mse": {
+      "mean": 739.2999783749699,
+      "std": 458.5914496433872,
+      "folds": [
+        414.20999531228125,
+        752.9986257573606,
+        575.7905211611195,
+        430.9241219850386,
+        1522.5766276590498
+      ]
+    },
+    "rmse": {
+      "mean": 26.31350508612835,
+      "std": 7.656649761585311,
+      "folds": [
+        20.352149648434715,
+        27.440820427920166,
+        23.995635460664914,
+        20.75871195390115,
+        39.0202079397208
+      ]
+    },
+    "mae": {
+      "mean": 19.20111333836718,
+      "std": 4.159330409004769,
+      "folds": [
+        16.077185369054153,
+        18.192798151169786,
+        18.760202925955024,
+        16.600296975318752,
+        26.375083270338187
+      ]
+    }
+  },
+  "key_coef": {
+    "name": "battery_kwh",
+    "value": 4.201878042519603,
+    "ci_low": null,
+    "ci_high": null
+  },
+  "diagnostics": null,
+  "notes": "Đại diện: Ridge, alpha fit toàn bộ = 1.5848932. Chọn theo RMSE CV trung bình trên 5 fold chung. Giữ efficiency_wh_km; thí nghiệm bỏ cột ở mục 4. CV lồng nhau theo mẫu xe; n_params đếm 49 hệ số và intercept."
+}

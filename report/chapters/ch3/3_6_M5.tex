@@ -1,19 +1,24 @@
-% =============================================================================
-% 3.6 M5. Ridge và Lasso: thiết kế
-% Chủ: TV5 (Khải) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M5_ridge_lasso.ipynb
-% =============================================================================
 \section{M5: Ridge và Lasso}\label{sec:M5-design}
-% Trích \cite{hoerl1970ridge} và \cite{tibshirani1996lasso}.
 
-\paragraph{Câu hỏi.} Phạt hệ số có xử lý được đa cộng tuyến và nhiều biến giả không? Lasso giữ lại những biến nào?
+M5 dự đoán quãng đường \texttt{range\_km} trên thang km bằng hồi quy tuyến tính có phạt. Phân tích dữ liệu cho thấy tốc độ tối đa và thời gian tăng tốc tương quan mạnh ($r=-0{,}82$). Mô hình còn dùng nhiều biến giả theo hãng và nhóm xe. Ridge hạn chế độ lớn của các hệ số \cite{hoerl1970ridge}. Lasso có thể đặt một số hệ số về 0 \cite{tibshirani1996lasso}. Sai số dự đoán của cả hai mô hình được đo trên các mẫu xe giữ lại ở vòng ngoài.
 
-\paragraph{Công thức.}
+\paragraph{Biến đầu vào.}
+Mô hình dùng bảy biến số gồm dung lượng pin, mức tiêu thụ điện, tốc độ tối đa, thời gian tăng tốc 0--100 km/h, công suất sạc nhanh DC, số chỗ và chiều dài. Các biến số được chuẩn hóa bằng trung bình và độ lệch chuẩn của tập huấn luyện. Kiểu dẫn động, kiểu thân xe và hãng được mã hóa one-hot, giữ đủ các mức xuất hiện khi fit. Trên toàn bộ 477 dòng, ba biến này tạo 42 cột, đưa tổng số cột đầu vào lên 49.
+
+\paragraph{Hàm mục tiêu và đánh giá.}
+Gọi $X$ là ma trận sau tiền xử lý, $y$ là vector quãng đường và $n$ là số dòng huấn luyện. Hai hàm mục tiêu theo triển khai scikit-learn \cite{pedregosa2011sklearn} là
 \begin{equation}\label{eq:M5}
-  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta} \lVert \mathbf{y} - X\boldsymbol\beta \rVert^2 + \lambda \lVert \boldsymbol\beta \rVert_2^2 \quad (\text{Ridge}),\qquad \ldots + \lambda \lVert \boldsymbol\beta \rVert_1 \quad (\text{Lasso})
+  \begin{aligned}
+    \text{Ridge:}\quad &\min_{\beta_0,\boldsymbol\beta}
+    \|y-\beta_0\mathbf{1}-X\boldsymbol\beta\|_2^2
+    +\alpha\|\boldsymbol\beta\|_2^2,\\
+    \text{Lasso:}\quad &\min_{\beta_0,\boldsymbol\beta}
+    \frac{1}{2n}\|y-\beta_0\mathbf{1}-X\boldsymbol\beta\|_2^2
+    +\alpha\|\boldsymbol\beta\|_1.
+  \end{aligned}
 \end{equation}
+Khoản phạt áp dụng cho $\boldsymbol\beta$. Mỗi mô hình dùng một lưới $\alpha$ riêng vì hai hàm mục tiêu chuẩn hóa phần sai số khác nhau. Vòng ngoài dùng năm fold chung theo mẫu xe. Trong mỗi tập huấn luyện ngoài, bốn fold theo mẫu xe dùng để chọn $\alpha$ theo RMSE trung bình thấp nhất. Bộ chuẩn hóa, bộ mã hóa và mô hình được fit lại trong từng lượt huấn luyện bên trong. Sau khi chọn $\alpha$, pipeline được fit lại trên toàn bộ tập huấn luyện ngoài rồi dự đoán fold giữ lại. Thử nghiệm độ nhạy lặp lại quy trình trên cùng các fold với cột mức tiêu thụ điện được bỏ khỏi đầu vào.
 
-\paragraph{Biến và phép biến đổi.} \todo{Danh sách biến, biến giả, phép biến đổi}
 
-\paragraph{Lý do thiết kế.} \todo{Dựa trên EDA hoặc kết quả của mô hình trước}
-
-\paragraph{Giả thuyết.} \todo{Điều mô hình muốn kiểm tra}
+\paragraph{Cách xác định các cột Lasso giữ.}
+Để phân tích hệ số, nhóm dùng bốn fold theo mẫu xe trên toàn bộ 477 dòng nhằm chọn $\alpha=0{,}004642$ (làm tròn), rồi fit lại pipeline Lasso trên cả 477 dòng. Nhóm đọc các hệ số của 49 cột sau tiền xử lý và đếm 46 hệ số khác đúng 0 ở độ chính xác của mô hình, trước khi làm tròn để trình bày. Intercept được trình bày riêng. Mục~\ref{sec:M5-results} nêu ba cột có hệ số bằng 0.
