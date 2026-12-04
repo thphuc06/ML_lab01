@@ -39,9 +39,10 @@ nên notebook nào cũng `from evrange import ...` được, không cần chỉn
 | `data/raw/electric_vehicles_spec_2025.csv` | file gốc từ Kaggle, 478 dòng × 22 cột |
 | `data/processed/ev_clean.csv` | dữ liệu sạch: **477 dòng × 19 cột, 162 mẫu xe** |
 | `evrange.data`, `cv`, `metrics`, `export` | đã viết xong, chạy được |
-| `evrange.diagnostics` | **chưa viết** (của TV2) |
-| `notebooks/01_data_cleaning`, `02_eda`, `M1_simple` | đã chạy, output lưu sẵn trong notebook |
-| Report chương 1, chương 2, mục 3.2 và 4.1 (M1) | đã viết |
+| `evrange.diagnostics` | đã viết (TV2, PR #3, đã merge 04/12) |
+| `notebooks/01_data_cleaning`, `02_eda`, `M1_simple` | đã chạy, output lưu sẵn trong notebook; M1 chạy đủ cả phần chẩn đoán |
+| `results/metrics/M1.json`, bảng `M1_*.tex`, hình `figures/M1/` | đã có (cập nhật 04/12) |
+| Report chương 1, chương 2, mục 3.2 và 4.1 (M1) | đã viết, không còn `\todo` |
 
 ### 3. Cách dùng trong notebook mô hình
 
@@ -175,6 +176,11 @@ thấp hơn khoảng 45 km. Đây là lý do để thêm kiểu thân xe (M3) v�
 
 ## TV1 còn làm gì tiếp
 
-- Hoàn tất M1 khi có `diagnostics.py`: chạy lại notebook M1, viết nhận xét về hình phần dư, Q-Q plot và kiểm định BP.
-- Mời mọi người vào repo GitHub. Trước khi nộp, chuyển repo sang public.
+- ~~Hoàn tất M1 khi có `diagnostics.py`~~: xong ngày 04/12 (nhánh `tv1-m1`). Mục 4.1 có thêm sai số chuẩn vững
+  (HC3, cluster theo mẫu xe) như M2, và phân tích phần dư theo mức pin.
+- ~~Mời mọi người vào repo; chuyển repo sang public~~: xong.
 - Hỗ trợ mọi người khi gặp lỗi pipeline: nhắn mình kèm tên notebook, tên ô và thông báo lỗi.
+- Đọc chéo phần của một bạn khác trước khi TV5 ghép report.
+
+**Cập nhật 04/12 cho Minh (TV4):** `results/metrics/M1.json` đã có. Chạy lại `90_comparison.ipynb` để bảng so sánh có
+đủ R² train, AIC, BIC của M1 và M4 (lúc làm PR #1 chưa có `diagnostics.py` nên hai cột này còn trống).

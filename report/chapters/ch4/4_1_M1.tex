@@ -1,56 +1,96 @@
 % =============================================================================
 % 4.1 M1. Hồi quy đơn: kết quả (theo mẫu chung, docs/phan_cong.md mục 6)
-% Chủ: TV1 (Phúc) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M1_simple.ipynb
-% Bảng M1_coef, M1_fit và hai hình phần dư sinh ra khi diagnostics.py (TV2) xong;
-% số trong đoạn văn lấy từ output của notebook.
+% Chủ: TV1 (Phúc) · Notebook: notebooks/M1_simple.ipynb
+% Bảng và hình do notebook sinh ra; số trong đoạn văn lấy từ output của notebook (ghi mục tương ứng).
 % =============================================================================
 \section{M1: Hồi quy đơn}\label{sec:M1-results}
 
 \begin{table}[htbp]
   \centering
-  \caption{Bảng hệ số của M1}\label{tab:M1-coef}
+  \caption{Bảng hệ số của M1 (sai số chuẩn OLS thông thường, khoảng tin cậy 95\%)}\label{tab:M1-coef}
+  \small
   \inputtable{M1_coef}
 \end{table}
 
 \begin{table}[htbp]
   \centering
   \caption{M1: độ khớp trên train (R², R² hiệu chỉnh, AIC, BIC) và đánh giá chéo (R², RMSE, MAE, km)}\label{tab:M1-fit}
+  \small
   \inputtable{M1_fit}
 \end{table}
 
-\modelfig[0.75\linewidth]{M1/scatter_fit}{Range theo dung lượng pin, đường hồi quy của M1 và khoảng dự báo 95\%}{fig:M1-scatter}
+\modelfig[0.72\linewidth]{M1/scatter_fit}{Range theo dung lượng pin, đường hồi quy của M1 và khoảng dự báo 95\%}{fig:M1-scatter}
 
-\residpair{M1}
+\paragraph{Độ khớp và độ tổng quát.} Trên toàn bộ dữ liệu, M1 có $R^2 = 0{,}774$ (bảng~\ref{tab:M1-fit}): riêng pin
+giải thích khoảng 77\% biến thiên của range. Trên dữ liệu chưa thấy (GroupKFold), $R^2 = 0{,}755 \pm 0{,}103$,
+RMSE $= 48{,}4 \pm 9{,}5$~km và MAE $= 37{,}3 \pm 9{,}0$~km. R² trên dữ liệu chưa thấy chỉ thấp hơn R² train khoảng
+0,02, nên M1 không quá khớp. R² dao động mạnh giữa các fold (từ 0,58 đến 0,84): fold thấp nhất cũng là fold có tỉ lệ
+van cao nhất (15\%), và van là nhóm M1 dự đoán sai nhiều nhất (đoạn \emph{Chẩn đoán} bên dưới).
 
-\paragraph{Độ khớp và độ tổng quát.} Trên toàn bộ dữ liệu, M1 có $R^2 = 0{,}774$ (R² hiệu chỉnh $0{,}774$,
-AIC $= 5069{,}9$, BIC $= 5078{,}2$): riêng pin giải thích khoảng 77\% biến thiên của range. Trên dữ liệu chưa thấy
-(GroupKFold), $R^2 = 0{,}755 \pm 0{,}103$, RMSE $= 48{,}4 \pm 9{,}5$~km, MAE $= 37{,}3 \pm 9{,}0$~km. R² trên dữ liệu
-chưa thấy chỉ thấp hơn R² train khoảng 0,02, nên M1 không quá khớp. Tuy nhiên R² dao động mạnh giữa các fold
-(0,58 đến 0,84): fold thấp nhất là fold có tỉ lệ van cao nhất (15\%), và van là nhóm M1 dự đoán sai nhiều nhất.
+\paragraph{Ý nghĩa hệ số chính.} $\hat\beta_1 = 4{,}475$~km/kWh, khoảng tin cậy 95\% $[4{,}257;\ 4{,}693]$
+(bảng~\ref{tab:M1-coef}): trung bình, xe có pin lớn hơn 1~kWh có range dài hơn khoảng 4,5~km, hay 10~kWh ứng với
+khoảng 45~km. Khi huấn luyện lại trên phần train của từng fold, hệ số chỉ dao động từ 4,42 đến 4,53, nên ước lượng này
+ổn định. Hệ số chặn $\hat\beta_0 = 61{,}8$~km không có ý nghĩa diễn giải trực tiếp vì $\pin = 0$ nằm ngoài vùng dữ
+liệu (pin nhỏ nhất là 21,3~kWh).
 
-\paragraph{Ý nghĩa hệ số chính.} $\hat\beta_1 = 4{,}475$~km/kWh (sai số chuẩn 0,111; $t = 40{,}4$; $p < 0{,}001$;
-khoảng tin cậy 95\% $[4{,}257;\ 4{,}693]$): mỗi kWh pin tăng thêm ứng với range dài hơn khoảng 4,5~km trung bình.
-Khi huấn luyện lại trên từng fold, hệ số chỉ dao động từ 4,42 đến 4,53, nên ước lượng này ổn định. Hệ số chặn
-$\hat\beta_0 = 61{,}8$~km không có ý nghĩa diễn giải trực tiếp vì $\pin = 0$ nằm ngoài vùng dữ liệu (pin nhỏ nhất
-là 21,3~kWh).
-
-\paragraph{Chẩn đoán.} Phần dư lệch có hệ thống theo kiểu thân xe (bảng~\ref{tab:M1-resid-body}): với cùng dung lượng
-pin, van bị dự đoán cao hơn thực tế trung bình 85~km, còn sedan và liftback bị dự đoán thấp hơn khoảng 45~km. Các xe
-sai nhiều nhất trên dữ liệu chưa thấy cũng thuộc các nhóm này (Mercedes G~580 bị dự đoán cao hơn 222~km; các van EQV,
-eVito cao hơn khoảng 140~km; Tesla Model~3 thấp hơn 130--150~km). Theo kiểm định Jarque--Bera từ statsmodels, phần
-dư không phân phối chuẩn ($JB = 40{,}4$, $p < 0{,}001$; skewness $-0{,}47$, kurtosis 4,07), do một đuôi trái dài
-gồm các xe bị dự đoán quá cao. \todo{TV1: bổ sung nhận xét hình phần dư, Q-Q plot và kiểm định Breusch--Pagan khi
-hàm chẩn đoán của TV2 xong.}
+Mục~\ref{sec:data-split} đã nêu rằng các phiên bản của cùng một mẫu xe không độc lập với nhau, và kiểm định
+Breusch--Pagan bên dưới cho thấy phương sai phần dư không đều; cả hai làm sai số chuẩn OLS thông thường thấp hơn thực
+tế. Bảng~\ref{tab:M1-robust} tính lại sai số chuẩn của $\hat\beta_1$ theo hai cách vững, cùng cách với M2: HC3 (vững với
+phương sai thay đổi) và cluster theo mẫu xe (vững thêm với tương quan giữa các phiên bản cùng mẫu, 162 cụm). Sai số
+chuẩn cluster lớn gấp 1,4 lần sai số chuẩn thông thường và khoảng tin cậy rộng ra thành $[4{,}170;\ 4{,}781]$, nhưng
+$t = 28{,}9$ vẫn rất lớn ($p < 0{,}001$): kết luận ``pin có quan hệ dương với range'' không đổi.
 
 \begin{table}[htbp]
   \centering
-  \caption{Phần dư của M1 (thực tế $-$ dự đoán, km) theo kiểu thân xe}\label{tab:M1-resid-body}
+  \caption{Hệ số pin của M1 với ba cách tính sai số chuẩn}\label{tab:M1-robust}
   \small
-  \inputtable{M1_resid_body}
+  \inputtablefit{M1_robust}
 \end{table}
 
-\paragraph{Có dùng được không.} M1 dùng được để trả lời câu hỏi đặt ra: pin là yếu tố đơn lẻ giải thích phần lớn
-biến thiên của range, với hệ số ổn định khoảng 4,5~km/kWh. Để dự đoán cho từng xe thì M1 chưa đủ: sai số điển hình
-khoảng 48~km, khoảng dự báo 95\% rộng gần $\pm 100$~km (hình~\ref{fig:M1-scatter}), và phần dư phụ thuộc vào kiểu
-thân xe, nghĩa là giả định ``sai số không phụ thuộc vào đặc điểm khác của xe'' bị vi phạm. Đây là lý do các mô hình sau
-thêm kiểu thân xe, kiểu dẫn động và các thông số khác.
+\residpair{M1}
+
+\paragraph{Chẩn đoán.} M1 chỉ có một biến nên không có đa cộng tuyến (VIF $= 1$). Ba giả định còn lại đều bị vi phạm ở
+mức độ khác nhau (hình~\ref{fig:M1-resid}).
+\begin{itemize}[nosep]
+  \item \textbf{Phương sai không đổi.} Độ phân tán của phần dư tăng theo pin: độ lệch chuẩn của phần dư là 39~km ở
+        nhóm 25\% xe pin nhỏ nhất, và 50--54~km ở ba nhóm còn lại (bảng~\ref{tab:M1-resid-battery}). Kiểm định
+        Breusch--Pagan bác bỏ giả thuyết phương sai không đổi ($LM = 16{,}0$, $p = 6{,}2 \times 10^{-5}$).
+  \item \textbf{Phân phối chuẩn của phần dư.} Q-Q plot bám sát đường $y = x$ ở phần giữa nhưng đuôi trái nằm dưới
+        đường: có nhiều xe bị dự đoán cao hơn thực tế một khoảng lớn hơn so với phân phối chuẩn (điểm thấp nhất, $-4{,}5$
+        độ lệch chuẩn, là Mercedes G~580). Kiểm định Jarque--Bera bác bỏ giả thuyết phân phối chuẩn ($JB = 40{,}4$,
+        $p < 0{,}001$; skewness $-0{,}47$, kurtosis 4,07 so với 3 của phân phối chuẩn). Các bậc thang trên Q-Q plot đến
+        từ nhiều phiên bản có cùng dung lượng pin, nên có cùng giá trị dự đoán.
+  \item \textbf{Tuyến tính và sai số không phụ thuộc đặc điểm khác của xe.} Phần dư lệch có hệ thống theo kiểu thân xe
+        (bảng~\ref{tab:M1-resid-body}): với cùng dung lượng pin, van bị dự đoán cao hơn thực tế trung bình 85~km, còn
+        sedan và liftback bị dự đoán thấp hơn khoảng 45~km. Đường làm mượt trong hình phần dư cong xuống ở các giá trị
+        dự đoán lớn nhất: 27 xe có pin lớn nhất (từ 106~kWh) có phần dư trung bình $-39$~km. Tuy nhiên trong nhóm này, cả
+        21 SUV đều bị dự đoán cao hơn thực tế, còn 5 trên 6 sedan bị dự đoán thấp hơn. Thêm số hạng $\pin^2$ vào M1 cho
+        hệ số âm có ý nghĩa ($p = 0{,}0001$) nhưng R² chỉ tăng từ 0,774 lên 0,781. Như vậy độ cong ở đầu pin lớn chủ yếu
+        là ảnh hưởng của kiểu thân xe mà M1 bỏ qua, phần cong thật của quan hệ giữa range và pin chỉ nhỏ.
+\end{itemize}
+Các xe sai nhiều nhất trên dữ liệu chưa thấy cũng thuộc các nhóm trên: Mercedes G~580 bị dự đoán cao hơn 222~km, các
+van EQV và eVito cao hơn khoảng 140~km, Tesla Model~3 thấp hơn 130--150~km.
+
+\begin{table}[htbp]
+  \centering
+  \begin{minipage}[t]{0.53\linewidth}
+    \centering
+    \caption{Phần dư của M1 (thực tế $-$ dự đoán, km) theo kiểu thân xe}\label{tab:M1-resid-body}
+    \footnotesize
+    \inputtablefit{M1_resid_body}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.44\linewidth}
+    \centering
+    \caption{Phần dư của M1 theo bốn nhóm dung lượng pin (kWh)}\label{tab:M1-resid-battery}
+    \footnotesize
+    \inputtablefit{M1_resid_battery}
+  \end{minipage}
+\end{table}
+
+\paragraph{Có dùng được không.} M1 trả lời được câu hỏi đặt ra ở mục~\ref{sec:M1-design}: pin là biến đơn lẻ giải thích
+phần lớn biến thiên của range (khoảng 77\%), với hệ số ổn định khoảng 4,5~km/kWh, và kết luận này vẫn đúng khi dùng
+sai số chuẩn vững. Phần còn lại của giả thuyết ở mục~\ref{sec:M1-design} thì không đúng: phần dư không phân tán đều
+quanh 0 mà phụ thuộc rõ vào kiểu thân xe, và có phương sai tăng theo pin. Vì vậy M1 không đủ để dự đoán cho từng xe: sai số điển hình khoảng 48~km, khoảng dự báo
+95\% rộng gần $\pm 100$~km (hình~\ref{fig:M1-scatter}), và khoảng này còn hẹp hơn thực tế với xe pin lớn vì phương sai
+phần dư tăng theo pin. Đây là lý do các mô hình sau thêm kiểu thân xe, kiểu dẫn động và các thông số khác (M3), cho
+phép hệ số của pin khác nhau theo kiểu xe (M4), và M2 thêm mức tiêu thụ điện.
