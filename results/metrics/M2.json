@@ -68,5 +68,5 @@
     "breusch_pagan_p": 7.256632822365036e-18,
     "max_vif": 1.2690477604761041
   },
-  "notes": "key_coef là độ co giãn của range theo pin (thang log-log), KTC 95% theo SE thông thường; KTC theo HC3 ở report/tables/M2_tests.tex và notebook M2. Dự đoán CV đổi về km có nhân hệ số smearing (Duan) tính trên phần dư train của từng fold. R², AIC, BIC train ở thang log."
+  "notes": "key_coef là độ co giãn của range theo pin (thang log-log), KTC 95% theo SE thông thường; Kiểm định theo OLS, HC3 và cluster theo mẫu xe ở report/tables/M2_tests.tex. Dự đoán CV đổi về km có nhân hệ số smearing (Duan) tính trên phần dư train của từng fold. R², AIC, BIC train ở thang log."
 }
