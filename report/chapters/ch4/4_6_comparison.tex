@@ -1,16 +1,37 @@
 % =============================================================================
 % 4.6 So sánh các mô hình
 % Chủ: TV4 (Minh) · Bảng và hình sinh từ notebooks/90_comparison.ipynb
+% Số trong đoạn văn lấy từ output của notebook 90; chạy lại notebook khi có mô hình mới.
 % =============================================================================
 \section{So sánh các mô hình}\label{sec:comparison}
 
+Mọi mô hình được đánh giá trên cùng 5 fold GroupKFold theo mẫu xe (mục~\ref{sec:data-split}); notebook so sánh kiểm
+tra lại điều này từ dự đoán out-of-fold mà mỗi mô hình lưu ra. Bảng~\ref{tab:comparison} có hai nhóm cột. Các cột
+\emph{đánh giá chéo} (R², RMSE, MAE, luôn tính bằng km) là cơ sở chính để so sánh giữa các mô hình. Các cột \emph{trên
+train} chỉ so được giữa các mô hình fit cùng một biến mục tiêu: M2 fit trên $\log(\range)$ nên R², AIC, BIC của M2
+không so trực tiếp với các mô hình thang km. Cột RMSE train là sai số trên chính dữ liệu đã dùng để fit (loss), đặt
+cạnh RMSE trên dữ liệu chưa thấy để thấy loss đánh giá thấp lỗi thực tế đến mức nào.
+
 \begin{table}[htbp]
   \centering
-  \caption{So sánh các mô hình: độ khớp trên train và kết quả đánh giá chéo (km)}\label{tab:comparison}
-  \inputtable{comparison}
+  \caption{So sánh các mô hình: độ khớp trên train và kết quả đánh giá chéo (km). R² train, AIC, BIC của mô hình
+    fit trên thang log không so trực tiếp với mô hình thang km; cột CV so được giữa mọi mô hình}\label{tab:comparison}
+  \footnotesize
+  \inputtablefit{comparison}
 \end{table}
 
-\modelfig[0.9\linewidth]{comparison/cv_metrics}{R², RMSE và MAE qua 5 fold của các mô hình}{fig:comparison-cv}
-\modelfig[0.9\linewidth]{comparison/pred_vs_true}{Dự đoán out-of-fold so với giá trị thật}{fig:comparison-pred}
+Vì các mô hình dùng chung fold, hình~\ref{fig:comparison-cv} nối kết quả của cùng một fold qua các mô hình. Cách so
+theo cặp này cho biết một mô hình tốt hơn ở từng fold hay chỉ tốt hơn ở giá trị trung bình. Hình~\ref{fig:comparison-pred}
+cho thấy sai số theo từng xe; nhóm van, nhóm mà M1 dự đoán lệch nhiều nhất (bảng~\ref{tab:M1-resid-body}), được tô
+màu riêng. Với hai mô hình đã có kết quả, M4 giảm RMSE trên dữ liệu chưa thấy từ 48,4 xuống 30,6~km so với M1 và tốt
+hơn M1 ở cả 5 fold; khoảng chênh R² giữa fold tốt nhất và kém nhất giảm từ 0,26 xuống 0,08. Fold kém nhất của cả hai
+mô hình đều là fold có tỉ lệ van cao nhất (15\%).
 
-\todo{Nhận xét bảng và hình}
+\modelfig[0.9\linewidth]{comparison/cv_metrics}{R², RMSE và MAE qua 5 fold của các mô hình. Mỗi đường xám là một
+  fold; điểm màu là trung bình, thanh dọc là $\pm$ một độ lệch chuẩn}{fig:comparison-cv}
+\modelfig[0.9\linewidth]{comparison/pred_vs_true}{Dự đoán out-of-fold so với giá trị thật; đường chéo là dự đoán
+  đúng, xe van tô màu đỏ}{fig:comparison-pred}
+
+\todo{TV4, khi đủ 5 mô hình: xếp hạng theo RMSE CV; mô hình nào ổn định nhất giữa các fold; khoảng chênh giữa RMSE
+train và RMSE CV của từng mô hình (mô hình càng nhiều tham số thì chênh càng lớn hay không); nhóm van trên
+hình~\ref{fig:comparison-pred}.}

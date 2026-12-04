@@ -3,18 +3,61 @@
 % Chủ: TV4 (Minh) · Mục tiêu: khoảng 1 trang
 % Trả lời lời dặn của thầy: mô hình có dùng được không; không phải bài toán nào cũng dùng
 % được hồi quy tuyến tính; hồi quy đơn (M1) khác hồi quy bội (M3).
+% Bảng và hình sinh từ notebooks/90_comparison.ipynb; số của từng mô hình lấy từ mục 4.1--4.5.
 % =============================================================================
 \section{Thảo luận}\label{sec:discussion}
 
 \subsection{Hệ số của pin qua các mô hình}
-\modelfig[0.8\linewidth]{comparison/battery_coef}{Hệ số của dung lượng pin và khoảng tin cậy 95\% qua các mô hình}{fig:comparison-battery}
-\todo{Hệ số của pin thay đổi thế nào giữa các mô hình và vì sao}
+\modelfig[0.8\linewidth]{comparison/battery_coef}{Hệ số của dung lượng pin và khoảng tin cậy 95\% qua các mô hình
+  (km/kWh); dấu * là hệ số quy đổi từ độ co giãn tại giá trị trung bình}{fig:comparison-battery}
+
+Để so được, hệ số của pin ở mọi mô hình được đưa về cùng đơn vị km/kWh: M4 dùng độ dốc trung bình theo tỉ lệ các nhóm
+xe (mục~\ref{sec:M4-results}), M2 được quy đổi từ độ co giãn tại giá trị trung bình nên chỉ là xấp xỉ. Trong hồi quy
+đơn, hệ số của pin gộp cả phần ảnh hưởng của những biến tương quan với pin, như công suất sạc DC ($r = 0{,}73$), tốc độ
+tối đa ($0{,}71$) và chiều dài ($0{,}69$) (hình~\ref{fig:eda-corr}); trong hồi quy bội, hệ số chỉ còn là ảnh hưởng của
+pin khi các biến khác giữ nguyên. M1 cho 4,48~km/kWh $[4{,}26;\ 4{,}69]$, còn độ dốc trung bình của M4 là
+4,29~km/kWh $[4{,}02;\ 4{,}56]$: khoảng tin cậy của M4 chứa hệ số của M1, nên việc thêm các biến khác không làm thay đổi
+đáng kể ảnh hưởng trung bình của pin. \todo{TV4: bổ sung hệ số của M2, M3, M5 từ hình~\ref{fig:comparison-battery} và
+nhận xét hệ số có ổn định qua các mô hình không.}
 
 \subsection{Hồi quy đơn và hồi quy bội: M1 so với M3}
-\todo{So sánh M1 và M3}
+M1 chỉ có pin, nên mọi khác biệt về range giữa các kiểu xe có cùng dung lượng pin đều nằm trong phần dư. Bảng~\ref{tab:comparison-body}
+cho thấy điều này: trên dữ liệu chưa thấy, M1 dự đoán van cao hơn thực tế trung bình 85~km, còn sedan và liftback thấp
+hơn khoảng 45~km. M3 thêm biến giả kiểu thân xe, kiểu dẫn động và các thông số khác; hệ số của mỗi biến khi đó được
+diễn giải khi các biến còn lại giữ nguyên. \todo{TV4, khi có kết quả M3: so lỗi trên dữ liệu chưa thấy (RMSE, MAE),
+độ ổn định giữa các fold và phần dư theo kiểu thân xe của M1 với M3; M3 có còn lệch có hệ thống theo nhóm xe không.}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Phần dư trung bình trên dữ liệu chưa thấy (thật $-$ dự đoán, km) theo kiểu thân xe}\label{tab:comparison-body}
+  \footnotesize
+  \inputtablefit{comparison_body_bias}
+\end{table}
 
 \subsection{Mô hình nào dùng được}
-\todo{Dựa trên chẩn đoán phần dư: mô hình nào dùng được, mô hình nào không}
+Một mô hình có thể dùng cho hai mục đích khác nhau: \emph{giải thích} (đọc hệ số và kiểm định) và \emph{dự đoán}
+(sai số khi gặp mẫu xe mới). Các vi phạm giả định ảnh hưởng tới hai mục đích này khác nhau.
+\begin{itemize}[nosep]
+  \item \textbf{Giả định độc lập (giả định 1 và 3).} Các phiên bản của cùng một mẫu xe có thông số gần trùng nhau
+        (mục~\ref{sec:data-split}), nên vi phạm này có ở mọi mô hình OLS của nhóm; thống kê Durbin--Watson của M1
+        (0,66) và M4 (0,98) đều nhỏ hơn 2 rõ rệt. Theo giáo trình~\cite[tr.~143]{builen_ptdl}, hệ số vẫn không chệch
+        nhưng sai số chuẩn bị ước lượng thấp, nên các giá trị $p$ phải đọc thận trọng; với M4, kết luận về tương tác
+        vẫn giữ khi dùng sai số chuẩn theo cụm mẫu xe. Lỗi dự đoán đo bằng GroupKFold không bị ảnh hưởng, vì mẫu xe
+        ở fold kiểm tra không xuất hiện khi huấn luyện.
+  \item \textbf{Phân phối chuẩn của sai số.} Bị bác bỏ ở M1 ($JB = 40{,}4$) và M4 ($JB = 258$), nhưng không bắt
+        buộc với ước lượng OLS~\cite[tr.~139]{builen_ptdl}.
+  \item \textbf{Dạng tuyến tính.} Phần dư của M1 lệch có hệ thống theo kiểu thân xe, tức là một quan hệ tuyến tính
+        chung cho mọi xe là chưa đủ. Sau khi thêm biến giả và tương tác (M4), phần dư trung bình của năm nhóm có từ 33 xe
+        trở lên chỉ còn dưới 1,5~km (bảng~\ref{tab:comparison-body}); số hạng bậc hai của pin không làm giảm lỗi trên dữ liệu chưa thấy
+        (mục~\ref{sec:M4-results}). Như vậy với dữ liệu này, hồi quy tuyến tính dùng được nếu có biến phân loại phù hợp,
+        nhưng không dùng được ở dạng hồi quy đơn để dự đoán cho từng xe.
+\end{itemize}
+Theo đó, M1 dùng được để giải thích ảnh hưởng trung bình của pin nhưng không đủ để dự đoán (sai số khoảng 48~km, lệch
+theo nhóm xe); M4 dùng được cho cả hai mục đích, với lỗi trên dữ liệu chưa thấy khoảng 31~km. \todo{TV4: kết luận cho
+M2, M3, M5 dựa trên mục 4.2, 4.3, 4.5.}
 
 \subsection{Mô hình đưa vào ứng dụng}
-\todo{Chọn mô hình cho app và lý do (thống nhất với TV3)}
+Ứng dụng chỉ nhận tám thông số người dùng tự nhập được (mục~\ref{sec:M3-design}). M2 cần mức tiêu thụ điện và M5 cần
+thêm hãng và mức tiêu thụ, nên chỉ M1, M3 và M4 dùng trực tiếp được trong ứng dụng. Mô hình được chọn theo bốn tiêu
+chí: lỗi trên dữ liệu chưa thấy, độ ổn định giữa các fold, số tham số và mức dễ giải thích cho người dùng.
+\todo{TV4 và TV3: chốt mô hình cho ứng dụng (M3 hoặc M4) theo các tiêu chí trên và ghi lý do.}
