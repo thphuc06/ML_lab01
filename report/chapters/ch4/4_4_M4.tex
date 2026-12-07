@@ -1,8 +1,8 @@
 % =============================================================================
 % 4.4 M4. Có tương tác: kết quả (theo mẫu chung, docs/phan_cong.md mục 6)
-% Chủ: TV4 (Minh) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M4_interaction.ipynb
-% Bảng và hình do notebook sinh ra; không chép số tay. Bảng M4_coef, M4_fit và hai hình phần dư
-% sinh ra khi diagnostics.py (TV2) xong; số trong đoạn văn lấy từ output của notebook.
+% Chủ: TV4 (Minh) · Notebook: notebooks/M4_interaction.ipynb
+% Bảng và hình do notebook sinh ra; không chép số tay. Số trong đoạn văn lấy từ output của notebook
+% (ghi mục tương ứng trong notebook ở chú thích cuối mỗi đoạn).
 % =============================================================================
 \section{M4: Có tương tác}\label{sec:M4-results}
 
@@ -27,59 +27,89 @@
   \inputtablefit{M4_interaction_test}
 \end{table}
 
-\modelfig[0.85\linewidth]{M4/slopes}{Độ dốc của pin theo phương trình~\eqref{eq:M4-slope} và khoảng tin cậy 95\%.
-  Độ dốc theo kiểu thân xe tính cho xe AWD, theo kiểu dẫn động tính cho SUV; các đường dọc là hệ số pin của M1, M3 và
-  độ dốc trung bình của M4}{fig:M4-slopes}
+\modelfig[0.85\linewidth]{M4/slopes}{Độ dốc của pin theo phương trình~\eqref{eq:M4-slope}. Độ dốc theo kiểu thân xe
+  tính cho xe AWD, theo kiểu dẫn động tính cho SUV. Đoạn đậm là khoảng tin cậy 95\% theo sai số chuẩn thông thường,
+  đoạn mảnh là khoảng tin cậy 95\% theo sai số chuẩn cụm mẫu xe; các đường dọc là hệ số pin của M1, M3 và độ dốc
+  trung bình của M4}{fig:M4-slopes}
 
 \residpair{M4}
 
-\paragraph{Độ khớp và độ tổng quát.} Trên toàn bộ dữ liệu, M4 có $R^2 = 0{,}935$ (R² hiệu chỉnh $0{,}931$,
-AIC $= 4521{,}9$, BIC $= 4617{,}7$). Trên dữ liệu chưa thấy (GroupKFold), $R^2 = 0{,}901 \pm 0{,}037$,
-RMSE $= 30{,}6 \pm 4{,}7$~km, MAE $= 23{,}3 \pm 4{,}1$~km. So với M3, dù có thêm 8 tham số, M4 tốt hơn cả về độ khớp trên train lẫn lỗi trên dữ
-liệu chưa thấy:
-R² hiệu chỉnh tăng từ 0,918, AIC giảm từ 4600,8 và BIC giảm từ 4663,3; RMSE trên dữ liệu chưa thấy giảm từ 32,1 xuống
-30,6~km và MAE từ 24,8 xuống 23,3~km. Theo từng fold, M4 tốt hơn rõ ở ba fold (RMSE giảm 1,3--5,7~km), gần như bằng M3
-ở một fold và kém hơn ở fold 0 (RMSE tăng 2,5~km). Fold 0 chứa 14 trong 27 xe Station/Estate (11 xe là các phiên bản
-Porsche Taycan), nên khi đánh giá trên fold này, độ dốc riêng của nhóm Station/Estate chỉ được ước lượng từ 13 xe còn
-lại: số hạng tương tác của nhóm nhỏ làm ước lượng nhạy với việc nhóm đó có trong phần huấn luyện hay không. Sai số
-chuẩn phần dư trên train là 27,0~km, nhỏ hơn RMSE trên dữ liệu chưa thấy (30,6~km), nên loss khi huấn luyện đánh giá
-thấp lỗi khi gặp một mẫu xe mới.
+% Số liệu: notebook M4 mục 2, 3 (đánh giá chéo, so từng fold với M3)
+\paragraph{Độ khớp và độ tổng quát.} Trên toàn bộ dữ liệu, M4 đạt $R^2 = 0{,}935$ (R² hiệu chỉnh $0{,}931$,
+AIC $= 4521{,}9$, BIC $= 4617{,}7$; bảng~\ref{tab:M4-fit}). Trên dữ liệu chưa thấy (GroupKFold), $R^2 = 0{,}901 \pm
+0{,}037$, RMSE $= 30{,}6 \pm 4{,}7$~km và MAE $= 23{,}3 \pm 4{,}1$~km. Mặc dù có thêm 8 tham số, M4 tốt hơn M3 theo mọi
+tiêu chí: R² hiệu chỉnh tăng từ 0,918 lên 0,931, AIC giảm từ 4600,8 và BIC giảm từ 4663,3, RMSE trên dữ liệu chưa thấy
+giảm từ 32,1 xuống 30,6~km và MAE từ 24,8 xuống 23,3~km. Xét theo từng fold, M4 tốt hơn rõ ở ba fold (RMSE giảm
+1,3--5,7~km), tương đương M3 ở một fold và kém hơn ở fold 0 (RMSE tăng 2,5~km). Fold 0 chứa 14 trong 27 xe
+Station/Estate (11 xe là các phiên bản Porsche Taycan), do đó khi đánh giá trên fold này, độ dốc riêng của nhóm
+Station/Estate chỉ được ước lượng từ 13 xe còn lại. Điều này cho thấy cái giá của số hạng tương tác: tham số riêng cho
+một nhóm nhỏ khiến ước lượng nhạy với việc nhóm đó có mặt trong dữ liệu huấn luyện hay không. Sai số chuẩn phần dư
+trên train (27,0~km) nhỏ hơn RMSE trên dữ liệu chưa thấy (30,6~km), tức loss khi huấn luyện đánh giá thấp sai số khi
+mô hình gặp một mẫu xe mới.
 
+% Số liệu: notebook M4 mục 4.1, 4.2, 4.2.1
 \paragraph{Ý nghĩa hệ số chính.} Khi các biến khác giữ nguyên, với SUV dẫn động AWD, mỗi kWh pin tăng thêm ứng với
-range dài hơn trung bình $\hat\beta_1 = 3{,}32$~km (khoảng tin cậy 95\% $[2{,}94;\ 3{,}70]$). Độ dốc này khác rõ giữa các
-nhóm (hình~\ref{fig:M4-slopes}); cũng với xe AWD, độ dốc là 2,19~km/kWh ở van $[1{,}46;\ 2{,}91]$, 4,16 ở sedan và 4,64 ở hatchback
-$[3{,}92;\ 5{,}36]$; với SUV, xe FWD (4,65) và RWD (4,34) có độ dốc cao hơn xe AWD. Khoảng tin cậy của van và của SUV
-AWD không giao với khoảng của hatchback. $F$-test riêng phần so với M3 bác bỏ $H_0$ của mục~\ref{sec:M4-design}
-($F = 12{,}5$ với 8 và 454 bậc tự do, $p \approx 3 \cdot 10^{-16}$); bảng~\ref{tab:M4-interaction} cho thấy kết luận
-giữ nguyên khi dùng sai số chuẩn HC3 hoặc theo cụm mẫu xe ($p < 10^{-4}$ cho từng khối). Câu trả lời cho câu hỏi của M4
-vì vậy là \emph{không}: mỗi kWh pin không ứng với cùng một số km ở mọi kiểu xe. Lấy trung bình theo tỉ lệ các nhóm
-trong dữ liệu, độ dốc của pin là 4,29~km/kWh $[4{,}02;\ 4{,}56]$, gần hệ số pin của M3 (4,21) và của M1 (4,48, nằm
-trong khoảng tin cậy). Như vậy M4 không thay đổi ảnh hưởng trung bình của pin, mà chỉ ra ảnh hưởng đó phân bố không đều
-giữa các nhóm. Khi huấn luyện lại trên từng fold, độ dốc của mỗi nhóm thay đổi ít (độ lệch chuẩn 0,08--0,39~km/kWh);
-nhóm Coupe/Cabriolet chỉ có 7 xe và có khoảng tin cậy rộng nhất, nên không diễn giải riêng nhóm này. Trong các biến còn
-lại, chiều dài có hệ số âm ($-0{,}030$~km/mm, $p < 0{,}001$), còn tốc độ tối đa và thời gian tăng tốc không có ý nghĩa
-thống kê ($p = 0{,}14$ và $0{,}78$) khi đã có các biến khác. Hai biến này tương quan mạnh với nhau ($r = -0{,}82$,
-mục~\ref{sec:data-leak-vif}) và có VIF 6,1 và 7,5 trong M4, nên sai số chuẩn của chúng lớn và ảnh hưởng riêng của từng
-biến khó tách ra.
+range dài hơn trung bình $\hat\beta_1 = 3{,}32$~km (khoảng tin cậy 95\% $[2{,}94;\ 3{,}70]$). Độ dốc này khác nhau giữa
+các nhóm (hình~\ref{fig:M4-slopes}): cũng với xe AWD, độ dốc là 2,19~km/kWh ở van, 4,16 ở sedan và 4,64 ở hatchback;
+với SUV, xe FWD (4,65) và RWD (4,34) có độ dốc cao hơn xe AWD. $F$-test riêng phần so với M3 bác bỏ $H_0$ của
+mục~\ref{sec:M4-design} ($F = 12{,}5$ với 8 và 454 bậc tự do, $p \approx 3 \cdot 10^{-16}$), và
+bảng~\ref{tab:M4-interaction} cho thấy kết luận được giữ nguyên khi dùng sai số chuẩn HC3 hoặc sai số chuẩn theo cụm
+mẫu xe ($p < 10^{-4}$ đối với từng khối). Kiểm định chênh lệch độ dốc theo từng cặp nhóm làm rõ nguồn gốc của kết luận
+này. Ở mức ý nghĩa 5\%, các chênh lệch van $-$ SUV, hatchback $-$ SUV, Station/Estate $-$ SUV, FWD $-$ AWD, RWD $-$ AWD
+và hatchback $-$ van có ý nghĩa với cả ba cách tính sai số chuẩn (chẳng hạn hatchback $-$ SUV: $1{,}33$~km/kWh,
+$p = 4 \cdot 10^{-8}$ theo cụm). Ngược lại, sedan $-$ SUV chỉ có ý nghĩa với sai số chuẩn thông thường và HC3 ($p =
+0{,}052$ theo cụm), còn liftback $-$ SUV không có ý nghĩa ở cách tính nào. Câu trả lời cho câu hỏi của M4 vì vậy là
+\emph{không}: mỗi kWh pin không ứng với cùng một số km ở mọi kiểu xe, nhưng sự khác biệt tập trung ở một số nhóm
+(van có độ dốc thấp nhất; hatchback cao hơn SUV, xe FWD và RWD cao hơn xe AWD) chứ không xuất hiện giữa mọi cặp nhóm. Lấy trung bình theo tỉ lệ
+các nhóm trong dữ liệu, độ dốc của pin là 4,29~km/kWh $[4{,}02;\ 4{,}56]$, gần hệ số pin của M3 (4,21) và của M1
+(4,48, nằm trong khoảng tin cậy). Như vậy M4 không làm thay đổi ảnh hưởng trung bình của pin mà chỉ ra rằng ảnh hưởng
+đó phân bố không đều giữa các nhóm xe. Khi huấn luyện lại trên từng fold, độ dốc của mỗi nhóm thay đổi ít (độ lệch
+chuẩn 0,08--0,39~km/kWh); nhóm Coupe/Cabriolet chỉ có 7 xe nên không được diễn giải riêng. Trong các biến còn lại,
+chiều dài có hệ số âm ($-0{,}030$~km/mm, $p < 0{,}001$), trong khi tốc độ tối đa và thời gian tăng tốc không có ý nghĩa
+thống kê ($p = 0{,}14$ và $0{,}78$) khi đã có mặt các biến khác. Hai biến này tương quan mạnh với nhau ($r = -0{,}82$,
+mục~\ref{sec:data-leak-vif}) và có VIF lần lượt 6,1 và 7,5 trong M4, nên sai số chuẩn của chúng lớn và ảnh hưởng riêng
+của từng biến khó tách biệt.
 
-\paragraph{Chẩn đoán.} Phần dư gần đối xứng (skewness $-0{,}04$) nhưng có đuôi dày (kurtosis 6,6), nên kiểm định
-Jarque--Bera~\cite{jarque1980} bác bỏ tính chuẩn ($JB = 258$, $p < 0{,}001$). Theo giáo trình, giả định phân phối chuẩn của sai số không
-bắt buộc đối với ước lượng OLS~\cite[tr.~139]{builen_ptdl}, và với 477 quan sát các kiểm định $t$, $F$ vẫn dùng được ở
-mức xấp xỉ. Kiểm định Breusch--Pagan~\cite{breusch1979} cho thấy phương sai thay đổi ($p \approx 0{,}002$). Thống kê
-Durbin--Watson~\cite[tr.~144]{builen_ptdl} bằng 0,98, nhỏ hơn 2 rõ rệt: các phiên bản của cùng một mẫu xe nằm liền nhau trong dữ liệu và có phần dư tương quan dương,
-đúng như vi phạm giả định độc lập đã nêu ở mục~\ref{sec:data-split}. Khi sai số tương quan hoặc có phương sai thay đổi,
-ước lượng OLS vẫn không chệch nhưng sai số chuẩn bị tính sai~\cite[tr.~143,~146]{builen_ptdl}; đây là lý do các kiểm
-định ở bảng~\ref{tab:M4-interaction} được lặp lại với HC3 và cluster. VIF lớn nhất là 9,9 (pin), thuộc khoảng 5--10,
-tương quan khá nghiêm trọng theo thang của giáo trình~\cite[tr.~166]{builen_ptdl}. Trên dữ liệu chưa thấy, M4 giảm mạnh
-RMSE của hatchback (27,0 xuống 15,9~km) và van (25,9 xuống 18,3~km), nhưng tăng RMSE của Station/Estate (34,6 lên
-40,1~km) và sedan (38,4 lên 40,9~km); xe bị sai nhiều nhất vẫn là Mercedes G~580 (dự đoán cao hơn thực tế 183~km).
-\todo{TV4: nhận xét hình phần dư và Q-Q plot (hình~\ref{fig:M4-resid}), đối chiếu lại p-value Breusch--Pagan với
-hàm chẩn đoán dùng chung khi TV2 xong.}
+% Số liệu: notebook M4 mục 5, 5.1--5.5
+\paragraph{Chẩn đoán.} Hình~\ref{fig:M4-resid} được đọc theo trình tự phân tích phần dư của
+giáo trình~\cite[tr.~162--166]{builen_ptdl}.
+\begin{itemize}[nosep]
+  \item \textbf{Dạng hàm.} Trên hình phần dư theo giá trị dự đoán, đường làm mượt LOWESS gần như trùng với đường $y = 0$
+        trên phần lớn miền giá trị và chỉ giảm dần từ khoảng 500~km (xuống khoảng $-10$~km tại 600~km). Phần dư trung
+        bình trong năm nhóm chia đều theo giá trị dự đoán nằm trong khoảng từ $-3{,}7$ đến $2{,}8$~km. Như vậy, sau khi
+        bổ sung biến giả và số hạng tương tác, không còn dấu hiệu rõ rệt của sai dạng hàm như ở M1.
+  \item \textbf{Phương sai.} Phần dư có dạng hình phễu: độ lệch chuẩn tăng từ 14~km ở nhóm có giá trị dự đoán thấp
+        nhất lên 37~km ở nhóm cao nhất, và phần dư của xe AWD, sedan, liftback phân tán gấp khoảng hai lần so với
+        hatchback, van và xe FWD. Kiểm định Breusch--Pagan~\cite{breusch1979} bác bỏ giả thuyết phương sai không đổi
+        ($LM = 46{,}3$, $p = 0{,}0018$).
+  \item \textbf{Phân phối của phần dư.} Phần giữa của Q-Q plot bám sát đường $y = x$, nhưng hai đuôi lệch khỏi phân
+        phối chuẩn: đuôi phải nằm phía trên đường (20 xe có phần dư chuẩn hóa $z > 2$, so với 7 xe có $z < -2$), còn
+        đuôi trái có một quan sát tách biệt là Mercedes G~580 ($z = -6{,}4$; dự đoán 529~km, thực tế 360~km). Kiểm
+        định Jarque--Bera~\cite{jarque1980} bác bỏ tính chuẩn ($JB = 258$, $p < 0{,}001$; skewness $-0{,}04$,
+        kurtosis 6,6). Độ nhọn cao chủ yếu do riêng quan sát này: khi loại bỏ nó, kurtosis giảm còn 3,7, gần giá trị 3
+        của phân phối chuẩn. Giả định phân phối chuẩn của sai số không bắt buộc đối với ước lượng
+        OLS~\cite[tr.~139]{builen_ptdl}, và với 477 quan sát, các kiểm định $t$, $F$ vẫn dùng được ở mức xấp xỉ.
+  \item \textbf{Tính độc lập.} Thống kê Durbin--Watson~\cite[tr.~144]{builen_ptdl} bằng 0,98 theo thứ tự gốc của dữ
+        liệu, nhưng xấp xỉ 1,99 khi thứ tự các dòng được xáo ngẫu nhiên. Tương quan dương vì vậy xuất phát từ các
+        phiên bản của cùng một mẫu xe, đúng với vi phạm giả định độc lập đã nêu ở mục~\ref{sec:data-split}. Cùng với
+        phương sai thay đổi, vi phạm này không làm ước lượng OLS bị chệch nhưng làm sai lệch sai số
+        chuẩn~\cite[tr.~143,~146]{builen_ptdl}; đây là lý do các kiểm định ở bảng~\ref{tab:M4-interaction} được lặp
+        lại với HC3~\cite{mackinnon1985hc} và sai số chuẩn theo cụm~\cite{cameron2015cluster}.
+  \item \textbf{Đa cộng tuyến.} VIF lớn nhất là 9,9 (pin), thuộc khoảng 5--10, tức tương quan khá nghiêm trọng theo
+        thang của giáo trình~\cite[tr.~166]{builen_ptdl}; cùng mô hình viết với pin gốc và nhóm tham chiếu mặc định có
+        VIF lớn nhất là 200 (mục~\ref{sec:M4-design}).
+\end{itemize}
+Trên dữ liệu chưa thấy, M4 giảm mạnh RMSE của hatchback (từ 27,0 xuống 15,9~km) và van (từ 25,9 xuống 18,3~km) so với
+M3, nhưng làm tăng RMSE của Station/Estate (từ 34,6 lên 40,1~km) và sedan (từ 38,4 lên 40,9~km); xe bị dự đoán sai
+nhiều nhất vẫn là Mercedes G~580 (cao hơn thực tế 183~km).
 
+% Số liệu: notebook M4 mục 4.3, 3
 \paragraph{Có dùng được không.} M4 dùng được để trả lời câu hỏi đặt ra: độ dốc của pin khác nhau giữa các kiểu xe, và
-kết luận này vững dưới ba cách tính sai số chuẩn. Về dự đoán, M4 tốt hơn M3 nhưng không nhiều: RMSE trên dữ liệu chưa
-thấy giảm khoảng 1,5~km, đổi lại 8 tham số, và phần cải thiện không đều (tốt hơn ở hatchback, van, kém hơn ở
-Station/Estate và ở fold 0). Số hạng bậc hai của pin có ý nghĩa trên train ($p < 0{,}001$) nhưng không làm giảm RMSE
-trên dữ liệu chưa thấy (30,7 so với 30,6~km), nên không được giữ, nhằm tránh quá khớp~\cite[tr.~167]{builen_ptdl}.
-Khác với M3, M4 cho thấy giả định ``mỗi kWh pin có cùng giá trị ở mọi xe'' của các mô hình trước không đúng với dữ liệu;
-việc có đưa M4 vào ứng dụng hay không được bàn ở mục~\ref{sec:discussion}.
+kết luận này đứng vững dưới cả ba cách tính sai số chuẩn. Về dự đoán, M4 tốt hơn M3 nhưng mức cải thiện không lớn:
+RMSE trên dữ liệu chưa thấy giảm khoảng 1,5~km, đổi lại 8 tham số, và mức cải thiện không đồng đều giữa các nhóm xe
+và giữa các fold. Số hạng bậc hai của pin có ý nghĩa trên train ($p < 0{,}001$) nhưng không làm giảm RMSE trên dữ liệu
+chưa thấy (30,7 so với 30,6~km), nên không được giữ lại nhằm tránh quá khớp~\cite[tr.~167]{builen_ptdl}. Do phần dư có
+phương sai thay đổi, khoảng dự báo tính với một phương sai chung sẽ rộng hơn mức cần thiết đối với xe có range dự đoán thấp
+và hẹp hơn mức cần thiết đối với xe có range dự đoán cao. So với M3, M4 cho thấy giả định ``mỗi kWh pin có cùng giá trị ở
+mọi xe'' của các mô hình trước không phù hợp với dữ liệu; việc có đưa M4 vào ứng dụng hay không được bàn ở
+mục~\ref{sec:discussion}.

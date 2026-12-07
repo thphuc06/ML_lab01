@@ -12,13 +12,15 @@ một số điểm dưới đây, để notebook so sánh `90_comparison` gom đ
 
 | Thành phần | Trạng thái |
 |---|---|
-| `notebooks/M4_interaction.ipynb` | Đã chạy, output lưu sẵn. 3 ô có tag `needs-tv2` chờ `diagnostics.py` |
-| `notebooks/90_comparison.ipynb` | Đã chạy với M1, M4. Tự thêm mô hình mới khi có file kết quả |
-| `results/cv_predictions/M4.csv` | Dự đoán out-of-fold của M4 |
-| `report/tables/M4_interaction_test.tex`, `M4_slopes.tex`; `report/figures/M4/slopes` | Kiểm định tương tác, độ dốc của pin theo nhóm |
-| `report/tables/comparison*.tex`; `report/figures/comparison/cv_metrics`, `pred_vs_true` | Bảng và hình so sánh (hiện mới có M1, M4) |
+| `notebooks/M4_interaction.ipynb` | **Hoàn tất (06/12)**: chạy hết từ đầu với `diagnostics.py`, không còn ô `needs-tv2`. Có thêm kiểm định chênh lệch độ dốc (mục 4.2.1) và chẩn đoán phần dư theo giáo trình mục 8.3 (mục 5.3–5.5) |
+| `notebooks/90_comparison.ipynb` | **Đã chạy với M1, M2, M4, M5 (06/12)**. Tự thêm M3 khi có `M3.csv`, `M3.json` |
+| `results/metrics/M4.json`, `results/cv_predictions/M4.csv` | Kết quả M4 theo schema chung |
+| `report/tables/M4_coef.tex`, `M4_fit.tex`, `M4_interaction_test.tex`, `M4_slopes.tex` | Bảng hệ số, độ khớp, kiểm định tương tác, độ dốc của pin theo nhóm (KTC thường và theo cụm) |
+| `report/figures/M4/residuals_vs_fitted`, `qq`, `slopes` | Hình phần dư, Q-Q plot, độ dốc của pin theo nhóm |
+| `report/tables/comparison*.tex`; `report/figures/comparison/cv_metrics`, `pred_vs_true`, `battery_coef` | Bảng và hình so sánh (hiện có M1, M2, M4, M5) |
 | Report mục 3.5 | Đã viết xong |
-| Report mục 4.4, 4.6, 4.7 | Đã viết phần không phụ thuộc; còn `\todo` ở các chỗ chờ kết quả của mọi người |
+| Report mục 4.4 | **Đã viết xong (06/12)**, không còn `\todo` |
+| Report mục 4.6, 4.7 | **Đã viết với M1, M2, M4, M5 (06/12)**; còn 5 `\todo` chỉ chờ M3 (TV3) và chốt mô hình cho app |
 
 ### 2. Notebook so sánh đọc kết quả của mọi người như thế nào
 
@@ -55,8 +57,25 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
   4,64; trung bình trên toàn bộ dữ liệu 4,29 km/kWh.
 - **Số hạng bậc hai của pin** (phân công cho phép thêm): đã thử, có ý nghĩa trên train nhưng không làm giảm RMSE CV
   (30,7 so với 30,6 km), nên M4 không giữ.
+- **Chênh lệch độ dốc theo cặp** (notebook M4 mục 4.2.1): van − SUV, hatchback − SUV, Station/Estate − SUV, FWD/RWD − AWD
+  và hatchback − van có ý nghĩa ở cả ba cách tính sai số chuẩn; Sedan − SUV chỉ có ý nghĩa với SE thường và HC3 (p theo
+  cụm 0,052); Liftback − SUV không có ý nghĩa.
+- **Chẩn đoán** (mục 5): LOWESS gần nằm ngang (không còn lệch theo nhóm như M1); phần dư hình phễu, độ lệch chuẩn từ
+  14 km lên 37 km theo giá trị dự đoán, Breusch–Pagan p = 0,0018; Jarque–Bera bác bỏ tính chuẩn (kurtosis 6,6, chủ yếu
+  do Mercedes G 580, z = −6,4); Durbin–Watson 0,98 theo thứ tự gốc nhưng 1,99 khi xáo dòng (tương quan giữa các phiên
+  bản cùng mẫu xe); VIF lớn nhất 9,9.
 
-### 5. Hai lưu ý khi viết công thức statsmodels
+### 5. Các phát hiện khi so sánh 4 mô hình (notebook 90, chưa có M3)
+
+- RMSE CV: M5 26,3 km < M2 29,7 < M4 30,6 < M1 48,4. Theo cặp trên cùng 5 fold, M2 và M5 tốt hơn M4 ở 4/5 fold; M4 tốt
+  hơn M1 ở cả 5 fold.
+- **M2 và M5 dùng mức tiêu thụ điện**, một biến người dùng ứng dụng không tự nhập; trong các mô hình dùng được cho ứng
+  dụng, M4 có lỗi nhỏ nhất (mục 3.1 và 8 của notebook 90).
+- **Không có dấu hiệu lợi thế của M2, M5 đến từ rò rỉ** (mục 6.1): trên 20 xe có mức tiêu thụ suy ra từ range, M2 và
+  M5 sai *nhiều hơn* trên các xe còn lại (dự đoán thấp hơn thực tế trung bình 41 km và 15 km), còn M4 sai như nhau.
+- Khoảng chênh RMSE CV − RMSE train tăng theo số tham số: M1 −0,6 km (2 tham số), M4 4,2 km (23), M5 6,4 km (50).
+
+### 6. Hai lưu ý khi viết công thức statsmodels
 
 - **Không đặt biến nào tên `C`** (ví dụ `import ... as C`): công thức dùng hàm `C(...)` nên sẽ báo lỗi
   `'module' object is not callable`.
@@ -68,9 +87,9 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 
 ## Gửi riêng Phúc (TV1)
 
-1. Khi có `diagnostics.py`, chạy lại M1 để có `results/metrics/M1.json`: notebook 90 cần file này cho các cột train
-   và hình hệ số pin. Code `key_coef` của M1 đã đúng quy ước.
-2. Comment ở `src/evrange/config.py` dòng 45 ghi "công suất sạc nhanh DC **tối đa**", trong khi bạn đã kiểm chứng đây
+1. ~~Khi có `diagnostics.py`, chạy lại M1 để có `results/metrics/M1.json`~~: xong (PR #4); notebook 90 đã có đủ cột
+   train và hệ số pin của M1.
+2. (Còn mở) Comment ở `src/evrange/config.py` dòng 45 ghi "công suất sạc nhanh DC **tối đa**", trong khi bạn đã kiểm chứng đây
    là công suất **trung bình 10–80%**. Chỉ là comment, không ảnh hưởng kết quả, nhưng nên sửa cho thống nhất.
 3. Mục 4.7 của mình có trích bảng `M1_resid_body` và Durbin–Watson của M1 (0,66), lấy từ output notebook M1.
 4. Các gợi ý trong phần gửi Minh của `handoff_TV1.md` mình đã dùng hết: `M1.csv` cho hình so sánh, `M1_resid_body`
@@ -80,13 +99,13 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 
 ## Gửi riêng Loan (TV2)
 
-1. **`diagnostics.py` đang chặn cả M1 lẫn M4** (mỗi notebook 3 ô `needs-tv2`). Notebook M4 gọi đúng các hàm trong
-   `handoff_TV1.md`: `coef_table`, `fit_stats`, `plot_residuals_vs_fitted`, `plot_qq`, `diagnose`. Mình đã chạy thử M4
-   với các hàm giả lập theo đúng tên và kiểu trả về đó và notebook chạy hết, nên giữ nguyên API là M4 chạy được ngay.
-2. Mục 4.4 đang ghi p-value Breusch–Pagan của M4 ≈ 0,002, tính bằng `het_breuschpagan(res.resid, res.model.exog)` của
-   statsmodels. Nếu `diagnose()` tính BP theo cách khác thì báo mình để thống nhất.
-3. **`key_coef` của M2:** lưu độ co giãn (hệ số của `np.log(battery_kwh)`), `target_scale="log"`. File `M2.csv` phải
-   chứa dự đoán đã đổi về km.
+1. ~~`diagnostics.py` đang chặn cả M1 lẫn M4~~: xong (PR #3). Notebook M4 chạy hết với các hàm của bạn; M4 cũng dùng
+   `vif_table` thay cho hàm VIF riêng (kết quả trùng).
+2. ~~Đối chiếu p-value Breusch–Pagan~~: `diagnose()` cho p = 0,0018, khớp con số ≈ 0,002 ở mục 4.4.
+3. ~~`key_coef` của M2~~: đúng quy ước; notebook 90 đã đổi độ co giãn sang km/kWh (≈ 5,50 km/kWh tại giá trị trung bình,
+   cao hơn rõ M1 4,48, M4 4,29, M5 4,20). Đây chỉ là quy đổi xấp xỉ tại một điểm; nếu bạn có cách giải thích chênh lệch
+   này trong mục 4.2 thì báo mình để mục 4.7 viết thống nhất. Mục 6.1 của notebook 90 bổ sung cho
+   phân tích độ nhạy của bạn: trên 20 xe có tỉ số trong [0,98; 1,02], M2 dự đoán thấp hơn thực tế trung bình 41 km.
 4. Mục 4.7 có nhắc giả định Gauss–Markov và hệ quả khi sai số tương quan, có trích giáo trình (tr. 139, 143). Mục 3.1
    của bạn nên nêu giả định theo cùng cách đánh số để report nhất quán.
 
@@ -94,13 +113,18 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 
 1. **M4 dựng lại công thức M3** từ `config.APP_FEATURES`, giống notebook M3 hiện tại, để làm F-test và so sánh. Mục 4.4
    đang trích số của M3 tính theo công thức đó: R² hiệu chỉnh 0,918, AIC 4600,8, BIC 4663,3, RMSE CV 32,1 km, MAE CV
-   24,8 km, hệ số pin 4,21. **Nếu bạn đổi biến của M3, báo mình** để sửa M4 và mục 4.4.
+   24,8 km, hệ số pin 4,21. **Nếu bạn đổi biến của M3, báo mình** để sửa M4 và mục 4.4. Notebook M4 (ô cuối mục 3) tự
+   đối chiếu với `results/metrics/M3.json` khi file này có và báo "KHÔNG KHỚP" nếu khác.
 2. **Chọn mô hình cho app (mục 4.7):** app nhận 8 biến người dùng tự nhập, nên chỉ M1, M3, M4 dùng trực tiếp được (M2
    cần mức tiêu thụ, M5 cần thêm hãng). M4 có RMSE CV thấp hơn M3 khoảng 1,5 km nhưng dùng 23 tham số so với 15. Mình
    hẹn bạn chốt sau khi có kết quả chính thức của M3.
 3. Nếu chọn M4: lưu bằng `export.save_model(res, "M4", meta)` như M3 và đổi `MODEL_NAME` trong backend. Mình đã thử
    lưu bằng joblib, nạp lại và gọi `get_prediction()` cho xe mới: kết quả và khoảng dự báo giống hệt trước khi lưu
    (`center()` tự nhớ trung bình của pin lúc fit).
+4. **Lưu ý cho khoảng dự báo trong app** (M3 cũng nên kiểm tra): phần dư của M4 có phương sai thay đổi (độ lệch chuẩn
+   14 km ở xe dự đoán thấp, 37 km ở xe dự đoán cao; notebook M4 mục 5.3). `get_prediction()` dùng một phương sai chung,
+   nên khoảng dự báo 95% sẽ hơi rộng với xe nhỏ và hơi hẹp với xe pin lớn; nên ghi một câu trong chương 6.
+5. Sau khi bạn chạy M3: mình chạy lại `90_comparison`, M3 tự vào bảng và hình (màu các mô hình cũ giữ nguyên).
 
 ## Gửi riêng Khải (TV5)
 
@@ -117,14 +141,20 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
    nhiều chỗ). Nếu cần rút report về 10–20 trang, có thể bỏ hình `M4/slopes` (số đã có trong đoạn văn) hoặc
    in nhỏ bảng hệ số M4; nhắn mình trước khi cắt.
 6. Đoạn văn của mình dùng dấu phẩy thập phân giống chương 2 và mục 4.1; bảng do code sinh ra vẫn dùng dấu chấm. Khi bạn
-   chốt một kiểu cho cả report, mình sẽ sửa theo.
+   chốt một kiểu cho cả report, mình sẽ sửa theo. Bảng `M4_fit` nay cùng định dạng với `M1_fit` (RMSE, MAE 1 chữ số).
+7. Kết quả M5 khớp khi đọc từ notebook 90: RMSE train suy từ R² train là 19,9 km, đúng con số 19,88 km ở mục 4.5. Mục
+   6.1 của notebook 90 cho số liệu cho câu "mức tiêu thụ có sẵn độc lập hay không" ở mục 4.5: trên 20 xe có mức tiêu
+   thụ suy ra từ range, M5 dự đoán thấp hơn thực tế trung bình 15 km (không hưởng lợi từ nhóm xe này).
+8. Report hiện build được 47 trang, không có bảng tràn lề.
 
 ---
 
 ## TV4 còn làm gì tiếp
 
-- Khi có `diagnostics.py`: chạy lại notebook M4, viết nhận xét hình phần dư và Q-Q ở mục 4.4.
-- Khi có kết quả M2, M3, M5: chạy lại `90_comparison`, viết các phần còn `\todo` ở mục 4.6 và 4.7.
+- ~~Khi có `diagnostics.py`: chạy lại notebook M4, viết nhận xét phần dư và Q-Q ở mục 4.4~~: xong 06/12.
+- ~~Khi có kết quả M2, M5: chạy lại `90_comparison`, viết phần M2, M5 ở mục 4.6, 4.7~~: xong 06/12.
+- Khi có kết quả M3: chạy lại notebook M4 (kiểm tra số M3 ở mục 4.4) và `90_comparison`, viết phần M3 ở mục 4.6,
+  4.7.1, 4.7.2 (so sánh M1 với M3) và 4.7.3.
 - Chốt mô hình cho app với Học (mục 4.7.4).
 - Đọc chéo phần của một bạn khác trước khi ghép report.
 - Lỗi khi chạy notebook 90 hoặc M4: nhắn mình kèm tên notebook, tên ô và thông báo lỗi.

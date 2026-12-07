@@ -1,16 +1,17 @@
 % =============================================================================
 % 4.6 So sánh các mô hình
 % Chủ: TV4 (Minh) · Bảng và hình sinh từ notebooks/90_comparison.ipynb
-% Số trong đoạn văn lấy từ output của notebook 90; chạy lại notebook khi có mô hình mới.
+% Số trong đoạn văn lấy từ output của notebook 90 (mục 3, 3.1, 4, 6, 6.1, 8); chạy lại notebook khi có mô hình mới.
 % =============================================================================
 \section{So sánh các mô hình}\label{sec:comparison}
 
 Mọi mô hình được đánh giá trên cùng 5 fold GroupKFold theo mẫu xe (mục~\ref{sec:data-split}); notebook so sánh kiểm
-tra lại điều này từ dự đoán out-of-fold mà mỗi mô hình lưu ra. Bảng~\ref{tab:comparison} có hai nhóm cột. Các cột
+tra lại điều này từ dự đoán out-of-fold mà mỗi mô hình lưu ra. Bảng~\ref{tab:comparison} gồm hai nhóm cột. Các cột
 \emph{đánh giá chéo} (R², RMSE, MAE, luôn tính bằng km) là cơ sở chính để so sánh giữa các mô hình. Các cột \emph{trên
-train} chỉ so được giữa các mô hình fit cùng một biến mục tiêu: M2 fit trên $\log(\range)$ nên R², AIC, BIC của M2
-không so trực tiếp với các mô hình thang km. Cột RMSE train là sai số trên chính dữ liệu đã dùng để fit (loss), đặt
-cạnh RMSE trên dữ liệu chưa thấy để thấy loss đánh giá thấp lỗi thực tế đến mức nào.
+train} chỉ so sánh được giữa các mô hình fit cùng một biến mục tiêu: M2 fit trên $\log(\range)$ nên R², AIC, BIC của M2
+không so trực tiếp với các mô hình thang km, còn M5 là mô hình có phạt nên không báo R² hiệu chỉnh, AIC, BIC. Cột RMSE
+train là sai số trên chính dữ liệu đã dùng để fit (loss), tính bằng $\sqrt{\text{RSS}/n}$; đặt cạnh RMSE trên dữ liệu
+chưa thấy, cột này cho biết loss đánh giá thấp sai số thực tế đến mức nào.
 
 \begin{table}[htbp]
   \centering
@@ -20,18 +21,43 @@ cạnh RMSE trên dữ liệu chưa thấy để thấy loss đánh giá thấp 
   \inputtablefit{comparison}
 \end{table}
 
-Vì các mô hình dùng chung fold, hình~\ref{fig:comparison-cv} nối kết quả của cùng một fold qua các mô hình. Cách so
-theo cặp này cho biết một mô hình tốt hơn ở từng fold hay chỉ tốt hơn ở giá trị trung bình. Hình~\ref{fig:comparison-pred}
-cho thấy sai số theo từng xe; nhóm van, nhóm mà M1 dự đoán lệch nhiều nhất (bảng~\ref{tab:M1-resid-body}), được tô
-màu riêng. Với hai mô hình đã có kết quả, M4 giảm RMSE trên dữ liệu chưa thấy từ 48,4 xuống 30,6~km so với M1 và tốt
-hơn M1 ở cả 5 fold; khoảng chênh R² giữa fold tốt nhất và kém nhất giảm từ 0,26 xuống 0,08. Fold kém nhất của cả hai
-mô hình đều là fold có tỉ lệ van cao nhất (15\%).
+\paragraph{Xếp hạng theo sai số trên dữ liệu chưa thấy.} Theo RMSE trung bình qua 5 fold, thứ tự là M5 (26,3~km),
+M2 (29,7~km), M4 (30,6~km) và M1 (48,4~km); MAE cho cùng thứ tự (19,2; 23,1; 23,3 và 37,3~km). Vì các mô hình dùng
+chung fold, hình~\ref{fig:comparison-cv} nối kết quả của cùng một fold qua các mô hình, cho phép so sánh theo cặp thay
+vì chỉ so giá trị trung bình. Theo cách này, M4 có RMSE nhỏ hơn M1 ở cả 5 fold, còn M2 và M5 có RMSE nhỏ hơn M4 ở 4
+trên 5 fold. Khoảng cách giữa M2 và M4 nhỏ (0,9~km RMSE, 0,1~km MAE), trong khi khoảng cách giữa hai mô hình này với
+M1 lớn hơn một bậc. Thứ hạng trên cần được đọc cùng với tập biến đầu vào: M2 và M5 sử dụng mức tiêu thụ điện, M5 còn
+dùng thêm hãng xe, trong khi M1 và M4 chỉ dùng các thông số thuộc tám biến của ứng dụng. Trong nhóm mô hình chỉ dùng
+các biến này, M4 có sai số nhỏ nhất.
+
+\paragraph{Độ ổn định giữa các fold.} M2 ổn định nhất: R² giữa fold tốt nhất và kém nhất chỉ chênh 0,05 và độ lệch
+chuẩn của RMSE là 3,4~km. M4 đứng thứ hai (chênh R² 0,08; độ lệch chuẩn RMSE 4,7~km). M5 có sai số trung bình thấp nhất
+nhưng dao động lớn hơn (chênh R² 0,12; RMSE từ 20,4 đến 39,0~km), còn M1 dao động mạnh nhất (chênh R² 0,26). Fold kém
+nhất của cả bốn mô hình đều là fold có tỉ lệ van cao nhất (15\%).
+
+\paragraph{Loss trên train và sai số trên dữ liệu chưa thấy.} Mức chênh giữa RMSE trên dữ liệu chưa thấy và RMSE trên
+train tăng theo số tham số: $-0{,}6$~km ở M1 (2 tham số), 4,2~km ở M4 (23 tham số) và 6,4~km ở M5 (50 tham số, kể cả hệ số
+chặn). Mô hình càng linh hoạt thì loss trên dữ liệu đã fit càng đánh giá thấp sai số khi gặp mẫu xe mới; với M1, hai
+đại lượng gần như bằng nhau, phù hợp với việc mô hình chỉ có hai tham số nên hầu như không có khả năng quá khớp.
 
 \modelfig[0.9\linewidth]{comparison/cv_metrics}{R², RMSE và MAE qua 5 fold của các mô hình. Mỗi đường xám là một
   fold; điểm màu là trung bình, thanh dọc là $\pm$ một độ lệch chuẩn}{fig:comparison-cv}
 \modelfig[0.9\linewidth]{comparison/pred_vs_true}{Dự đoán out-of-fold so với giá trị thật; đường chéo là dự đoán
   đúng, xe van tô màu đỏ}{fig:comparison-pred}
 
-\todo{TV4, khi đủ 5 mô hình: xếp hạng theo RMSE CV; mô hình nào ổn định nhất giữa các fold; khoảng chênh giữa RMSE
-train và RMSE CV của từng mô hình (mô hình càng nhiều tham số thì chênh càng lớn hay không); nhóm van trên
-hình~\ref{fig:comparison-pred}.}
+\paragraph{Sai số theo nhóm xe.} Trên hình~\ref{fig:comparison-pred}, các xe van của M1 nằm hẳn phía trên đường chéo:
+M1 dự đoán van cao hơn thực tế trung bình 85~km (bảng~\ref{tab:comparison-body}). Độ lệch này giảm còn 23~km ở M2 và
+khoảng 1--4~km ở M4, M5. Tuy vậy, RMSE của nhóm van ở M5 (44,4~km) cao hơn nhiều so với M4 (18,3~km), do bốn phiên bản
+Ford e-Tourneo Custom bị M5 dự đoán thấp hơn thực tế từ 129 đến 145~km (các điểm thấp nhất trên khung M5).
+
+\paragraph{Mức tiêu thụ điện và khả năng rò rỉ.} Mục~\ref{sec:data-leak-vif} cho thấy khoảng 4\% số xe có mức tiêu thụ
+điện gần đúng bằng pin chia range. Nếu lợi thế của M2 và M5 đến từ nhóm xe này, sai số của hai mô hình trên nhóm này
+phải nhỏ hơn hẳn so với trên các xe còn lại. Kết quả ngược lại: trên 20 xe có tỉ số trong khoảng $[0{,}98;\ 1{,}02]$,
+RMSE của M2 và M5 lớn hơn trên các xe còn lại lần lượt 1,6 và 1,3 lần, và cả hai mô hình đều dự đoán thấp hơn thực tế
+(phần dư trung bình $+41$~km và $+15$~km). M4 không dùng mức tiêu thụ và có sai số tương đương ở hai nhóm. Do đó không
+có dấu hiệu lợi thế của M2, M5 đến từ rò rỉ. Phân tích độ nhạy của M5 (mục~\ref{sec:M5-results}: bỏ mức tiêu thụ làm
+RMSE tăng 2,75~km) cho thấy lợi thế này chủ yếu đến từ thông tin mức tiêu thụ của phần lớn xe, một biến người dùng
+ứng dụng không tự nhập được.
+
+\todo{TV4, khi có kết quả M3 (TV3): bổ sung M3 vào xếp hạng, độ ổn định và chênh lệch loss--sai số; chạy lại notebook
+90 để bảng và hình có M3.}

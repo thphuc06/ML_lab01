@@ -1,0 +1,72 @@
+{
+  "model": "M4",
+  "owner": "TV4",
+  "formula": "range_km ~ center(battery_kwh) + top_speed_kmh + accel_0_100_s + fast_charge_kw + seats + length_mm + C(drivetrain, Treatment('AWD')) + C(car_body_type, Treatment('SUV')) + center(battery_kwh):C(car_body_type, Treatment('SUV')) + center(battery_kwh):C(drivetrain, Treatment('AWD'))",
+  "target_scale": "km",
+  "n_obs": 477,
+  "n_params": 23,
+  "train": {
+    "r2": 0.9345046303024431,
+    "adj_r2": 0.9313308458677597,
+    "aic": 4521.864481928024,
+    "bic": 4617.717361218456
+  },
+  "cv": {
+    "r2": {
+      "mean": 0.9013335371586617,
+      "std": 0.03731735302286525,
+      "folds": [
+        0.8684082131676337,
+        0.9267051358398363,
+        0.9361677275920275,
+        0.9212865453988454,
+        0.8541000637949652
+      ]
+    },
+    "mse": {
+      "mean": 954.2862264189496,
+      "std": 290.78245147871314,
+      "folds": [
+        1160.6003650421505,
+        871.4833709209861,
+        775.6982616952428,
+        624.4833310689504,
+        1339.1658033674182
+      ]
+    },
+    "rmse": {
+      "mean": 30.604824294799606,
+      "std": 4.69453888888374,
+      "folds": [
+        34.06758525405272,
+        29.520897190312258,
+        27.851360140848467,
+        24.98966448492157,
+        36.59461440386301
+      ]
+    },
+    "mae": {
+      "mean": 23.287286664637136,
+      "std": 4.094770121660092,
+      "folds": [
+        26.080346775758496,
+        19.001260026836167,
+        22.704138883293428,
+        19.943439345260067,
+        28.707248292037537
+      ]
+    }
+  },
+  "key_coef": {
+    "name": "battery_kwh",
+    "value": 4.288210686356654,
+    "ci_low": 4.016553021538723,
+    "ci_high": 4.559868351174584
+  },
+  "diagnostics": {
+    "jarque_bera_p": 9.374320085677585e-57,
+    "breusch_pagan_p": 0.0018236119966782748,
+    "max_vif": 9.871122417430426
+  },
+  "notes": "key_coef là độ dốc trung bình của pin (km/kWh), lấy trung bình theo tỉ lệ kiểu thân xe và kiểu dẫn động trong dữ liệu, KTC 95% theo SE thông thường; độ dốc theo từng nhóm (kèm KTC theo cụm mẫu xe) ở report/tables/M4_slopes.tex. Pin đã trừ trung bình; nhóm tham chiếu SUV, AWD."
+}
