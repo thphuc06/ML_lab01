@@ -12,15 +12,15 @@ một số điểm dưới đây, để notebook so sánh `90_comparison` gom đ
 
 | Thành phần | Trạng thái |
 |---|---|
-| `notebooks/M4_interaction.ipynb` | **Hoàn tất (06/12)**: chạy hết từ đầu với `diagnostics.py`, không còn ô `needs-tv2`. Có thêm kiểm định chênh lệch độ dốc (mục 4.2.1) và chẩn đoán phần dư theo giáo trình mục 8.3 (mục 5.3–5.5) |
-| `notebooks/90_comparison.ipynb` | **Đã chạy với M1, M2, M4, M5 (06/12)**. Tự thêm M3 khi có `M3.csv`, `M3.json` |
+| `notebooks/M4_interaction.ipynb` | **Hoàn tất (06/12)**: chạy hết từ đầu với `diagnostics.py`, không còn ô `needs-tv2`. Có thêm kiểm định chênh lệch độ dốc (mục 4.2.1) và chẩn đoán phần dư theo giáo trình mục 8.3 (mục 5.3–5.5). **Chạy lại 07/12** sau khi có `M3.json`: ô cuối mục 3 báo khớp cả 6 số của M3 mà mục 4.4 trích (R² hiệu chỉnh, AIC, BIC, RMSE CV, MAE CV, hệ số pin); kết quả M4 không đổi |
+| `notebooks/90_comparison.ipynb` | **Đã chạy với đủ 5 mô hình (07/12)**, mục 2 báo "Không phát hiện vấn đề." Thêm mục 6.2: bảng chẩn đoán từ `.json` của mọi mô hình, và Durbin–Watson, Jarque–Bera, VIF của M3 tính từ `results/models/M3.pkl` (nạp lại, không fit lại) |
 | `results/metrics/M4.json`, `results/cv_predictions/M4.csv` | Kết quả M4 theo schema chung |
 | `report/tables/M4_coef.tex`, `M4_fit.tex`, `M4_interaction_test.tex`, `M4_slopes.tex` | Bảng hệ số, độ khớp, kiểm định tương tác, độ dốc của pin theo nhóm (KTC thường và theo cụm) |
 | `report/figures/M4/residuals_vs_fitted`, `qq`, `slopes` | Hình phần dư, Q-Q plot, độ dốc của pin theo nhóm |
-| `report/tables/comparison*.tex`; `report/figures/comparison/cv_metrics`, `pred_vs_true`, `battery_coef` | Bảng và hình so sánh (hiện có M1, M2, M4, M5) |
+| `report/tables/comparison*.tex`; `report/figures/comparison/cv_metrics`, `pred_vs_true`, `battery_coef` | Bảng và hình so sánh (đủ 5 mô hình) |
 | Report mục 3.5 | Đã viết xong |
 | Report mục 4.4 | **Đã viết xong (06/12)**, không còn `\todo` |
-| Report mục 4.6, 4.7 | **Đã viết với M1, M2, M4, M5 (06/12)**; còn 5 `\todo` chỉ chờ M3 (TV3) và chốt mô hình cho app |
+| Report mục 4.6, 4.7 | **Đã viết xong với đủ 5 mô hình (07/12)**, không còn `\todo` |
 
 ### 2. Notebook so sánh đọc kết quả của mọi người như thế nào
 
@@ -65,15 +65,22 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
   do Mercedes G 580, z = −6,4); Durbin–Watson 0,98 theo thứ tự gốc nhưng 1,99 khi xáo dòng (tương quan giữa các phiên
   bản cùng mẫu xe); VIF lớn nhất 9,9.
 
-### 5. Các phát hiện khi so sánh 4 mô hình (notebook 90, chưa có M3)
+### 5. Các phát hiện khi so sánh 5 mô hình (notebook 90)
 
-- RMSE CV: M5 26,3 km < M2 29,7 < M4 30,6 < M1 48,4. Theo cặp trên cùng 5 fold, M2 và M5 tốt hơn M4 ở 4/5 fold; M4 tốt
-  hơn M1 ở cả 5 fold.
-- **M2 và M5 dùng mức tiêu thụ điện**, một biến người dùng ứng dụng không tự nhập; trong các mô hình dùng được cho ứng
-  dụng, M4 có lỗi nhỏ nhất (mục 3.1 và 8 của notebook 90).
+- RMSE CV: M5 26,3 km < M2 29,7 < M4 30,6 < M3 32,1 < M1 48,4. Theo cặp trên cùng 5 fold, M2 và M5 tốt hơn M4 ở 4/5 fold;
+  M4 tốt hơn M3 ở 4/5 fold (một fold chỉ chênh 0,09 km; RMSE chênh 1,5 km, nhỏ hơn nhiều so với độ lệch chuẩn giữa các
+  fold 4,7–5,5 km); M3 và M4 tốt hơn M1 ở cả 5 fold.
+- **M1 so với M3** (mục 4.7.2): RMSE CV giảm 48,4 → 32,1 km, khoảng chênh R² giữa các fold 0,26 → 0,10; phần dư trung bình
+  của 5 nhóm thân xe lớn (≥ 33 xe) nằm trong ±2,1 km ở M3 (M1: từ −85 đến +47 km). Hệ số pin giảm 4,48 → 4,21 km/kWh
+  (khoảng 6%); hệ số của M1 vẫn nằm trong KTC 95% của M3 [3,92; 4,50]. RMSE của hatchback gần như không đổi ở M3
+  (27,0 km) mà chỉ giảm ở M4 (15,9 km).
+- **M2 và M5 dùng mức tiêu thụ điện**, M5 còn dùng hãng; M1, M3, M4 chỉ dùng 8 biến của ứng dụng (mục 3.1 của notebook 90).
 - **Không có dấu hiệu lợi thế của M2, M5 đến từ rò rỉ** (mục 6.1): trên 20 xe có mức tiêu thụ suy ra từ range, M2 và
-  M5 sai *nhiều hơn* trên các xe còn lại (dự đoán thấp hơn thực tế trung bình 41 km và 15 km), còn M4 sai như nhau.
-- Khoảng chênh RMSE CV − RMSE train tăng theo số tham số: M1 −0,6 km (2 tham số), M4 4,2 km (23), M5 6,4 km (50).
+  M5 sai *nhiều hơn* trên các xe còn lại (dự đoán thấp hơn thực tế trung bình 41 km và 15 km), còn M3, M4 sai như nhau.
+- Khoảng chênh RMSE CV − RMSE train tăng theo số tham số: M1 −0,6 km (2 tham số), M3 2,9 km (15), M4 4,2 km (23), M5
+  6,4 km (50). RMSE train của M3 và M4 chênh 2,8 km, gần gấp đôi mức chênh 1,5 km trên dữ liệu chưa thấy.
+- Chẩn đoán M3 (notebook 90 mục 6.2): Durbin–Watson 0,97 (xáo dòng: 1,99), Breusch–Pagan p = 0,016, Jarque–Bera 352
+  (kurtosis 7,2), quan sát tách biệt nhất là Mercedes G 580 (z = −6,8), giống M4.
 
 ### 6. Hai lưu ý khi viết công thức statsmodels
 
@@ -111,20 +118,23 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 
 ## Gửi riêng Học (TV3)
 
-1. **M4 dựng lại công thức M3** từ `config.APP_FEATURES`, giống notebook M3 hiện tại, để làm F-test và so sánh. Mục 4.4
-   đang trích số của M3 tính theo công thức đó: R² hiệu chỉnh 0,918, AIC 4600,8, BIC 4663,3, RMSE CV 32,1 km, MAE CV
-   24,8 km, hệ số pin 4,21. **Nếu bạn đổi biến của M3, báo mình** để sửa M4 và mục 4.4. Notebook M4 (ô cuối mục 3) tự
-   đối chiếu với `results/metrics/M3.json` khi file này có và báo "KHÔNG KHỚP" nếu khác.
-2. **Chọn mô hình cho app (mục 4.7):** app nhận 8 biến người dùng tự nhập, nên chỉ M1, M3, M4 dùng trực tiếp được (M2
-   cần mức tiêu thụ, M5 cần thêm hãng). M4 có RMSE CV thấp hơn M3 khoảng 1,5 km nhưng dùng 23 tham số so với 15. Mình
-   hẹn bạn chốt sau khi có kết quả chính thức của M3.
-3. Nếu chọn M4: lưu bằng `export.save_model(res, "M4", meta)` như M3 và đổi `MODEL_NAME` trong backend. Mình đã thử
-   lưu bằng joblib, nạp lại và gọi `get_prediction()` cho xe mới: kết quả và khoảng dự báo giống hệt trước khi lưu
-   (`center()` tự nhớ trung bình của pin lúc fit).
-4. **Lưu ý cho khoảng dự báo trong app** (M3 cũng nên kiểm tra): phần dư của M4 có phương sai thay đổi (độ lệch chuẩn
+1. ~~Đối chiếu M3~~: xong 07/12. `M3.json` của bạn khớp hoàn toàn với M3 mà notebook M4 dựng lại (R² hiệu chỉnh 0,918,
+   AIC 4600,8, BIC 4663,3, RMSE CV 32,1 km, MAE CV 24,8 km, hệ số pin 4,21), nên mục 4.4 giữ nguyên. **Nếu sau này bạn
+   đổi biến của M3, báo mình**: notebook M4 (ô cuối mục 3) sẽ báo "KHÔNG KHỚP".
+2. **Lưu ý cho khoảng dự báo trong app** (M3 cũng nên kiểm tra): phần dư của M4 có phương sai thay đổi (độ lệch chuẩn
    14 km ở xe dự đoán thấp, 37 km ở xe dự đoán cao; notebook M4 mục 5.3). `get_prediction()` dùng một phương sai chung,
    nên khoảng dự báo 95% sẽ hơi rộng với xe nhỏ và hơi hẹp với xe pin lớn; nên ghi một câu trong chương 6.
-5. Sau khi bạn chạy M3: mình chạy lại `90_comparison`, M3 tự vào bảng và hình (màu các mô hình cũ giữ nguyên).
+3. ~~Chạy lại `90_comparison` khi có M3~~: xong 07/12; M3 đã vào bảng `comparison*.tex` và ba hình so sánh.
+4. **`max_vif` = 20,5 trong `M3.json` không phải đa cộng tuyến thật**: đó là VIF của biến giả SUV khi nhóm tham chiếu
+   mặc định là Coupe/Cabriolet (7 xe). Lấy SUV làm tham chiếu (`C(car_body_type, Treatment('SUV'))`, không đổi dự đoán) thì
+   VIF lớn nhất chỉ còn 6,8 (thời gian tăng tốc); xem notebook 90 mục 6.2. Mục 4.3 nên ghi như vậy, mục 4.7.3 đã ghi.
+5. Mục 4.7.3 có ghi bảng hệ số M3 chỉ dùng SE thông thường, nên các biến có p gần 0,05 (tốc độ tối đa 0,024, tăng tốc
+   0,044, số chỗ 0,039) cần đọc thận trọng. Nếu bạn thêm SE theo cụm mẫu xe giống M1, M4
+   (`smf.ols(FORMULA, data=df).fit(cov_type="cluster", cov_kwds={"groups": df[config.GROUP_COL]}, use_t=True)`) thì báo
+   mình để sửa câu này.
+6. Nhỏ: bảng `M3_fit` đang để RMSE, MAE 3 chữ số thập phân (M1, M4 để 1 chữ số); bảng hệ số M3 còn tên biến kiểu patsy
+   (M1, M2, M4 dùng nhãn tiếng Việt). Notebook M3 nên chạy lại một lượt (Restart & Run All) vì số thứ tự ô đang nhảy
+   (thiếu 5 và 9).
 
 ## Gửi riêng Khải (TV5)
 
@@ -145,7 +155,7 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 7. Kết quả M5 khớp khi đọc từ notebook 90: RMSE train suy từ R² train là 19,9 km, đúng con số 19,88 km ở mục 4.5. Mục
    6.1 của notebook 90 cho số liệu cho câu "mức tiêu thụ có sẵn độc lập hay không" ở mục 4.5: trên 20 xe có mức tiêu
    thụ suy ra từ range, M5 dự đoán thấp hơn thực tế trung bình 15 km (không hưởng lợi từ nhóm xe này).
-8. Report hiện build được 47 trang, không có bảng tràn lề.
+8. Report hiện build được 51 trang (07/12), không có bảng tràn lề, không có tham chiếu lỗi.
 
 ---
 
@@ -153,8 +163,6 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 
 - ~~Khi có `diagnostics.py`: chạy lại notebook M4, viết nhận xét phần dư và Q-Q ở mục 4.4~~: xong 06/12.
 - ~~Khi có kết quả M2, M5: chạy lại `90_comparison`, viết phần M2, M5 ở mục 4.6, 4.7~~: xong 06/12.
-- Khi có kết quả M3: chạy lại notebook M4 (kiểm tra số M3 ở mục 4.4) và `90_comparison`, viết phần M3 ở mục 4.6,
-  4.7.1, 4.7.2 (so sánh M1 với M3) và 4.7.3.
-- Chốt mô hình cho app với Học (mục 4.7.4).
+- ~~Khi có kết quả M3: chạy lại notebook M4 và `90_comparison`, viết phần M3 ở mục 4.6, 4.7.1, 4.7.2, 4.7.3~~: xong 07/12.
 - Đọc chéo phần của một bạn khác trước khi ghép report.
 - Lỗi khi chạy notebook 90 hoặc M4: nhắn mình kèm tên notebook, tên ô và thông báo lỗi.
