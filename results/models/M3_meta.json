@@ -1,0 +1,94 @@
+{
+  "model": "M3",
+  "formula": "range_km ~ battery_kwh + top_speed_kmh + accel_0_100_s + fast_charge_kw + seats + length_mm + C(drivetrain) + C(car_body_type)",
+  "target_scale": "km",
+  "features": [
+    {
+      "name": "battery_kwh",
+      "label": "Dung lượng pin",
+      "unit": "kWh",
+      "kind": "numeric",
+      "min": 21.3,
+      "max": 118.0,
+      "default": 76.5
+    },
+    {
+      "name": "top_speed_kmh",
+      "label": "Tốc độ tối đa",
+      "unit": "km/h",
+      "kind": "numeric",
+      "min": 125.0,
+      "max": 325.0,
+      "default": 180.0
+    },
+    {
+      "name": "accel_0_100_s",
+      "label": "Tăng tốc 0–100 km/h",
+      "unit": "s",
+      "kind": "numeric",
+      "min": 2.2,
+      "max": 19.1,
+      "default": 6.6
+    },
+    {
+      "name": "fast_charge_kw",
+      "label": "Công suất sạc DC trung bình 10–80%",
+      "unit": "kW",
+      "kind": "numeric",
+      "min": 29.0,
+      "max": 281.0,
+      "default": 113.0
+    },
+    {
+      "name": "seats",
+      "label": "Số chỗ",
+      "unit": null,
+      "kind": "numeric",
+      "min": 2.0,
+      "max": 9.0,
+      "default": 5.0
+    },
+    {
+      "name": "length_mm",
+      "label": "Chiều dài",
+      "unit": "mm",
+      "kind": "numeric",
+      "min": 3620.0,
+      "max": 5908.0,
+      "default": 4720.0
+    },
+    {
+      "name": "drivetrain",
+      "label": "Kiểu dẫn động",
+      "unit": null,
+      "kind": "categorical",
+      "levels": [
+        "AWD",
+        "FWD",
+        "RWD"
+      ],
+      "default": "AWD"
+    },
+    {
+      "name": "car_body_type",
+      "label": "Kiểu thân xe",
+      "unit": null,
+      "kind": "categorical",
+      "levels": [
+        "Coupe/Cabriolet",
+        "Hatchback",
+        "Liftback Sedan",
+        "SUV",
+        "Sedan",
+        "Small Passenger Van",
+        "Station/Estate"
+      ],
+      "default": "SUV"
+    }
+  ],
+  "cv": {
+    "r2": 0.8930128396838457,
+    "rmse": 32.0679298201215,
+    "mae": 24.751125375661594
+  }
+}
