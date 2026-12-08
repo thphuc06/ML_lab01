@@ -1,32 +1,35 @@
-// Gọi backend FastAPI (app/backend/main.py). Kiểu dữ liệu xem app/backend/schemas.py.
-
 async function request(path, options = {}) {
-  const res = await fetch(`/api${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.detail ?? `${res.status} ${res.statusText}`);
+  let response;
+  try {
+    response = await fetch(`/api${path}`, options);
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new Error("Không kết nối được với máy chủ. Vui lòng thử lại.");
   }
-  return res.json();
+  const body = await response.json().catch(() => null);
+  if (response.ok && body !== null) return body;
+  if (Array.isArray(body?.detail)) {
+    const error = new Error("Kiểm tra các thông số đã nhập.");
+    error.fields = Object.fromEntries(
+      body.detail.filter(({ loc }) => Array.isArray(loc) && loc[1] === "features" && loc.length === 3)
+        .map(({ loc, type, msg }) => [loc[2], type === "value_error" ? msg : "Giá trị không hợp lệ."])
+    );
+    throw error;
+  }
+  throw new Error(typeof body?.detail === "string"
+    ? body.detail : "Máy chủ chưa trả được dữ liệu. Vui lòng thử lại.");
 }
 
-export const getHealth = () => request("/health");
-
-/** @returns {Promise<{model, formula, features: FeatureSpec[], cv: {r2, rmse, mae}}>} */
-export const getMeta = () => request("/meta");
-
-/** @returns {Promise<{prediction_km, pi_low_km, pi_high_km, warnings: string[]}>} */
-export const predict = (features) =>
-  request("/predict", { method: "POST", body: JSON.stringify({ features }) });
-
-/** @returns {Promise<Array<{x, prediction_km, pi_low_km, pi_high_km}>>} */
-export const getEffect = (features, vary, nPoints = 30) =>
-  request("/effect", {
+function post(path, data, signal) {
+  return request(path, {
     method: "POST",
-    body: JSON.stringify({ features, vary, n_points: nPoints }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+    signal,
   });
+}
 
-/** @returns {Promise<Array<{x, y, label}>>} */
-export const getData = (x) => request(`/data?x=${encodeURIComponent(x)}`);
+export const getMeta = (signal) => request("/meta", { signal });
+export const predict = (features, signal) => post("/predict", { features }, signal);
+export const getEffect = (features, vary, signal) => post("/effect", { features, vary }, signal);
+export const getData = (x, signal) => request(`/data?x=${encodeURIComponent(x)}`, { signal });

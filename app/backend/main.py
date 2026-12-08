@@ -1,55 +1,38 @@
-"""Backend của app: nạp mô hình đã train, trả dự đoán cho frontend React. Chủ: TV3.
-
-Chạy (ở thư mục gốc repo, đã kích hoạt .venv):
-    uvicorn main:app --reload --port 8000 --app-dir app/backend
-
-Mô hình và meta được notebooks/M3_multiple_app.ipynb lưu bằng evrange.export.save_model
-vào results/models/. Backend chỉ nạp lại, không train.
-
-API:
-    GET  /api/health     kiểm tra backend sống, mô hình đã nạp chưa
-    GET  /api/meta       danh sách biến (min/max/mức), công thức, R², RMSE, MAE của CV
-    POST /api/predict    range dự đoán + khoảng dự báo 95% + cảnh báo ngoại suy
-    POST /api/effect     đường dự đoán khi thay đổi một biến, các biến khác giữ nguyên
-    GET  /api/data       điểm dữ liệu thật (x, range_km) để vẽ scatter
-"""
+"""API dự đoán quãng đường bằng M3."""
 
 import logging
 from contextlib import asynccontextmanager
 from typing import Any
 
+import numpy as np
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from evrange import config, data
+from models import LoadedModel, load_m3
 from schemas import (
+    MODEL_NAME,
     DataPoint,
     EffectPoint,
     EffectRequest,
+    FeatureSpec,
     MetaResponse,
+    Prediction,
     PredictRequest,
     PredictResponse,
 )
 
 log = logging.getLogger("uvicorn.error")
 
-MODEL_NAME = "M3"  # TODO(TV3): đổi nếu nhóm chọn mô hình khác cho app (thống nhất với TV4)
-
-state: dict[str, Any] = {"model": None, "meta": None}
-
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
-    try:
-        from evrange import export
-
-        state["model"], state["meta"] = export.load_model(MODEL_NAME)
-        log.info("Đã nạp mô hình %s", MODEL_NAME)
-    except Exception as exc:  # chưa có mô hình hoặc export chưa viết xong
-        log.warning("Chưa nạp được mô hình %s: %s", MODEL_NAME, exc)
+async def lifespan(application: FastAPI):
+    application.state.model = load_m3()
     yield
 
 
-app = FastAPI(title="EV Range Predictor", lifespan=lifespan)
+app = FastAPI(title="EV Range Lab", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -58,45 +41,109 @@ app.add_middleware(
 )
 
 
-def require_model() -> tuple[Any, dict]:
-    if state["model"] is None:
-        raise HTTPException(503, f"Chưa nạp được mô hình {MODEL_NAME}. Chạy notebook M3 để lưu mô hình.")
-    return state["model"], state["meta"]
+def require_model() -> LoadedModel:
+    if app.state.model is None:
+        raise HTTPException(503, "Chưa nạp được mô hình M3.")
+    return app.state.model
+
+
+def feature_error(name: str, message: str) -> dict:
+    return {"loc": ["body", "features", name], "msg": message, "type": "value_error"}
+
+
+def validate_features(specs: list[FeatureSpec], values: dict[str, float | str]) -> list[str]:
+    errors = []
+    warnings = []
+    known = {spec.name for spec in specs}
+    for name in sorted(values.keys() - known):
+        errors.append(feature_error(name, "Tên thông số không hợp lệ."))
+
+    for spec in specs:
+        value = values.get(spec.name)
+        if value is None:
+            errors.append(feature_error(spec.name, f"Thiếu {spec.label.lower()}."))
+        elif spec.kind == "categorical":
+            if value not in spec.levels:
+                errors.append(feature_error(spec.name, f"Chọn một giá trị hợp lệ cho {spec.label.lower()}."))
+        elif not isinstance(value, float):
+            errors.append(feature_error(spec.name, f"Nhập một số cho {spec.label.lower()}."))
+        elif not spec.min <= value <= spec.max:
+            unit = f" {spec.unit}" if spec.unit else ""
+            low, high = (f"{bound:g}".replace(".", ",") for bound in (spec.min, spec.max))
+            warnings.append(f"{spec.label} nằm ngoài miền huấn luyện ({low}–{high}{unit}).")
+
+    if errors:
+        raise HTTPException(422, errors)
+    return warnings
+
+
+def prediction_rows(model: LoadedModel, rows: list[dict[str, Any]]) -> list[Prediction]:
+    try:
+        return model.predict(rows)
+    except (ValueError, ArithmeticError) as exc:
+        raise HTTPException(422, "Không tính được dự đoán với các thông số này.") from exc
+    except Exception as exc:
+        log.exception("Lỗi dự đoán của %s", model.metadata.model)
+        raise HTTPException(500, "Mô hình chưa trả được dự đoán.") from exc
+
+
+def find_feature(metadata: MetaResponse, name: str) -> FeatureSpec:
+    for spec in metadata.features:
+        if spec.name == name:
+            return spec
+    raise HTTPException(422, "Biến được chọn không hợp lệ.")
 
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "model": MODEL_NAME, "model_loaded": state["model"] is not None}
+    return {"status": "ok", "model": MODEL_NAME, "model_loaded": app.state.model is not None}
 
 
 @app.get("/api/meta", response_model=MetaResponse)
 def meta() -> MetaResponse:
-    _, meta = require_model()
-    # TODO(TV3): dựng MetaResponse từ meta đã lưu (features, formula, cv)
-    raise HTTPException(501, "TODO(TV3): /api/meta")
+    return require_model().metadata
 
 
 @app.post("/api/predict", response_model=PredictResponse)
 def predict(req: PredictRequest) -> PredictResponse:
-    model, meta = require_model()
-    # TODO(TV3):
-    # 1. Dựng DataFrame một dòng từ req.features (đúng tên cột chuẩn trong evrange.config).
-    # 2. model.get_prediction(df).summary_frame(alpha=0.05): mean, obs_ci_lower, obs_ci_upper
-    #    (khoảng dự báo cho một xe mới, không phải khoảng tin cậy của trung bình).
-    # 3. Nếu mô hình dùng log thì đổi về km.
-    # 4. So với min/max, levels trong meta để thêm cảnh báo ngoại suy.
-    raise HTTPException(501, "TODO(TV3): /api/predict")
+    loaded = require_model()
+    warnings = validate_features(loaded.metadata.features, req.features)
+    return PredictResponse(**prediction_rows(loaded, [req.features])[0].model_dump(), warnings=warnings)
 
 
 @app.post("/api/effect", response_model=list[EffectPoint])
 def effect(req: EffectRequest) -> list[EffectPoint]:
-    model, meta = require_model()
-    # TODO(TV3): cho req.vary chạy từ min đến max (hoặc qua các mức), giữ nguyên các biến khác,
-    # trả về dự đoán và khoảng dự báo tại từng điểm.
-    raise HTTPException(501, "TODO(TV3): /api/effect")
+    loaded = require_model()
+    spec = find_feature(loaded.metadata, req.vary)
+    validate_features(loaded.metadata.features, req.features)
+    if spec.kind == "categorical":
+        values = spec.levels
+    elif spec.name == config.SEATS and spec.min.is_integer() and spec.max.is_integer():
+        values = list(range(int(spec.min), int(spec.max) + 1))
+    else:
+        values = np.linspace(spec.min, spec.max, req.n_points).tolist()
+    rows = [{**req.features, req.vary: value} for value in values]
+    return [
+        EffectPoint(x=value, **prediction.model_dump())
+        for value, prediction in zip(values, prediction_rows(loaded, rows), strict=True)
+    ]
 
 
 @app.get("/api/data", response_model=list[DataPoint])
 def data_points(x: str) -> list[DataPoint]:
-    # TODO(TV3): evrange.data.load_clean(), trả về (x, range_km, tên xe) cho biểu đồ scatter
-    raise HTTPException(501, "TODO(TV3): /api/data")
+    find_feature(require_model().metadata, x)
+    try:
+        observed = data.load_clean()
+    except (OSError, ValueError):
+        log.exception("Không đọc được dữ liệu quan sát")
+        raise HTTPException(503, "Chưa đọc được dữ liệu quan sát.") from None
+
+    if x not in observed.columns:
+        raise HTTPException(422, "Bộ dữ liệu quan sát không có biến này.")
+
+    return [
+        DataPoint(x=value, y=distance, label=label)
+        for value, distance, label in observed[[x, config.TARGET, config.NAME_COL]]
+        .dropna()
+        .itertuples(index=False, name=None)
+    ]
