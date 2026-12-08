@@ -1,6 +1,6 @@
 % =============================================================================
 % 3.5 M4. Có tương tác: thiết kế
-% Chủ: TV4 (Minh) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M4_interaction.ipynb
+% Chủ: TV4 (Minh) · Độ dài khoảng một trang · Notebook: notebooks/M4_interaction.ipynb
 % =============================================================================
 \section{M4: Có tương tác}\label{sec:M4-design}
 
@@ -15,45 +15,41 @@ kiểu thân xe và kiểu dẫn động. Đặt $\tilde{p} = \pin - \overline{\
   + \tilde{p} \left( \boldsymbol{\phi}^\top \mathbf{d}_{\text{dẫn động}} + \boldsymbol{\theta}^\top \mathbf{d}_{\text{thân xe}} \right)
   + \varepsilon
 \end{multline}
-Theo thủ tục biến giả cho ảnh hưởng tương tác~\cite[tr.~172]{builen_ptdl}, độ dốc của pin đối với một xe có kiểu thân
-$b$ và kiểu dẫn động $d$ là
+Với thủ tục biến giả cho ảnh hưởng tương tác, độ dốc của pin đối với một xe có kiểu thân $b$ và kiểu dẫn động $d$ là
 \begin{equation}\label{eq:M4-slope}
   \frac{\partial\, \range}{\partial\, \pin} = \beta_1 + \theta_b + \phi_d ,
 \end{equation}
 với $\theta_b = 0$ ở nhóm thân xe tham chiếu và $\phi_d = 0$ ở nhóm dẫn động tham chiếu. M1 và M3 ngầm giả định độ dốc
 này là một hằng số chung cho mọi xe; M4 cho phép nó khác nhau giữa các nhóm.
 
-\paragraph{Biến và phép biến đổi.} Tám biến đầu vào giống M3: sáu biến số (pin, tốc độ tối đa, thời gian tăng tốc,
-công suất sạc DC, số chỗ, chiều dài) và hai biến phân loại mã hóa bằng biến giả (kiểu dẫn động: 2 biến giả, tham chiếu
-AWD; kiểu thân xe: 6 biến giả, tham chiếu SUV). Thêm 8 số hạng tương tác (6 cho thân xe, 2 cho dẫn động), nên M4 có
-23 tham số so với 15 của M3. Biến mục tiêu giữ ở thang km. Hai lựa chọn kỹ thuật dưới đây chỉ đổi cách đặt hệ số;
-giá trị dự đoán, $R^2$ và các kiểm định $F$ trùng khớp hoàn toàn với công thức viết trực tiếp
-``M3 + pin $\times$ thân xe + pin $\times$ dẫn động'' (đã kiểm tra trong notebook, mục 5.2):
+\paragraph{Biến và phép biến đổi.} Tám biến đầu vào giống M3: sáu biến số và hai biến phân loại mã hóa bằng biến giả
+(kiểu dẫn động: 2 biến giả, tham chiếu AWD; kiểu thân xe: 6 biến giả, tham chiếu SUV). Thêm 8 số hạng tương tác (6 cho
+thân xe, 2 cho dẫn động), nên M4 có 23 tham số so với 15 của M3; biến mục tiêu giữ ở thang km. Hai lựa chọn kỹ thuật
+dưới đây chỉ đổi cách đặt hệ số: giá trị dự đoán, $R^2$ và các kiểm định $F$ trùng khớp với công thức viết trực tiếp
+``M3 + pin $\times$ thân xe + pin $\times$ dẫn động'' (đã kiểm tra bằng cách ước lượng trực tiếp cả hai dạng công thức).
 \begin{itemize}[nosep]
   \item \textbf{Trừ trung bình cho pin.} Hệ số của biến giả kiểu xe khi đó là chênh lệch range tại mức pin trung bình
-        (khoảng 74~kWh), thay vì tại $\pin = 0$, một điểm nằm ngoài vùng dữ liệu. Số hạng tương tác tạo ra đa cộng tuyến
-        nhân tạo~\cite[tr.~164]{builen_ptdl}: với công thức viết trực tiếp (pin gốc, nhóm tham chiếu mặc định), VIF lớn
-        nhất của ma trận thiết kế là 200; giữ pin gốc nhưng lấy SUV làm tham chiếu thì còn 54,8; trừ trung bình cho pin
-        thì còn 9,9. Trong đánh giá chéo, trung bình được tính trên phần train của từng fold.
-  \item \textbf{Nhóm tham chiếu SUV.} Mặc định nhóm tham chiếu là nhóm đứng đầu theo bảng chữ cái, ở đây là
-        Coupe/Cabriolet với 7 xe. Chọn SUV (244 xe) làm tham chiếu để $\beta_1$ là độ dốc của SUV dẫn động AWD, ước lượng
-        trên nhóm có nhiều dữ liệu nhất.
+        (khoảng 74~kWh), thay vì tại $\pin = 0$, một điểm nằm ngoài vùng dữ liệu. Cách này cũng giảm đa cộng tuyến
+        nhân tạo do số hạng tương tác (tích của pin với các biến giả): hệ số phóng đại phương sai (VIF) lớn nhất của ma trận thiết kế là 200 với pin
+        gốc và nhóm tham chiếu mặc định, 54,8 với pin gốc và tham chiếu SUV, và 9,9 khi pin được trừ trung bình. Trong
+        đánh giá chéo, trung bình được tính trên phần train của từng fold.
+  \item \textbf{Nhóm tham chiếu SUV.} Mặc định, nhóm tham chiếu là nhóm đứng đầu theo bảng chữ cái, ở đây là
+        Coupe/Cabriolet với 7 xe. Chọn SUV (244 xe) để $\beta_1$ là độ dốc của SUV dẫn động AWD, ước lượng trên nhóm
+        có nhiều dữ liệu nhất.
 \end{itemize}
 
 \paragraph{Lý do thiết kế.} Phần dư của M1 lệch có hệ thống theo kiểu thân xe (bảng~\ref{tab:M1-resid-body}): với
-cùng dung lượng pin, van bị dự đoán cao hơn thực tế khoảng 85~km, còn sedan và liftback bị dự đoán thấp hơn khoảng 45~km.
-M3 thêm biến giả kiểu thân xe, tức là cho phép các nhóm lệch nhau một khoảng cố định; nếu chênh lệch giữa các nhóm thay
-đổi theo dung lượng pin thì biến giả không đủ, và cần cho độ dốc của pin khác nhau giữa các nhóm. Tương tác với kiểu dẫn
-động được thêm vì range khác nhau rõ giữa các kiểu dẫn động (hình~\ref{fig:eda-box}) và kiểu dẫn động phân bố rất
-khác nhau giữa các kiểu thân xe (ví dụ 43/56 hatchback và 38/47 van là FWD, trong khi 110/244 SUV là AWD); nếu chỉ có
-tương tác với thân xe thì ảnh hưởng của dẫn động có thể bị gán nhầm cho thân xe. Số hạng bậc hai của pin (dạng đa
-thức~\cite[tr.~173]{builen_ptdl}) đã được thử nhưng không giữ, vì nó không làm giảm lỗi trên dữ liệu chưa thấy
-(mục~\ref{sec:M4-results}).
+cùng dung lượng pin, van bị dự đoán cao hơn thực tế khoảng 85~km, còn sedan và liftback thấp hơn khoảng 45~km.
+Biến giả của M3 chỉ cho phép các nhóm lệch nhau một khoảng cố định; nếu chênh lệch giữa các nhóm thay đổi theo dung
+lượng pin thì cần cho độ dốc của pin khác nhau giữa các nhóm. Tương tác với kiểu dẫn động được thêm vì range khác nhau
+rõ giữa các kiểu dẫn động (hình~\ref{fig:eda-box}) và kiểu dẫn động phân bố rất khác nhau giữa các kiểu thân xe (43/56
+hatchback và 38/47 van là FWD, trong khi 110/244 SUV là AWD); nếu chỉ có tương tác với thân xe, ảnh hưởng của dẫn động
+có thể bị gán nhầm cho thân xe. Số hạng bậc hai của pin (dạng đa thức) đã được thử nhưng
+không giữ, vì nó không làm giảm lỗi trên dữ liệu chưa thấy (mục~\ref{sec:M4-results}).
 
-\paragraph{Giả thuyết.} Giả thuyết cần kiểm định là $H_0$: mọi hệ số tương tác bằng 0
-($\boldsymbol{\theta} = \mathbf{0}$, $\boldsymbol{\phi} = \mathbf{0}$), tức độ dốc của pin như nhau ở mọi nhóm và M3 là đủ;
-đối thuyết $H_a$: có ít nhất một hệ số tương tác khác 0. Vì M3 lồng trong M4, giả thuyết này được kiểm định bằng $F$-test
-riêng phần so sánh hai mô hình. Do các phiên bản của cùng một mẫu xe có sai số tương quan với nhau
-(mục~\ref{sec:data-split}), kiểm định được lặp lại với sai số chuẩn vững với phương sai thay đổi
-(HC3~\cite{mackinnon1985hc}) và sai số chuẩn theo cụm mẫu xe~\cite{cameron2015cluster}. Ngoài ý nghĩa thống kê, M4 chỉ
-được coi là hữu ích hơn M3 nếu lỗi trên dữ liệu chưa thấy (RMSE, MAE qua GroupKFold) cũng giảm.
+\paragraph{Giả thuyết.} $H_0$: mọi hệ số tương tác bằng 0 ($\boldsymbol{\theta} = \mathbf{0}$,
+$\boldsymbol{\phi} = \mathbf{0}$), tức độ dốc của pin như nhau ở mọi nhóm và M3 là đủ; $H_a$: có ít nhất một hệ số
+tương tác khác 0. Vì M3 lồng trong M4, giả thuyết này được kiểm định bằng $F$-test riêng phần. Do các phiên bản của
+cùng một mẫu xe có sai số tương quan với nhau (mục~\ref{sec:data-split}), kiểm định được lặp lại với sai số chuẩn
+vững với phương sai thay đổi (HC3~\cite{mackinnon1985hc}) và sai số chuẩn theo cụm mẫu xe~\cite{cameron2015cluster}.
+M4 chỉ được coi là hữu ích hơn M3 nếu lỗi trên dữ liệu chưa thấy (RMSE, MAE qua đánh giá chéo theo mẫu xe) cũng giảm.

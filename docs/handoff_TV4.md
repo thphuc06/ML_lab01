@@ -19,8 +19,10 @@ một số điểm dưới đây, để notebook so sánh `90_comparison` gom đ
 | `report/figures/M4/residuals_vs_fitted`, `qq`, `slopes` | Hình phần dư, Q-Q plot, độ dốc của pin theo nhóm |
 | `report/tables/comparison*.tex`; `report/figures/comparison/cv_metrics`, `pred_vs_true`, `battery_coef` | Bảng và hình so sánh (đủ 5 mô hình) |
 | Report mục 3.5 | Đã viết xong |
-| Report mục 4.4 | **Đã viết xong (06/12)**, không còn `\todo` |
-| Report mục 4.6, 4.7 | **Đã viết xong với đủ 5 mô hình (07/12)**, không còn `\todo` |
+| Report mục 4.4 | **Đã viết xong (06/12), rút gọn 08/12**, không còn `\todo` |
+| Report mục 4.6, 4.7 | **Đã viết xong với đủ 5 mô hình (07/12), rút gọn 08/12**, không còn `\todo`. Mục 4.7.4 "Mô hình dùng trong ứng dụng" được thêm lại (08/12) sau khi Học chốt dùng M3 cho ứng dụng; mục chỉ nêu dữ kiện từ kết quả mô hình và dẫn tới chương 6 |
+| Rút gọn report (08/12) | Mục 3.5, 4.4, 4.6, 4.7 đã rút gọn câu chữ; các bảng và hình sau vẫn do notebook sinh ra nhưng **không còn đưa vào report**: `M4_interaction_test` (số $F$, $p$ đã có trong đoạn văn), `comparison/pred_vs_true`, `comparison_body_rmse`. Report build 47 trang (từ 50) |
+| Report độc lập (08/12) | Phần của mình (3.5, 4.4, 4.6, 4.7) không còn nhắc notebook, tên file, tên thư viện (GroupKFold), tên biến trong code hay trích dẫn giáo trình kèm số trang (chỉ còn trích bài báo của các kiểm định). Để bảng và hình trong report cũng không lộ tên code, mình sửa `M4_interaction.ipynb` rồi chạy lại: bảng `M4_coef` có tiêu đề cột tiếng Việt (Hệ số, Sai số chuẩn, t, p, KTC 95% dưới/trên) thay cho `coef, std_err, p_value, ci_low, ci_high`, và chú giải hình `M4/slopes` viết "sai số chuẩn" thay cho "SE" và đặt dưới hình. Kết quả số (`M4.json`, `M4.csv`, các bảng khác) không đổi. Bảng hệ số của M1, M2, M3 (file của bạn khác) còn dùng tiêu đề cột kiểu code, các bạn nên đổi tương tự |
 
 ### 2. Notebook so sánh đọc kết quả của mọi người như thế nào
 
@@ -98,10 +100,11 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
    train và hệ số pin của M1.
 2. (Còn mở) Comment ở `src/evrange/config.py` dòng 45 ghi "công suất sạc nhanh DC **tối đa**", trong khi bạn đã kiểm chứng đây
    là công suất **trung bình 10–80%**. Chỉ là comment, không ảnh hưởng kết quả, nhưng nên sửa cho thống nhất.
-3. Mục 4.7 của mình có trích bảng `M1_resid_body` và Durbin–Watson của M1 (0,66), lấy từ output notebook M1.
+3. Mục 3.5 của mình trích bảng `M1_resid_body` và mục 4.7 trích Durbin–Watson của M1 (0,66), đều lấy từ output
+   notebook M1.
 4. Các gợi ý trong phần gửi Minh của `handoff_TV1.md` mình đã dùng hết: `M1.csv` cho hình so sánh, `M1_resid_body`
-   làm lý do thiết kế M4 (mục 3.5), và độ dao động R² giữa các fold (mục 4.6: fold kém nhất của M1 và M4 đều là fold
-   nhiều van nhất). Notebook 90 đọc thẳng các file `.json` thay vì gọi `export.load_all_metrics()`, để vẫn chạy được
+   làm lý do thiết kế M4 (mục 3.5), và độ dao động R² giữa các fold (mục 4.6: fold kém nhất của cả năm mô hình đều là
+   fold nhiều van nhất). Notebook 90 đọc thẳng các file `.json` thay vì gọi `export.load_all_metrics()`, để vẫn chạy được
    khi mới chỉ có file `.csv`.
 
 ## Gửi riêng Loan (TV2)
@@ -113,8 +116,9 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
    cao hơn rõ M1 4,48, M4 4,29, M5 4,20). Đây chỉ là quy đổi xấp xỉ tại một điểm; nếu bạn có cách giải thích chênh lệch
    này trong mục 4.2 thì báo mình để mục 4.7 viết thống nhất. Mục 6.1 của notebook 90 bổ sung cho
    phân tích độ nhạy của bạn: trên 20 xe có tỉ số trong [0,98; 1,02], M2 dự đoán thấp hơn thực tế trung bình 41 km.
-4. Mục 4.7 có nhắc giả định Gauss–Markov và hệ quả khi sai số tương quan, có trích giáo trình (tr. 139, 143). Mục 3.1
-   của bạn nên nêu giả định theo cùng cách đánh số để report nhất quán.
+4. Mục 4.7.3 nêu ba giả định (các quan sát độc lập và sai số không tương quan; phương sai không đổi; sai số phân phối
+   chuẩn) cùng hệ quả khi vi phạm, viết như kiến thức phương pháp, không trích giáo trình và không đánh số giả định.
+   Mục 3.1 của bạn nên nêu các giả định này với cùng cách gọi tên để report nhất quán.
 
 ## Gửi riêng Học (TV3)
 
@@ -147,15 +151,18 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 3. Mình đã **thêm 2 entry vào `references.bib`**: `mackinnon1985hc` (sai số chuẩn HC3) và `cameron2015cluster` (sai số
    chuẩn theo cụm), dùng ở mục 3.5 và 4.4.
 4. `4_6_comparison.tex` dùng `\inputtablefit{comparison}` vì bảng so sánh có 11 cột.
-5. **Độ dài:** mục 3.5 khoảng 1 trang, mục 4.4 khoảng 2,5 trang tính cả bảng và hình (khung giấy chờ file chiếm
-   nhiều chỗ). Nếu cần rút report về 10–20 trang, có thể bỏ hình `M4/slopes` (số đã có trong đoạn văn) hoặc
-   in nhỏ bảng hệ số M4; nhắn mình trước khi cắt.
+5. **Độ dài (cập nhật 08/12):** mình đã rút gọn phần của mình: mục 3.5 khoảng 1 trang, mục 4.4 khoảng 3 trang (từ
+   4,5) tính cả bảng và hình, mục 4.6 khoảng 1,4 trang (từ 2), mục 4.7 khoảng 3 trang kể cả 4.7.4 (từ 3,5). Bảng hệ
+   số M4 đã in nhỏ (`\scriptsize`). Vì mỗi mô hình ở 4.1–4.5 phải đủ bảng hệ số, bảng độ khớp và hai hình theo mẫu
+   chung, muốn xuống 10–20 trang cần cắt đồng đều ở các phần còn lại (chương 2, 4.1–4.5, danh sách hình và bảng ở
+   mục lục là file của bạn). Nếu cần cắt thêm ở phần của mình, nhắn mình trước khi cắt.
 6. Đoạn văn của mình dùng dấu phẩy thập phân giống chương 2 và mục 4.1; bảng do code sinh ra vẫn dùng dấu chấm. Khi bạn
    chốt một kiểu cho cả report, mình sẽ sửa theo. Bảng `M4_fit` nay cùng định dạng với `M1_fit` (RMSE, MAE 1 chữ số).
 7. Kết quả M5 khớp khi đọc từ notebook 90: RMSE train suy từ R² train là 19,9 km, đúng con số 19,88 km ở mục 4.5. Mục
    6.1 của notebook 90 cho số liệu cho câu "mức tiêu thụ có sẵn độc lập hay không" ở mục 4.5: trên 20 xe có mức tiêu
    thụ suy ra từ range, M5 dự đoán thấp hơn thực tế trung bình 15 km (không hưởng lợi từ nhóm xe này).
-8. Report hiện build được 51 trang (07/12), không có bảng tràn lề, không có tham chiếu lỗi.
+8. Report hiện build được 47 trang (08/12, sau khi mình rút gọn), không có tham chiếu lỗi. Còn 2 cảnh báo bảng tràn
+   lề (một bảng ở mục 4.2 của M2 và một bảng ở mục 4.3 của M3, đều không thuộc phần của mình).
 
 ---
 
@@ -164,5 +171,6 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 - ~~Khi có `diagnostics.py`: chạy lại notebook M4, viết nhận xét phần dư và Q-Q ở mục 4.4~~: xong 06/12.
 - ~~Khi có kết quả M2, M5: chạy lại `90_comparison`, viết phần M2, M5 ở mục 4.6, 4.7~~: xong 06/12.
 - ~~Khi có kết quả M3: chạy lại notebook M4 và `90_comparison`, viết phần M3 ở mục 4.6, 4.7.1, 4.7.2, 4.7.3~~: xong 07/12.
+- ~~Thêm lại mục 4.7.4 khi Học chốt mô hình cho ứng dụng; rút gọn mục 3.5, 4.4, 4.6, 4.7~~: xong 08/12.
 - Đọc chéo phần của một bạn khác trước khi ghép report.
 - Lỗi khi chạy notebook 90 hoặc M4: nhắn mình kèm tên notebook, tên ô và thông báo lỗi.
