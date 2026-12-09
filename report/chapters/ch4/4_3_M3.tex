@@ -1,28 +1,52 @@
-% =============================================================================
-% 4.3 M3. Đa biến dùng cho ứng dụng: kết quả (theo mẫu chung, docs/phan_cong.md mục 6)
-% Chủ: TV3 (Học) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M3_multiple_app.ipynb
-% Bảng và hình do notebook sinh ra; không chép số tay.
-% =============================================================================
+% 4.3 M3. Đa biến dùng cho ứng dụng (TV3, Học)
 \section{M3: Đa biến dùng cho ứng dụng}\label{sec:M3-results}
+
+M3 được fit theo phương trình~\eqref{eq:M3} với 477 quan sát sạch.
+Bảng~\ref{tab:M3-coef} trình bày hệ số OLS và khoảng tin cậy 95\%;
+bảng~\ref{tab:M3-fit} tóm tắt độ khớp và kết quả trên các mẫu xe chưa gặp.
 
 \begin{table}[htbp]
   \centering
   \caption{Bảng hệ số của M3}\label{tab:M3-coef}
-  \inputtable{M3_coef}
+  \small
+  \inputtablefit{M3_coef}
 \end{table}
 
 \begin{table}[htbp]
   \centering
-  \caption{M3: độ khớp trên train (R², R² hiệu chỉnh, AIC, BIC) và đánh giá chéo (R², RMSE, MAE, km)}\label{tab:M3-fit}
+  \caption{Độ khớp và đánh giá chéo của M3}\label{tab:M3-fit}
   \inputtable{M3_fit}
 \end{table}
 
+\paragraph{Độ khớp và độ tổng quát.} Trên toàn bộ dữ liệu dùng để fit,
+$R^2 = 0{,}920$. Đánh giá chéo bằng GroupKFold gom các phiên bản của cùng
+một mẫu xe vào cùng một fold. Trên năm fold kiểm tra, $R^2$ trung bình là
+$0{,}893 \pm 0{,}039$ (trung bình $\pm$ độ lệch chuẩn giữa các fold).
+MAE trung bình $24{,}75$~km là độ lệch tuyệt đối trung bình. RMSE trung bình
+$32{,}07$~km nhạy hơn với những dự đoán lệch nhiều.
+
+\paragraph{Hệ số pin.} Khi các biến khác giữ nguyên, thêm 1~kWh pin tương ứng
+với quãng đường dự đoán tăng $4{,}21$~km. Khoảng tin cậy 95\% theo sai số
+chuẩn OLS thông thường là $[3{,}92; 4{,}50]$~km/kWh. M1 cho $4{,}48$~km/kWh
+khi chỉ xét pin. Hai hệ số mô tả hai quan hệ khác nhau: M1 phản ánh liên hệ
+giữa pin và quãng đường trên toàn mẫu, còn M3 ước lượng liên hệ có điều kiện
+theo các thông số còn lại.
+
 \residpair{M3}
 
-\paragraph{Độ khớp và độ tổng quát.} \todo{R² train so với R² CV; RMSE, MAE bằng km}
+\paragraph{Chẩn đoán.} Trong hình~\ref{fig:M3-resid}, đường LOWESS gần 0
+ở vùng giữa rồi hạ xuống ở vùng dự đoán cao. Độ phân tán thay đổi theo giá
+trị dự đoán, với một phần dư âm gần $-200$~km. Q--Q plot bám đường chuẩn ở
+phần giữa nhưng lệch ở hai đuôi, rõ nhất ở điểm cực trị phía âm.
+Jarque--Bera ($p \approx 3{,}93 \times 10^{-77}$) và Breusch--Pagan
+($p \approx 0{,}016$) lần lượt bác bỏ giả định phần dư chuẩn và phương sai
+không đổi ở mức 5\%. VIF lớn nhất là $20{,}47$, cho thấy có đa cộng tuyến
+đáng kể ở một số biến. Cần thận trọng khi diễn giải từng hệ số và khoảng
+tin cậy OLS thông thường.
 
-\paragraph{Ý nghĩa hệ số chính.} \todo{Hệ số của pin, ``khi các biến khác giữ nguyên'', khoảng tin cậy}
-
-\paragraph{Chẩn đoán.} \todo{Phần dư, Q-Q, Jarque--Bera, Breusch--Pagan, VIF}
-
-\paragraph{Có dùng được không.} \todo{Kết luận và khác gì mô hình trước}
+\paragraph{Phạm vi sử dụng.} Với cùng cách chia nhóm, M3 nâng $R^2$ CV từ
+$0{,}755$ lên $0{,}893$ so với M1, giảm RMSE trung bình từ $48{,}40$ xuống
+$32{,}07$~km và MAE từ $37{,}32$ xuống $24{,}75$~km. Các thông số bổ sung
+cải thiện dự đoán trên mẫu xe chưa gặp trong đánh giá chéo. M3 phù hợp để
+ước tính quãng đường cho các cấu hình tương tự dữ liệu huấn luyện. Sai số
+có thể lớn ở từng xe, nhất là với tổ hợp thông số ít gặp hoặc khi ngoại suy.

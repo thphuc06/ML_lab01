@@ -1,28 +1,48 @@
-% =============================================================================
-% Chương 6. Ứng dụng
-% Chủ: TV3 (Học) · Mục tiêu: khoảng 2 trang
-% Ảnh chụp giao diện để trong report/figures/app/ (png hoặc pdf).
-% Trả lời mục 3.4 của đề và phần "mô tả ngắn ứng dụng" của report.
-% =============================================================================
+% Chương 6. Ứng dụng (TV3, Học)
 \chapter{Ứng dụng}\label{ch:application}
 
 \section{Tính năng chính và giao diện}
-% React \cite{react} cho giao diện, FastAPI \cite{fastapi} cho backend.
-\todo{Tính năng chính}
+EV Range Lab mở trực tiếp vào form thông số xe. Khi người dùng nhập một cấu
+hình mới hoặc sửa một giá trị hợp lệ, ứng dụng tự cập nhật dự đoán. Hình
+\ref{fig:app-overview} cho thấy form, kết quả và ba chỉ số đánh giá chéo của
+M3 ($R^2$, RMSE và MAE).
+
 \modelfig[0.95\linewidth]{app/overview}{Giao diện chính của ứng dụng}{fig:app-overview}
 
 \section{Đầu vào và đầu ra}
-% Người dùng nhập những biến nào; app trả về range dự đoán kèm khoảng dự báo 95%.
-\todo{Input, output}
-
-\section{Tích hợp mô hình đã huấn luyện}
-% Cách lưu và nạp mô hình (results/models/), dùng lại đúng pipeline tiền xử lý (src/evrange).
-\todo{Kiến trúc: notebook lưu mô hình, backend nạp mô hình, frontend gọi API}
-
-\section{Trực quan hóa ảnh hưởng của các biến}
-% Biểu đồ giúp người dùng hiểu biến đầu vào ảnh hưởng tới dự đoán thế nào; hiển thị R² và RMSE.
-\todo{Các biểu đồ trong app}
-\modelfig[0.95\linewidth]{app/effects}{Biểu đồ ảnh hưởng của biến đầu vào tới dự đoán}{fig:app-effects}
+Form có sáu ô nhập số kèm đơn vị và miền huấn luyện, cùng hai danh sách chọn
+kiểu dẫn động và kiểu thân xe (mục~\ref{sec:M3-design}). Với cấu hình mặc
+định, ứng dụng dự đoán 380~km và hiển thị khoảng dự báo 321--439~km. Đây là
+khoảng dự báo 95\% ước tính theo OLS cho một xe mới có thông số đã nhập.
+Do phần dư lệch chuẩn và có phương sai thay đổi (mục~\ref{sec:M3-results}),
+độ bao phủ thực tế có thể khác 95\%.
 
 \section{Cảnh báo ngoại suy}
-\todo{Cảnh báo khi giá trị nhập nằm ngoài vùng dữ liệu đã train}
+Ứng dụng vẫn trả dự đoán khi một biến số vượt khỏi miền huấn luyện, đồng
+thời nêu biến và khoảng đã quan sát. Ví dụ, nhập pin 170~kWh sẽ vượt mức
+tối đa 118~kWh. Cảnh báo kiểm tra từng biến riêng lẻ, nên một tổ hợp thông
+số ít gặp vẫn có thể nằm trong các khoảng này.
+
+\section{Tích hợp mô hình đã huấn luyện}
+Notebook M3 fit trên dữ liệu sạch và xuất mô hình (\texttt{M3.pkl}) cùng
+metadata (\texttt{M3\_meta.json}) vào \texttt{results/models/}. FastAPI
+\cite{fastapi} nạp hai tệp khi khởi động. React \cite{react} lấy metadata
+để dựng form, gửi tám giá trị thô đến \texttt{/api/predict} và hiển thị
+dự đoán cùng khoảng dự báo do mô hình Python tính. Backend giữ nguyên
+công thức và cách mã hóa biến phân loại khi dự đoán.
+
+Ứng dụng chỉ triển khai M3. Mô hình dùng đúng tám đầu vào của form, với
+RMSE đánh giá chéo $32{,}07$~km so với $48{,}40$~km của M1. M4 dùng cùng
+tám đầu vào và có RMSE thấp hơn ($30{,}60$~km). M3 đã có bản xuất, metadata
+và luồng dự đoán chạy qua API, nên được chọn cho phiên bản này. M2 và M5
+cần thêm mức tiêu thụ điện, ngoài tám đầu vào của form.
+
+\clearpage
+\section{Trực quan hóa ảnh hưởng của các biến}
+Biểu đồ \emph{Ảnh hưởng tới dự đoán} thay đổi một biến trong miền đã quan
+sát và giữ các thông số còn lại theo form. Nó gọi \texttt{/api/effect} để
+hiển thị dự đoán và khoảng dự báo 95\% theo giá trị hoặc mức được chọn. Biểu đồ \emph{Khám phá dữ
+liệu quan sát} lấy dữ liệu sạch qua \texttt{/api/data} và vẽ quãng đường
+theo biến người dùng chọn, mỗi điểm là một phiên bản xe. Hình
+\ref{fig:app-effects} minh họa cả hai biểu đồ với dung lượng pin.
+\modelfig[0.95\linewidth]{app/effects}{Biểu đồ ảnh hưởng của biến đầu vào tới dự đoán}{fig:app-effects}
