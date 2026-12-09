@@ -10,9 +10,25 @@
 \begin{equation}\label{eq:M2}
   \log(\range) = \beta_0 + \beta_1 \log(\pin) + \beta_2 \log(\text{tiêu thụ}) + \varepsilon
 \end{equation}
+và bản rút gọn $\log(\range) = \gamma_0 + \gamma_1 \log(\pin) + \varepsilon$.
 
-\paragraph{Biến và phép biến đổi.} \todo{Danh sách biến, biến giả, phép biến đổi}
+\paragraph{Biến và phép biến đổi.} Hai biến đầu vào là dung lượng pin (kWh) và mức tiêu thụ điện
+(Wh/km), không có biến giả. Lấy logarit tự nhiên cho cả biến mục tiêu và hai biến đầu vào; cả ba biến đều dương trên
+dữ liệu sạch nên phép biến đổi xác định với mọi xe.
 
-\paragraph{Lý do thiết kế.} \todo{Dựa trên EDA hoặc kết quả của mô hình trước}
+\paragraph{Lý do thiết kế.} Nếu range đúng bằng pin chia mức tiêu thụ thì
+$\log(\range) = \log 1000 + \log(\pin) - \log(\text{tiêu thụ})$: một quan hệ tuyến tính trên thang log với
+$\beta_1 = 1$ và $\beta_2 = -1$. Mô hình~\eqref{eq:M2} vì vậy cho phép kiểm tra dạng quan hệ này bằng dữ liệu thay vì
+giả định nó. Trên thang log, hệ số là độ co giãn: khi các biến khác giữ nguyên, pin tăng 1\% thì range thay đổi
+khoảng $\beta_1$\%. Mức tiêu thụ gần như không tương quan tuyến tính với range ($r = 0{,}02$,
+mục~\ref{sec:data-viz}) nhưng tương quan dương với pin; bản rút gọn cho thấy bỏ biến này thì hệ số của pin thay đổi ra
+sao. Khoảng 4,2\% số xe (20 xe) có mức tiêu thụ đúng bằng pin chia range (mục~\ref{sec:data-leak-vif}); với các xe
+này phương trình trên đúng tuyệt đối, nên M2 được fit lại khi bỏ nhóm này để kiểm tra độ nhạy.
 
-\paragraph{Giả thuyết.} \todo{Điều mô hình muốn kiểm tra}
+\paragraph{Đổi dự đoán về km.} $\exp\bigl(\widehat{\log \range}\bigr)$ ước lượng trung vị chứ không phải trung bình của
+range, nên dự đoán có xu hướng thấp. Dự đoán được nhân với hệ số smearing
+$\hat s = \frac1n \sum_i \exp(e_i)$~\cite{duan1983smearing}, trong đó $e_i$ là phần dư log trên phần huấn luyện của
+từng fold, để không dùng thông tin của fold kiểm tra.
+
+\paragraph{Giả thuyết.} $H_0$: $\beta_1 = 1$; $H_0$: $\beta_2 = -1$; và $H_0$ đồng thời cả hai (kiểm định $F$).
+Bác bỏ giả thuyết đồng thời nghĩa là dữ liệu không khớp với dạng range = pin / mức tiêu thụ.
