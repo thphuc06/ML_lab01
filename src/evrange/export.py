@@ -45,7 +45,7 @@ def save_metrics(
     target_scale: str,
     train: dict[str, float],
     cv_result: CVResult,
-    key_coef: dict[str, float] | None = None,
+    key_coef: dict[str, str | float | None] | None = None,
     diagnostics: dict[str, float] | None = None,
     notes: str = "",
 ) -> Path:
@@ -58,7 +58,8 @@ def save_metrics(
         target_scale: "km" hoặc "log", thang dùng khi fit.
         train: {"r2", "adj_r2", "aic", "bic", "n_obs", "n_params"} trên toàn bộ dữ liệu.
         cv_result: kết quả cv.cross_validate(...).
-        key_coef: {"name", "value", "ci_low", "ci_high"} của hệ số pin.
+        key_coef: {"name", "value", "ci_low", "ci_high"} của hệ số pin; "name" là chuỗi, ci_low và ci_high
+            có thể là None với mô hình không có khoảng tin cậy (mô hình có phạt như M5).
         diagnostics: {"jarque_bera_p", "breusch_pagan_p", "max_vif"}.
     """
     if target_scale not in ("km", "log"):

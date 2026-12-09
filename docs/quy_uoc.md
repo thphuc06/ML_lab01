@@ -65,7 +65,7 @@ Schema của `results/metrics/Mx.json`:
 }
 ```
 
-`target_scale` là `"km"` hoặc `"log"` (thang dùng khi fit; chỉ số CV luôn tính bằng km). `key_coef` là hệ số của dung lượng pin, TV4 dùng để so sánh ở mục 4.7.
+`target_scale` là `"km"` hoặc `"log"` (thang dùng khi fit; chỉ số CV luôn tính bằng km). `key_coef` là hệ số của dung lượng pin, TV4 dùng để so sánh ở mục 4.7. Với mô hình không có khoảng tin cậy (mô hình có phạt như M5), `ci_low` và `ci_high` là `null`.
 
 ## 4. Report LaTeX
 
