@@ -31,7 +31,7 @@ Cả ba thuật toán chạy trên toàn bộ 477 xe mỗi vòng lặp (xuất p
 
 \begin{table}[!htbp]
   \centering
-  \caption{Hệ số cuối cùng so với nghiệm OLS trên M1. ``Loss cuối'': chênh lệch tương đối ở vòng cuối; ``Max 10\% cuối'': chênh lệch lớn nhất trong 10\% vòng cuối; ``Số vòng tới OLS'': vòng đầu tiên chênh lệch dưới $10^{-6}$}\label{tab:adam-compare}
+  \caption{Hệ số cuối cùng so với nghiệm OLS trên M1. ``Loss cuối'': chênh lệch tương đối ở vòng cuối; ``Max 10\% cuối'': chênh lệch lớn nhất trong 10\% vòng cuối; ``Vòng đạt $< 10^{-6}$'': vòng đầu tiên chênh lệch loss tương đối dưới $10^{-6}$}\label{tab:adam-compare}
   \scriptsize
   \inputtablefit{B_adam_compare}
 \end{table}
@@ -39,7 +39,7 @@ Cả ba thuật toán chạy trên toàn bộ 477 xe mỗi vòng lặp (xuất p
 \begin{itemize}[nosep]
   \item \textbf{Learning rate và chuẩn hóa:} trên thang gốc, GD với $\eta = 3{,}5\times 10^{-4} > 2/\lambda_{\max}$ phân kỳ; với $\eta = 3\times 10^{-4}$, sau 50\,000 vòng hệ số chặn mới đạt 40,05~km (lệch mạnh so với 61,78~km) do trị riêng hướng chặn quá nhỏ. Adam ($\eta = 0{,}1$) tự thích nghi bước nên về đúng nghiệm OLS sau 6\,434 vòng dù không chuẩn hóa. Khi chuẩn hóa $x, y$, GD ($\eta = 0{,}1$) chỉ cần 72 vòng để hội tụ và đứng yên tại nghiệm OLS.
   \item \textbf{Chọn learning rate cho Adam:} trên thang chuẩn hóa, $\eta = 0{,}001$ cần 2\,555 vòng và sau 3\,000 vòng hệ số chặn vẫn lệch 0,02~km; $\eta = 0{,}01$ cần 235 vòng; $\eta = 0{,}1$ chạm ngưỡng $10^{-6}$ sau 76 vòng nhưng dao động quanh nghiệm. Với $\eta$ cố định, khi gradient gần 0 thì $\hat{\mathbf v}_t$ cũng nhỏ theo nên bước Adam không triệt tiêu như GD và loss định kỳ bật lên (sau $10^4$ vòng ở hình~\ref{fig:adam-loss}a và sau $10^3$ vòng ở hình~\ref{fig:adam-loss}b), do đó các ứng dụng dùng Adam thường giảm dần $\eta$ theo lịch.
-  \item \textbf{AdamW:} với $\lambda = 0{,}01$ trên thang chuẩn hóa, weight decay co hệ số dốc chuẩn hóa về gần 0 nên hệ số pin đổi ngược giảm nhẹ còn 4,474~km/kWh, kéo theo hệ số chặn tăng nhẹ lên 61,907~km (vì $\hat\beta_0 = \bar y - \hat\beta_1\bar x$) và loss cao hơn OLS --- tương tự hiệu ứng điều chuẩn $L_2$ của Ridge ở M5.
+  \item \textbf{AdamW:} với $\lambda = 0{,}01$ trên thang chuẩn hóa, weight decay co hệ số dốc chuẩn hóa về gần 0 nên hệ số pin đổi ngược giảm nhẹ còn 4,474~km/kWh, kéo theo hệ số chặn tăng nhẹ lên 61,907~km (vì $\hat\beta_0 = \bar y - \hat\beta_1\bar x$) và loss dừng ở mức sàn $4{,}8\times 10^{-7}$ cao hơn OLS --- tương tự hiệu ứng điều chuẩn $L_2$ của Ridge ở M5. Do $\lambda$ nhỏ nên mức sàn này vẫn vừa dưới ngưỡng $10^{-6}$ (sau 2\,320 vòng), nhưng khác với GD và Adam vốn tiến sát $10^{-14}$--$10^{-16}$.
 \end{itemize}
 
 \textbf{Kết luận phụ lục:} các thuật toán lặp (trừ AdamW có phạt) hội tụ về đúng nghiệm OLS của M1 khi chọn learning rate phù hợp, xác nhận kết quả ước lượng trong báo cáo không phụ thuộc phương pháp giải; đồng thời với hồi quy tuyến tính, nghiệm dạng đóng vẫn tối ưu vì chính xác tuyệt đối và không cần dò siêu tham số.
