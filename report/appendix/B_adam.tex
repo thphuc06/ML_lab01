@@ -1,21 +1,94 @@
 % =============================================================================
 % Phụ lục B. Gradient descent, Adam, AdamW
-% Chủ: TV2 (Loan) · Nếu làm. Hình sinh từ notebooks/91_appendix_adam.ipynb
+% Chủ: TV2 (Loan) · Hình và bảng sinh từ notebooks/91_appendix_adam.ipynb
 % Lời dặn của thầy: sigmoid không có nghiệm dạng đóng nên mới dùng gradient descent;
-% tìm hiểu Adam \cite{kingma2015adam} (chọn tham số bao nhiêu) và AdamW \cite{loshchilov2019adamw}.
+% tìm hiểu Adam (chọn tham số bao nhiêu) và AdamW.
 % Nếu nhóm không làm phụ lục này, TV5 bỏ dòng \input{appendix/B_adam} trong main.tex.
 % =============================================================================
 \chapter{Gradient descent, Adam và AdamW}\label{app:adam}
 
 \section{Vì sao cần gradient descent}
-\todo{Khi nào không có nghiệm dạng đóng}
+Với hồi quy tuyến tính, loss bình phương $L(\mathbf w) = \frac{1}{2n}\lVert \mathbf y - X\mathbf w\rVert^2$ là hàm bậc hai
+của $\mathbf w$. Đặt gradient bằng 0 cho hệ phương trình tuyến tính $X^\top X\mathbf w = X^\top\mathbf y$, nên có nghiệm
+dạng đóng~\eqref{eq:ols}. Khi mô hình đi qua một hàm phi tuyến, chẳng hạn hồi quy logistic
+$p = \sigma(\mathbf x^\top\mathbf w)$ với $\sigma(z) = 1/(1+e^{-z})$, điều kiện gradient bằng 0 chứa $\sigma$ và không
+giải ra $\mathbf w$ bằng một công thức được. Khi đó phải tìm cực tiểu bằng thuật toán lặp: xuất phát từ một
+$\mathbf w$ ban đầu rồi đi dần theo hướng làm loss giảm. Phụ lục này chạy các thuật toán đó trên M1, nơi đã biết nghiệm
+đúng, để xem chúng có về đúng nghiệm OLS không và các siêu tham số ảnh hưởng thế nào.
 
 \section{Gradient descent}
-\todo{Công thức cập nhật, learning rate}
+Gradient descent (GD) cập nhật
+\begin{equation}\label{eq:gd}
+  \mathbf w_t = \mathbf w_{t-1} - \eta\,\nabla L(\mathbf w_{t-1}),\qquad
+  \nabla L(\mathbf w) = -\tfrac1n X^\top(\mathbf y - X\mathbf w),
+\end{equation}
+với $\eta$ là learning rate. Với loss bậc hai, ma trận Hessian là $H = X^\top X/n$. GD chỉ hội tụ khi
+$\eta < 2/\lambda_{\max}(H)$. Tốc độ hội tụ theo hướng ứng với trị riêng nhỏ nhất tỉ lệ với $\eta\lambda_{\min}$, nên
+số điều kiện $\lambda_{\max}/\lambda_{\min}$ càng lớn thì GD càng chậm. Bảng~\ref{tab:adam-cond} cho thấy trên thang gốc
+(kWh, km), số điều kiện của M1 là khoảng $8{,}5\cdot10^4$ và $\eta$ phải nhỏ hơn $3{,}4\cdot10^{-4}$. Chuẩn hóa $x$ và
+$y$ (trừ trung bình, chia độ lệch chuẩn) đưa số điều kiện về 1.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Trị riêng của Hessian $X^\top X/n$ của M1 và learning rate tối đa của GD}\label{tab:adam-cond}
+  \small
+  \inputtablefit{B_adam_cond}
+\end{table}
 
 \section{Adam và AdamW}
-\todo{Công thức, các siêu tham số và giá trị thường dùng; khác nhau giữa Adam và AdamW}
+Adam~\cite{kingma2015adam} giữ hai trung bình trượt cho từng tham số, của gradient $\mathbf g_t$ và của bình phương
+gradient, có hiệu chỉnh độ chệch do khởi tạo bằng 0:
+\begin{gather*}
+  \mathbf m_t = \beta_1\mathbf m_{t-1} + (1-\beta_1)\mathbf g_t,\qquad
+  \mathbf v_t = \beta_2\mathbf v_{t-1} + (1-\beta_2)\mathbf g_t^2,\\
+  \hat{\mathbf m}_t = \frac{\mathbf m_t}{1-\beta_1^t},\quad \hat{\mathbf v}_t = \frac{\mathbf v_t}{1-\beta_2^t},\qquad
+  \mathbf w_t = \mathbf w_{t-1} - \eta\,\frac{\hat{\mathbf m}_t}{\sqrt{\hat{\mathbf v}_t}+\varepsilon}.
+\end{gather*}
+Vì chia cho $\sqrt{\hat{\mathbf v}_t}$, bước đi của mỗi tham số có độ lớn khoảng $\eta$ theo đơn vị của tham số đó, gần
+như không phụ thuộc độ lớn gradient. Giá trị mặc định do tác giả đề xuất và được dùng phổ biến là $\eta = 0{,}001$,
+$\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$, $\varepsilon = 10^{-8}$; trong thực tế thường chỉ cần dò $\eta$.
+
+Để phạt hệ số lớn, có thể cộng $\lambda\mathbf w$ vào gradient (phạt L2). Với Adam, phần phạt này cũng bị chia cho
+$\sqrt{\hat{\mathbf v}_t}$, nên tham số có gradient lớn bị phạt ít hơn. AdamW~\cite{loshchilov2019adamw} tách phần phạt
+ra khỏi bước Adam (weight decay tách rời): sau bước Adam, trừ thêm $\eta\lambda\mathbf w_{t-1}$. Mọi tham số được kéo về
+0 theo cùng một tỉ lệ. Do đó AdamW tối ưu một bài toán khác OLS và không hội tụ về nghiệm OLS khi $\lambda > 0$.
 
 \section{Thử nghiệm trên M1}
-\modelfig{adam/loss_curves}{Loss theo vòng lặp của GD, Adam, AdamW so với nghiệm OLS}{fig:adam-loss}
-\todo{So sánh hệ số hội tụ với nghiệm OLS}
+Cả ba thuật toán dùng toàn bộ 477 xe ở mỗi vòng lặp, xuất phát từ $\mathbf w = \mathbf 0$, với cùng loss bình phương
+như OLS. Trên thang chuẩn hóa, hệ số được đổi ngược về km và kWh để so với nghiệm dạng đóng
+$\hat\beta_0 = 61{,}78$~km, $\hat\beta_1 = 4{,}475$~km/kWh. Hình~\ref{fig:adam-loss} vẽ loss theo vòng lặp, bảng~\ref{tab:adam-compare}
+ghi hệ số cuối cùng.
+
+\modelfig[\linewidth]{adam/loss_curves}{Chênh lệch tương đối giữa loss và loss tại nghiệm OLS theo vòng lặp (cả hai trục
+  log). Đường nằm sát đáy ($10^{-16}$) nghĩa là trùng nghiệm OLS đến sai số làm tròn. (a) Thang gốc, 50\,000 vòng;
+  (b) đã chuẩn hóa $x$, $y$, 3\,000 vòng}{fig:adam-loss}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hệ số cuối cùng so với nghiệm OLS. ``Loss cuối'': chênh lệch tương đối của loss ở vòng cuối so với loss
+    OLS; ``Max 10\% cuối'': chênh lệch lớn nhất trong 10\% số vòng cuối; ``Số vòng tới OLS'': vòng đầu tiên chênh lệch
+    dưới $10^{-6}$}\label{tab:adam-compare}
+  \footnotesize
+  \inputtablefit{B_adam_compare}
+\end{table}
+
+\paragraph{Learning rate và thang đo.} Trên thang gốc, GD với $\eta = 3{,}5\cdot10^{-4}$, vừa vượt ngưỡng
+$2/\lambda_{\max}$, phân kỳ. Với $\eta = 3\cdot10^{-4}$, GD ổn định nhưng sau 50\,000 vòng hệ số chặn mới đạt 40,1~km
+(OLS: 61,8~km): hướng ứng với hệ số chặn có trị riêng rất nhỏ nên gần như không di chuyển. Adam với $\eta = 0{,}1$ về
+đúng nghiệm OLS sau khoảng 6\,400 vòng mà không cần chuẩn hóa, vì nó tự co giãn bước đi theo từng tham số. Sau khi chuẩn
+hóa, GD với $\eta = 0{,}1$ về nghiệm OLS sau 72 vòng và đứng yên ở đó.
+
+\paragraph{Chọn learning rate cho Adam.} Trên thang chuẩn hóa, $\eta = 0{,}001$ (mặc định) cần khoảng 2\,600 vòng
+và hệ số chặn còn lệch 0,02~km sau 3\,000 vòng; $\eta = 0{,}01$ cần 235 vòng; $\eta = 0{,}1$ tới gần nghiệm nhanh nhất
+(76 vòng) nhưng dao động quanh nghiệm trên đường đi. Với $\eta$ cố định, Adam không dừng hẳn tại nghiệm: khi gradient
+gần 0 thì $\hat{\mathbf v}_t$ cũng nhỏ theo, nên bước đi không nhỏ dần như GD và loss định kỳ bật lên (các đoạn dao động
+sau khoảng $10^4$ vòng ở hình~\ref{fig:adam-loss}a, và sau khoảng 1\,000 vòng ở hình~\ref{fig:adam-loss}b). Vì vậy trong
+thực hành, $\eta$ của Adam thường được giảm dần theo vòng lặp.
+
+\paragraph{AdamW.} Với $\lambda = 0{,}01$, AdamW dừng ở hệ số pin 4,474 và hệ số chặn 61,91~km, lệch nhẹ khỏi OLS và
+loss cao hơn loss OLS: weight decay kéo hệ số về 0 nên nghiệm là một nghiệm có phạt, tương tự ý tưởng của Ridge ở M5.
+
+\paragraph{Kết luận.} Với M1, các thuật toán lặp (trừ AdamW) cho cùng hệ số với nghiệm dạng đóng khi learning rate phù
+hợp, nên hệ số OLS trong báo cáo không phụ thuộc cách giải. Nghiệm dạng đóng vẫn là lựa chọn đúng cho hồi quy tuyến
+tính: nó chính xác, không cần chọn learning rate hay số vòng lặp. GD, Adam và AdamW cần thiết khi loss không có nghiệm
+dạng đóng, và khi đó chuẩn hóa biến đầu vào, chọn learning rate là các quyết định ảnh hưởng trực tiếp tới kết quả.

@@ -7,22 +7,73 @@
 \section{Phương pháp chung}\label{sec:method}
 
 \subsection{Mô hình hồi quy tuyến tính và ước lượng OLS}
-% y = X beta + epsilon; nghiệm OLS dạng đóng; giáo trình \cite{builen_ptdl}.
-\todo{Mô hình và ước lượng OLS}
+Cả năm mô hình có dạng
+\begin{equation}\label{eq:linreg}
+  y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i,
+  \qquad\text{hay}\qquad \mathbf{y} = X\boldsymbol\beta + \boldsymbol\varepsilon,
+\end{equation}
+trong đó $y_i$ là range (hoặc $\log$ range ở M2) của xe thứ $i$, các $x_{ij}$ là biến đầu vào (có thể đã biến đổi,
+là biến giả hoặc tích của hai biến), và $\varepsilon_i$ là sai số. Phương pháp bình phương tối thiểu (OLS)~\cite{builen_ptdl} chọn
+$\hat{\boldsymbol\beta}$ làm nhỏ nhất tổng bình phương phần dư trên dữ liệu huấn luyện:
+\begin{equation}\label{eq:ols}
+  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta} \sum_{i=1}^{n} \bigl(y_i - \mathbf{x}_i^\top\boldsymbol\beta\bigr)^2
+  = (X^\top X)^{-1} X^\top \mathbf{y}.
+\end{equation}
+Nghiệm có dạng đóng nên không cần thuật toán lặp; gradient descent và các biến thể như Adam chỉ cần thiết khi hàm mất
+mát không có nghiệm dạng đóng (phụ lục~\ref{app:adam} so sánh hai cách trên M1). M5 thêm số hạng phạt vào~\eqref{eq:ols}
+(mục~\ref{sec:M5-design}). Các mô hình được ước lượng bằng statsmodels~\cite{seabold2010statsmodels}.
 
 \subsection{Hồi quy đơn và hồi quy bội}
-\todo{Khác nhau giữa hồi quy đơn và hồi quy bội, ý nghĩa hệ số ``khi các biến khác giữ nguyên''}
+Hồi quy đơn (M1) chỉ có một biến đầu vào. Khi đó hệ số $\beta_1$ đo mức thay đổi trung bình của range khi pin tăng
+1~kWh, \emph{gộp cả} ảnh hưởng của những biến khác tương quan với pin, và kiểm định $F$ cho toàn mô hình trùng với
+kiểm định $t$ của $\beta_1$ ($F = t^2$). Hồi quy bội (M2--M5) có nhiều biến; hệ số $\beta_j$ được hiểu là mức thay
+đổi của $y$ khi $x_j$ tăng một đơn vị \emph{khi các biến khác giữ nguyên}. Vì vậy hệ số của cùng một biến có thể khác
+nhau giữa hồi quy đơn và hồi quy bội; mục~\ref{sec:discussion} so sánh hệ số của pin qua các mô hình.
 
 \subsection{Các giả định và cách kiểm tra}
-% Tuyến tính, độc lập, phương sai không đổi (Breusch--Pagan \cite{breusch1979}),
-% phần dư xấp xỉ chuẩn, chuẩn hóa thì xấp xỉ N(0,1) (Q-Q plot, Jarque--Bera \cite{jarque1980}),
-% đa cộng tuyến (VIF).
-\todo{Từng giả định và công cụ kiểm tra}
+Để hệ số OLS không chệch và các sai số chuẩn, kiểm định $t$, $F$, khoảng tin cậy dùng được, mô hình cần các giả định
+sau~\cite[tr.~139]{builen_ptdl}.
+\begin{enumerate}[nosep]
+  \item \textbf{Mẫu ngẫu nhiên, các quan sát độc lập.}
+  \item \textbf{Dạng hàm đúng}: kỳ vọng của sai số bằng 0 tại mọi giá trị của biến đầu vào. Kiểm tra bằng hình phần
+        dư theo giá trị dự đoán: nếu đúng, phần dư phân tán quanh 0 và đường làm mượt (LOWESS) gần như nằm ngang.
+  \item \textbf{Sai số không tương quan với nhau.} Kiểm tra bằng thống kê Durbin--Watson~\cite[tr.~144]{builen_ptdl}
+        (gần 2 là không tương quan). Vì dữ liệu được sắp theo mẫu xe, Durbin--Watson nhỏ hơn 2 nghĩa là các phiên
+        bản cùng mẫu xe có phần dư giống nhau.
+  \item \textbf{Phương sai của sai số không đổi.} Kiểm tra bằng độ rộng của đám điểm trên hình phần dư và kiểm định
+        Breusch--Pagan~\cite{breusch1979} ($H_0$: phương sai không đổi).
+  \item \textbf{Không có đa cộng tuyến hoàn hảo} giữa các biến đầu vào. Mức đa cộng tuyến đo bằng
+        $\mathrm{VIF}_j = 1/(1-R_j^2)$, với $R_j^2$ là $R^2$ khi hồi quy biến $j$ theo các biến còn lại.
+  \item \textbf{Sai số xấp xỉ phân phối chuẩn.} Chuẩn hóa phần dư (trừ trung bình, chia độ lệch chuẩn) thì phải xấp
+        xỉ $N(0,1)$. Kiểm tra bằng Q-Q plot so với đường $y = x$ và kiểm định Jarque--Bera~\cite{jarque1980}
+        ($H_0$: phân phối chuẩn). Giả định này không cần cho tính không chệch của OLS và với $n = 477$ các kiểm định
+        $t$, $F$ vẫn dùng được ở mức xấp xỉ.
+\end{enumerate}
+Khi giả định 3 hoặc 4 không thỏa, hệ số vẫn không chệch nhưng sai số chuẩn thông thường bị tính sai
+\cite[tr.~143]{builen_ptdl}. Khi đó các kiểm định quan trọng được tính lại với sai số chuẩn vững: HC3 khi có phương sai
+thay đổi~\cite{mackinnon1985hc}, và sai số chuẩn theo cụm mẫu xe khi sai số trong cùng mẫu xe
+tương quan~\cite{cameron2015cluster}. Mọi mô hình dùng chung một bộ hàm chẩn đoán, nên các con số chẩn đoán so được
+với nhau. Các giả định này cũng cho biết khi nào hồi quy tuyến tính \emph{không} dùng được: nếu hình phần dư có dạng
+cong (giả định 2 không thỏa) thì quan hệ thật không tuyến tính theo các biến đã chọn, và cần biến đổi biến (như $\log$
+ở M2) hoặc thêm tương tác (M4) trước khi tin vào hệ số và dự đoán.
 
 \subsection{Quy trình đánh giá}
-% Chỉ số: R², R² hiệu chỉnh, AIC, BIC trên train; R², RMSE, MAE trên dữ liệu chưa thấy
-% (GroupKFold, mục~\ref{sec:data-split}); mô hình log thì đổi về km trước khi tính.
-\todo{Chỉ số nào, đo trên dữ liệu nào}
+Mỗi mô hình được báo cáo theo hai nhóm chỉ số:
+\begin{itemize}[nosep]
+  \item \textbf{Trên dữ liệu huấn luyện} (fit trên toàn bộ 477 xe): $R^2$, $R^2$ hiệu chỉnh, AIC, BIC và bảng hệ số.
+        $R^2$ hiệu chỉnh, AIC, BIC phạt số tham số, nên dùng để so các mô hình có số biến khác nhau; AIC, BIC chỉ so được
+        giữa các mô hình có cùng biến mục tiêu (M2 dùng $\log$ range nên không so với mô hình thang km).
+  \item \textbf{Trên dữ liệu chưa thấy}: đánh giá chéo 5 fold, chia theo nhóm mẫu xe (mục~\ref{sec:data-split}).
+        Với mỗi fold, mô hình fit trên 4 fold còn lại rồi dự đoán fold đó; báo $R^2$, RMSE, MAE trung bình
+        $\pm$ độ lệch chuẩn qua 5 fold. Các chỉ số này luôn tính bằng km: mô hình fit trên thang log (M2) được đổi
+        dự đoán về km trước khi tính.
+\end{itemize}
 
 \subsection{Loss khi huấn luyện và lỗi trên dữ liệu mới}
-\todo{Phân biệt loss của mô hình (trên train) với độ lỗi thực tế (trên dữ liệu chưa thấy)}
+Loss là đại lượng mô hình làm nhỏ nhất khi huấn luyện: với OLS là trung bình bình phương phần dư trên chính dữ liệu đã
+dùng để ước lượng hệ số~\eqref{eq:ols}. Loss nhỏ chỉ cho biết mô hình khớp dữ liệu đã thấy; mô hình càng nhiều tham số
+thì loss trên train càng nhỏ, kể cả khi các tham số thêm vào không giúp dự đoán. Độ lỗi thực tế là sai số khi dự đoán
+một mẫu xe mô hình chưa từng gặp, được ước lượng bằng RMSE và MAE của đánh giá chéo. Hai đại lượng còn có thể khác thang
+đo: M2 làm nhỏ nhất bình phương sai số của $\log$ range, tức gần với sai số tương đối, trong khi độ lỗi được đo bằng km.
+Vì vậy nhóm so sánh và chọn mô hình theo lỗi trên dữ liệu chưa thấy (mục~\ref{sec:comparison}), còn chỉ số trên train
+dùng để đọc hệ số và chẩn đoán.
