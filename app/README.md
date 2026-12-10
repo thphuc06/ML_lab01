@@ -1,52 +1,24 @@
-# Ứng dụng dự đoán quãng đường xe điện
+# EV Range Lab
 
-Chủ: TV3 (Học). Mô tả trong report: chương 6.
+Ứng dụng tiếng Việt của nhóm ML_lab01 để dự đoán quãng đường xe điện và khám phá dữ liệu EV Specs 2025. Trang web dùng mô hình M3 và mở thẳng vào form thông số xe.
 
-```
-app/
-├── backend/            FastAPI, nạp mô hình từ results/models/, trả dự đoán
-│   ├── main.py         các endpoint /api/...
-│   └── schemas.py      kiểu dữ liệu vào/ra
-└── frontend/           React + Vite + Recharts
-    ├── src/App.jsx     bố cục trang, giữ state
-    ├── src/api.js      gọi backend
-    └── src/components/ form nhập, thẻ kết quả, biểu đồ, cảnh báo, chỉ số mô hình
-```
+## Chạy và kiểm tra
 
-## Luồng tích hợp mô hình
-
-1. `notebooks/M3_multiple_app.ipynb` fit mô hình bằng statsmodels formula API (công thức tự xử lý biến giả,
-   nên app dùng lại đúng tiền xử lý), rồi `export.save_model(res, "M3", meta)` lưu vào `results/models/`.
-2. Backend nạp mô hình lúc khởi động (`export.load_model`), dùng `get_prediction()` để có khoảng dự báo 95%.
-3. Frontend gọi `/api/meta` để dựng form (min/max, mức của biến phân loại), `/api/predict` khi người dùng
-   đổi giá trị, `/api/effect` và `/api/data` cho biểu đồ.
-
-## Yêu cầu của đề (mục 3.4) và nơi làm
-
-| Yêu cầu | Component / endpoint |
-|---|---|
-| Nhập dữ liệu mới, chỉnh giá trị các biến | `PredictForm.jsx` |
-| Xem kết quả dự đoán rõ ràng (kèm khoảng dự báo 95%) | `PredictionCard.jsx`, `/api/predict` |
-| Biểu đồ ảnh hưởng của biến đầu vào tới dự đoán | `EffectChart.jsx`, `/api/effect` |
-| Biểu đồ xu hướng trong dữ liệu | `DataExplorer.jsx`, `/api/data` |
-| (Không bắt buộc) R², RMSE của mô hình | `ModelMetrics.jsx`, `/api/meta` |
-| Cảnh báo ngoại suy | `ExtrapolationWarning.jsx`, `warnings` trong `/api/predict` |
-
-## Chạy
-
-Cần Python (đã `pip install -r requirements.txt`) và Node.js 20 trở lên. Mở hai terminal ở thư mục gốc repo.
-
-Backend (cổng 8000):
+Cần Python với `pip install -r requirements.txt` và Node.js 20.19+ (dòng 20) hoặc 22.12 trở lên. Mở hai terminal ở thư mục gốc repo.
 
 ```powershell
-uvicorn main:app --reload --port 8000 --app-dir app/backend
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --app-dir app/backend
 ```
-
-Frontend (cổng 5173, gọi `/api` qua proxy tới backend):
 
 ```powershell
-cd app/frontend; npm install; npm run dev
+cd app/frontend
+npm ci
+npm run build
+npm run preview
 ```
 
-Mở <http://localhost:5173>. Ảnh chụp giao diện cho report lưu vào `report/figures/app/`
-(ví dụ `overview.png`, `effects.png`).
+Mở <http://127.0.0.1:4173/>. Khi chỉnh frontend, có thể dùng `npm run dev` tại <http://localhost:5173/>. Giữ backend chạy trong cả hai trường hợp.
+
+- `GET /api/health` báo trạng thái nạp M3. Nếu `model_loaded` là `false`, chạy notebook `notebooks/M3_multiple_app.ipynb` để xuất mô hình và metadata rồi khởi động lại backend.
+- `/api/meta`, `/api/predict`, `/api/effect` và `/api/data` phục vụ form, dự đoán và biểu đồ M3 trên web. `/api/data` đọc `data/processed/ev_clean.csv` qua `evrange.data.load_clean()`.
+- Mở app với thông số mặc định cho khoảng 380 km, khoảng dự báo 321–439 km. Thử 90 kWh, rồi 170 kWh để thấy dự đoán thay đổi và cảnh báo ngoại suy.

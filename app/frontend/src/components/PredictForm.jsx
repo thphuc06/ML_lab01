@@ -1,25 +1,35 @@
-// Form nhập thông số xe. Chủ: TV3.
-// props:
-//   features: FeatureSpec[] từ /api/meta (name, label, kind, unit, min, max, default, levels)
-//   values:   {tên biến: giá trị}
-//   onChange: (values mới) => void
-export default function PredictForm({ features, values, onChange }) {
-  if (!features.length) {
-    return <p className="placeholder">Đang chờ /api/meta…</p>;
-  }
+import { levelLabel, number } from "../format.js";
 
-  // TODO(TV3): mỗi biến số một slider + ô số (giới hạn theo min/max, cho phép vượt để thử ngoại suy),
-  // mỗi biến phân loại một select theo levels. Gọi onChange({...values, [name]: value}).
+export default function PredictForm({ features, values, onChange, errors }) {
   return (
     <div className="form">
-      {features.map((f) => (
-        <label key={f.name} className="field">
-          <span>
-            {f.label} {f.unit && <small>({f.unit})</small>}
-          </span>
-          <span className="placeholder">TODO</span>
-        </label>
-      ))}
+      {features.map(({ name, label, kind, min, max, unit, levels }) => {
+        const error = errors[name];
+        const numeric = kind === "numeric";
+        const hasHint = numeric || Boolean(error);
+        const props = {
+          id: name,
+          value: values[name] ?? "",
+          onChange: (event) => onChange({ ...values, [name]: event.target.value }),
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": hasHint ? `${name}-help` : undefined,
+        };
+        return (
+          <div className="field" key={name}>
+            <label htmlFor={name}>{label} {unit && <b>({unit})</b>}</label>
+            {numeric ? <input {...props} inputMode="decimal" required /> : (
+              <select {...props} required>
+                {levels.map((level) => <option key={level} value={level}>{levelLabel(level)}</option>)}
+              </select>
+            )}
+            {hasHint && (
+              <small id={`${name}-help`} className={error ? "field-error" : undefined} aria-live="polite">
+                {error || `Miền huấn luyện ${number(min)}–${number(max)}`}
+              </small>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
