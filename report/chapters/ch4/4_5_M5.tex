@@ -1,33 +1,7 @@
-\section{M5: Ridge và Lasso}\label{sec:M5-results}
+% =============================================================================
+% 4.3.4 M5: Ridge và Lasso
+% =============================================================================
+\subsection{M5: Ridge và Lasso}\label{sec:M5-results}
+Trong đánh giá chéo lồng nhau (bảng~\ref{tab:comparison}), Ridge ($\alpha = 1{,}585$ khi fit toàn tập) đạt RMSE CV thấp hơn Lasso ($\alpha = 0{,}0046$) khoảng 0,7~km (26,3 so với 27,0~km) và MAE thấp hơn 0,5~km (19,2 so với 19,7~km), nên Ridge được chọn làm đại diện cho M5. Dù có sai số trung bình thấp nhất, RMSE của Ridge dao động khá rộng giữa các fold (20,4--39,0~km) và vẫn tồn tại các phần dư cá biệt ngoài fold tới $+150$ và $-160$~km (RMSE gộp ngoài fold 27,2~km ở Ridge và 27,8~km ở Lasso, so với 19,9 và 19,7~km trên tập fit).
 
-\paragraph{Độ khớp và độ tổng quát.}
-Bảng~\ref{tab:M5-fit} cho thấy Lasso có $R^2$ trên tập fit nhỉnh hơn, còn Ridge đạt RMSE ngoài fold trung bình thấp hơn $0{,}69$ km và MAE thấp hơn $0{,}48$ km. Nhóm chọn Ridge làm đại diện M5 theo RMSE CV. Đây là mức chênh quan sát trên năm fold. Với Ridge, RMSE từng fold dao động từ $20{,}35$ đến $39{,}02$ km. Sai số thay đổi giữa các tập mẫu xe giữ lại ngay cả khi dùng chung quy trình đánh giá.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Độ khớp trên toàn bộ tập fit và kết quả CV trên năm fold. Các chỉ số CV trình bày theo trung bình và độ lệch chuẩn mẫu.}\label{tab:M5-fit}
-  \inputtable{M5_fit}
-\end{table}
-
-\paragraph{Hệ số và lựa chọn cột.}
-Bảng~\ref{tab:M5-coef} trình bày intercept và hệ số của bảy biến số cho hai mô hình fit trên toàn bộ dữ liệu. Khi các đầu vào khác giữ nguyên, tăng dung lượng pin thêm 1 kWh làm quãng đường dự đoán tăng khoảng $4{,}20$ km với Ridge và $4{,}27$ km với Lasso. Các giá trị này thu được bằng cách chia hệ số chuẩn hóa cho độ lệch chuẩn của pin trên tập fit. Ở $\alpha$ đã chọn, Lasso giữ 46 trong 49 cột. Ba hệ số bằng 0 tương ứng với số chỗ và hai cột one-hot FWD, Coupe/Cabriolet. Với mã hóa đủ mức, chênh lệch dự đoán khi đổi từ một mức sang mức khác là hiệu của hai hệ số. Hình~\ref{fig:m5-coef-path} cho thấy một số đường hệ số Lasso chạm 0 khi tăng mức phạt.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Hệ số trên tập fit. Bảy biến số dùng thang chuẩn hóa. Dòng cuối quy đổi riêng hệ số pin về đơn vị gốc.}\label{tab:M5-coef}
-  \inputtable{M5_coef}
-\end{table}
-
-\modelfig[0.90\linewidth]{M5/coef_path}{Đường đi hệ số trên lưới $\alpha$ riêng của từng mô hình. Đường dọc đứt nét đánh dấu $\alpha$ được chọn khi fit trên toàn bộ dữ liệu.}{fig:m5-coef-path}
-
-\paragraph{Chẩn đoán phần dư.}
-Phần dư được tính bằng quãng đường thực trừ giá trị dự đoán. Đường trung vị theo nhóm giá trị dự đoán ở Hình~\ref{fig:M5-resid} thường gần 0. Tuy vậy, các ô ngoài fold có một số phần dư lớn khoảng $+150$ và $-160$ km. RMSE gộp trên toàn bộ dự đoán ngoài fold là $27{,}18$ km với Ridge và $27{,}83$ km với Lasso, so với $19{,}88$ và $19{,}70$ km khi dự đoán lại dữ liệu đã fit. Hình~\ref{fig:M5-qq} cho thấy phần giữa của phân phối phần dư chuẩn hóa khá gần đường chuẩn tắc, còn các điểm cực trị lệch rõ ở hai đuôi.
-
-\modelfig[0.83\linewidth]{M5/residuals_vs_fitted}{Phần dư theo quãng đường dự đoán. Cột trái dự đoán lại tập fit, cột phải dùng dự đoán ngoài fold. Đường xanh nối trung vị phần dư theo nhóm giá trị dự đoán.}{fig:M5-resid}
-\modelfig[0.79\linewidth]{M5/qq}{Q--Q plot của phần dư chuẩn hóa. Đường đứt nét là tham chiếu $y=x$ của phân phối chuẩn tắc.}{fig:M5-qq}
-
-\paragraph{Độ nhạy khi bỏ mức tiêu thụ điện.}
-Trên cùng năm fold, bỏ cột mức tiêu thụ điện làm RMSE CV trung bình tăng $2{,}75$ km với Ridge và $2{,}39$ km với Lasso. Ở mỗi mô hình, RMSE tăng trong bốn fold và giảm ở fold số 4. Kết quả đo mức đóng góp dự đoán của cột trên bộ dữ liệu này. Để xác định phần thông tin có sẵn độc lập tại thời điểm dự đoán, cần đối chiếu cách tạo cột với nguồn dữ liệu. Bảng~\ref{tab:M5-fit} để trống $R^2$ hiệu chỉnh, AIC và BIC. Phần chẩn đoán sử dụng đồ thị và sai số ngoài fold.
-
-\paragraph{Kết luận.}
-Ridge là phương án M5 có RMSE trung bình thấp nhất trên năm fold theo mẫu xe, với mức $26{,}31$ km khi sử dụng mức tiêu thụ điện. Mức sai số này phù hợp để tham khảo quãng đường của các nhóm xe tương tự mẫu khảo sát. Các phần dư lớn ngoài fold cho thấy sai số ở từng xe có thể cao hơn nhiều. Khi nguồn dữ liệu chưa xác nhận được mức tiêu thụ điện có sẵn độc lập tại thời điểm dự đoán, cấu hình Ridge bỏ cột này cho mốc đánh giá $29{,}07$ km trên cùng năm fold. Lasso cho thấy khả năng chọn cột khi đưa ba hệ số về 0, với RMSE trung bình cao hơn Ridge $0{,}69$ km trong cấu hình có mức tiêu thụ điện.
+\paragraph{Hệ số, chọn biến và độ nhạy.} Quy đổi từ thang chuẩn hóa về đơn vị gốc, hệ số pin của Ridge (4,20~km/kWh) và Lasso (4,27~km/kWh) bám sát M3 và M4. Trên thang chuẩn hóa, ba biến chi phối lớn nhất là dung lượng pin ($+85{,}2$ ở Ridge; $+86{,}6$ ở Lasso), mức tiêu thụ điện ($-24{,}5$; $-23{,}2$) và thời gian tăng tốc ($-15{,}3$; $-14{,}6$), tiếp theo là tốc độ tối đa ($-7{,}8$; $-9{,}2$) và sạc nhanh DC ($+5{,}4$). Đáng chú ý, chiều dài đổi dấu sang dương ($+2{,}22$ ở Ridge; $+0{,}11$ ở Lasso) so với dấu âm ở M3/M4 khi mô hình bổ sung kiểm soát mức tiêu thụ điện và hãng xe. Ở $\alpha$ tối ưu, Lasso giữ tới 46/49 cột, chỉ đưa đúng ba cột về 0 (số chỗ, FWD và Coupe/Cabriolet), cho thấy phạt $L_1$ không loại bỏ đáng kể biến đầu vào trên bài toán này. Khi bỏ cột mức tiêu thụ điện trong thử nghiệm độ nhạy, RMSE CV tăng 2,8~km với Ridge (lên 29,1~km) và 2,4~km với Lasso (tăng ở 4/5 fold, chỉ giảm ở fold~4): khi không dùng mức tiêu thụ, lợi thế của M5 so với M4 (30,6~km) chỉ còn 1,5~km dù bổ sung 32 biến hãng xe.

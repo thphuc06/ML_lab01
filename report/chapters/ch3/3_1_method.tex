@@ -1,79 +1,51 @@
 % =============================================================================
-% 3.1 Phương pháp chung
-% Chủ: TV2 (Loan) · Mục tiêu: khoảng 1 trang
-% Trả lời các lời dặn của thầy: phân biệt loss với lỗi thực tế; sai số xấp xỉ chuẩn;
-% hồi quy đơn khác hồi quy bội; không phải bài toán nào cũng dùng được hồi quy tuyến tính.
+% 3.1 Phương pháp chung (rút gọn, giữ đầy đủ 5 lời dặn của giảng viên)
 % =============================================================================
 \section{Phương pháp chung}\label{sec:method}
 
-\subsection{Mô hình hồi quy tuyến tính và ước lượng OLS}
-Cả năm mô hình có dạng
+\subsection{Hồi quy tuyến tính, OLS và phân biệt hồi quy đơn -- bội}
+Cả năm mô hình đều có dạng tuyến tính theo tham số:
 \begin{equation}\label{eq:linreg}
-  y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i,
-  \qquad\text{hay}\qquad \mathbf{y} = X\boldsymbol\beta + \boldsymbol\varepsilon,
+  y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i \quad\Longleftrightarrow\quad \mathbf{y} = X\boldsymbol\beta + \boldsymbol\varepsilon,
 \end{equation}
-trong đó $y_i$ là range (hoặc $\log$ range ở M2) của xe thứ $i$, các $x_{ij}$ là biến đầu vào (có thể đã biến đổi,
-là biến giả hoặc tích của hai biến), và $\varepsilon_i$ là sai số. Phương pháp bình phương tối thiểu (OLS)~\cite{builen_ptdl} chọn
-$\hat{\boldsymbol\beta}$ làm nhỏ nhất tổng bình phương phần dư trên dữ liệu huấn luyện:
+trong đó $y_i$ là \texttt{range\_km} (hoặc $\log\range$ ở M2), $x_{ij}$ là biến đầu vào (có thể đã biến đổi, mã hóa biến giả hoặc tích tương tác), và $\varepsilon_i$ là sai số. Với M1--M4, ước lượng bình phương tối thiểu (OLS)~\cite{builen_ptdl,seabold2010statsmodels} có nghiệm dạng đóng:
 \begin{equation}\label{eq:ols}
-  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta} \sum_{i=1}^{n} \bigl(y_i - \mathbf{x}_i^\top\boldsymbol\beta\bigr)^2
-  = (X^\top X)^{-1} X^\top \mathbf{y}.
+  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta}\sum_{i=1}^n \bigl(y_i - \mathbf{x}_i^\top\boldsymbol\beta\bigr)^2 = (X^\top X)^{-1}X^\top\mathbf{y},
 \end{equation}
-Nghiệm có dạng đóng nên không cần thuật toán lặp; gradient descent và các biến thể như Adam chỉ cần thiết khi hàm mất
-mát không có nghiệm dạng đóng (phụ lục~\ref{app:adam} so sánh hai cách trên M1). M5 thêm số hạng phạt vào~\eqref{eq:ols}
-(mục~\ref{sec:M5-design}). Các mô hình được ước lượng bằng statsmodels~\cite{seabold2010statsmodels}.
+nên không cần thuật toán lặp; gradient descent, Adam và AdamW chỉ cần khi hàm mất mát không có nghiệm dạng đóng (phụ lục~\ref{app:adam} phân tích và đối chiếu trên M1). M5 bổ sung số hạng phạt $L_2$/$L_1$ vào~\eqref{eq:ols}.
 
-\subsection{Hồi quy đơn và hồi quy bội}
-Hồi quy đơn (M1) chỉ có một biến đầu vào. Khi đó hệ số $\beta_1$ đo mức thay đổi trung bình của range khi pin tăng
-1~kWh, \emph{gộp cả} ảnh hưởng của những biến khác tương quan với pin, và kiểm định $F$ cho toàn mô hình trùng với
-kiểm định $t$ của $\beta_1$ ($F = t^2$). Hồi quy bội (M2--M5) có nhiều biến; hệ số $\beta_j$ được hiểu là mức thay
-đổi của $y$ khi $x_j$ tăng một đơn vị \emph{khi các biến khác giữ nguyên}. Vì vậy hệ số của cùng một biến có thể khác
-nhau giữa hồi quy đơn và hồi quy bội; mục~\ref{sec:discussion} so sánh hệ số của pin qua các mô hình.
+\textbf{Hồi quy đơn (M1) khác hồi quy bội (M2--M5):} ở M1, $\beta_1$ đo thay đổi trung bình của quãng đường khi pin tăng 1~kWh và \emph{gộp cả} tác động của những biến khác tương quan với pin (khi đó kiểm định $F$ toàn mô hình trùng kiểm định $t$ của $\beta_1$: $F = t^2$). Ở hồi quy bội, $\beta_j$ đo thay đổi của $y$ khi $x_j$ tăng 1 đơn vị \emph{khi các biến còn lại giữ nguyên}, nên hệ số của cùng một biến có thể thay đổi khi thêm biến kiểm soát.
 
-\subsection{Các giả định và cách kiểm tra}
-Để hệ số OLS không chệch và các sai số chuẩn, kiểm định $t$, $F$, khoảng tin cậy dùng được, mô hình cần các giả định
-sau~\cite[tr.~139]{builen_ptdl}.
+\subsection{Giả định OLS và bộ chẩn đoán thống nhất}
+Để ước lượng OLS không chệch và kiểm định $t, F$, khoảng tin cậy hợp lệ, mô hình cần sáu giả định~\cite[tr.~139]{builen_ptdl}:
 \begin{enumerate}[nosep]
-  \item \textbf{Mẫu ngẫu nhiên, các quan sát độc lập.}
-  \item \textbf{Dạng hàm đúng}: kỳ vọng của sai số bằng 0 tại mọi giá trị của biến đầu vào. Kiểm tra bằng hình phần
-        dư theo giá trị dự đoán: nếu đúng, phần dư phân tán quanh 0 và đường làm mượt (LOWESS) gần như nằm ngang.
-  \item \textbf{Sai số không tương quan với nhau.} Kiểm tra bằng thống kê Durbin--Watson~\cite[tr.~144]{builen_ptdl}
-        (gần 2 là không tương quan). Vì dữ liệu được sắp theo mẫu xe, Durbin--Watson nhỏ hơn 2 nghĩa là các phiên
-        bản cùng mẫu xe có phần dư giống nhau.
-  \item \textbf{Phương sai của sai số không đổi.} Kiểm tra bằng độ rộng của đám điểm trên hình phần dư và kiểm định
-        Breusch--Pagan~\cite{breusch1979} ($H_0$: phương sai không đổi).
-  \item \textbf{Không có đa cộng tuyến hoàn hảo} giữa các biến đầu vào. Mức đa cộng tuyến đo bằng
-        $\mathrm{VIF}_j = 1/(1-R_j^2)$, với $R_j^2$ là $R^2$ khi hồi quy biến $j$ theo các biến còn lại.
-  \item \textbf{Sai số xấp xỉ phân phối chuẩn.} Chuẩn hóa phần dư (trừ trung bình, chia độ lệch chuẩn) thì phải xấp
-        xỉ $N(0,1)$. Kiểm tra bằng Q-Q plot so với đường $y = x$ và kiểm định Jarque--Bera~\cite{jarque1980}
-        ($H_0$: phân phối chuẩn). Giả định này không cần cho tính không chệch của OLS và với $n = 477$ các kiểm định
-        $t$, $F$ vẫn dùng được ở mức xấp xỉ.
+  \item \textbf{Mẫu ngẫu nhiên, độc lập} giữa các quan sát (vi phạm một phần do 162 cụm mẫu xe, mục~\ref{sec:data-split}).
+  \item \textbf{Dạng hàm đúng} ($E[\varepsilon_i \mid X] = 0$): kiểm tra bằng đồ thị phần dư theo giá trị dự đoán và đường làm mượt LOWESS (phải gần $y=0$ và nằm ngang).
+  \item \textbf{Sai số không tự tương quan:} kiểm tra bằng Durbin--Watson (DW gần 2; vì dữ liệu xếp theo mẫu xe, $\text{DW} < 2$ phản ánh phần dư cùng mẫu xe tương quan dương)~\cite[tr.~144]{builen_ptdl}.
+  \item \textbf{Phương sai sai số không đổi:} kiểm tra bằng độ rộng đám điểm phần dư và kiểm định Breusch--Pagan (BP, $H_0$: phương sai không đổi)~\cite{breusch1979}.
+  \item \textbf{Không đa cộng tuyến hoàn hảo:} đo bằng $\mathrm{VIF}_j = 1/(1 - R_j^2)$.
+  \item \textbf{Sai số xấp xỉ phân phối chuẩn:} phần dư chuẩn hóa phải xấp xỉ $N(0,1)$, kiểm tra bằng Q--Q plot so với đường $y=x$ và kiểm định Jarque--Bera (JB, $H_0$: phân phối chuẩn)~\cite{jarque1980}.
 \end{enumerate}
-Khi giả định 3 hoặc 4 không thỏa, hệ số vẫn không chệch nhưng sai số chuẩn thông thường bị tính sai
-\cite[tr.~143]{builen_ptdl}. Khi đó các kiểm định quan trọng được tính lại với sai số chuẩn vững: HC3 khi có phương sai
-thay đổi~\cite{mackinnon1985hc}, và sai số chuẩn theo cụm mẫu xe khi sai số trong cùng mẫu xe
-tương quan~\cite{cameron2015cluster}. Mọi mô hình dùng chung một bộ hàm chẩn đoán, nên các con số chẩn đoán so được
-với nhau. Các giả định này cũng cho biết khi nào hồi quy tuyến tính \emph{không} dùng được: nếu hình phần dư có dạng
-cong (giả định 2 không thỏa) thì quan hệ thật không tuyến tính theo các biến đã chọn, và cần biến đổi biến (như $\log$
-ở M2) hoặc thêm tương tác (M4) trước khi tin vào hệ số và dự đoán.
+\textbf{Hệ quả khi vi phạm giả định:} nếu giả định 2 bị vi phạm (phần dư cong có hệ thống), dạng tuyến tính hiện tại \emph{không dùng được} cho dự đoán chính xác và cần biến đổi biến hoặc thêm tương tác. Nếu giả định 3 hoặc 4 bị vi phạm, $\hat{\boldsymbol\beta}$ vẫn không chệch nhưng sai số chuẩn OLS thông thường bị sai~\cite[tr.~143]{builen_ptdl} và khoảng dự báo tính theo một phương sai chung sẽ không đồng đều; do đó mọi kiểm định suy diễn quan trọng ở M1--M4 đều được tính lại với sai số chuẩn vững HC3~\cite{mackinnon1985hc} và sai số chuẩn theo 162 cụm mẫu xe~\cite{cameron2015cluster}. Giả định 6 không bắt buộc cho tính không chệch của OLS, và với $n = 477$, các kiểm định $t, F$ vẫn dùng được ở mức xấp xỉ.
 
-\subsection{Quy trình đánh giá}
-Mỗi mô hình được báo cáo theo hai nhóm chỉ số:
-\begin{itemize}[nosep]
-  \item \textbf{Trên dữ liệu huấn luyện} (fit trên toàn bộ 477 xe): $R^2$, $R^2$ hiệu chỉnh, AIC, BIC và bảng hệ số.
-        $R^2$ hiệu chỉnh, AIC, BIC phạt số tham số, nên dùng để so các mô hình có số biến khác nhau; AIC, BIC chỉ so được
-        giữa các mô hình có cùng biến mục tiêu (M2 dùng $\log$ range nên không so với mô hình thang km).
-  \item \textbf{Trên dữ liệu chưa thấy}: đánh giá chéo 5 fold, chia theo nhóm mẫu xe (mục~\ref{sec:data-split}).
-        Với mỗi fold, mô hình fit trên 4 fold còn lại rồi dự đoán fold đó; báo $R^2$, RMSE, MAE trung bình
-        $\pm$ độ lệch chuẩn qua 5 fold. Các chỉ số này luôn tính bằng km: mô hình fit trên thang log (M2) được đổi
-        dự đoán về km trước khi tính.
-\end{itemize}
+\subsection{Quy trình đánh giá và phân biệt loss trên train với lỗi thực tế}
+Mỗi mô hình được báo cáo song song theo: (i)~\textbf{độ khớp trên tập huấn luyện} (477 xe: $R^2$, $R^2$ hiệu chỉnh, AIC, BIC, RMSE train $= \sqrt{\text{RSS}/n}$ --- riêng AIC, BIC chỉ so giữa mô hình cùng thang biến mục tiêu); và (ii)~\textbf{độ lỗi trên dữ liệu chưa thấy} qua GroupKFold 5 fold (trung bình $\pm$ độ lệch chuẩn của $R^2$, RMSE, MAE, luôn quy về thang \textbf{km}).
 
-\subsection{Loss khi huấn luyện và lỗi trên dữ liệu mới}
-Loss là đại lượng mô hình làm nhỏ nhất khi huấn luyện: với OLS là trung bình bình phương phần dư trên chính dữ liệu đã
-dùng để ước lượng hệ số~\eqref{eq:ols}. Loss nhỏ chỉ cho biết mô hình khớp dữ liệu đã thấy; mô hình càng nhiều tham số
-thì loss trên train càng nhỏ, kể cả khi các tham số thêm vào không giúp dự đoán. Độ lỗi thực tế là sai số khi dự đoán
-một mẫu xe mô hình chưa từng gặp, được ước lượng bằng RMSE và MAE của đánh giá chéo. Hai đại lượng còn có thể khác thang
-đo: M2 làm nhỏ nhất bình phương sai số của $\log$ range, tức gần với sai số tương đối, trong khi độ lỗi được đo bằng km.
-Vì vậy nhóm so sánh và chọn mô hình theo lỗi trên dữ liệu chưa thấy (mục~\ref{sec:comparison}), còn chỉ số trên train
-dùng để đọc hệ số và chẩn đoán.
+\textbf{Loss trên train khác độ lỗi thực tế:} loss là đại lượng hàm mục tiêu cực tiểu hóa trên chính dữ liệu đã dùng để ước lượng hệ số; thêm tham số luôn làm giảm loss trên train ngay cả khi không cải thiện dự đoán. Ngoài ra, hai đại lượng có thể khác thang đo (M2 cực tiểu hóa bình phương sai số trên $\log\range$, gần với sai số tương đối, trong khi độ lỗi thực tế đo bằng km). Vì vậy, nhóm so sánh hiệu năng dựa trên \textbf{RMSE/MAE của GroupKFold}, còn các chỉ số trên train dùng cho chẩn đoán và suy diễn. Bảng~\ref{tab:models-summary} tóm tắt câu hỏi trọng tâm, biến đầu vào, số tham số và giả thuyết của cả năm mô hình trước khi trình bày chi tiết từng mô hình ở các mục~\ref{sec:M1-design}--\ref{sec:M5-design}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tổng hợp thiết kế năm mô hình hồi quy tuyến tính M1--M5 (cùng đánh giá trên 5 fold GroupKFold theo thang km)}\label{tab:models-summary}
+  \scriptsize
+  \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{3.7cm}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Câu hỏi trọng tâm} & \textbf{Biến đầu vào \& phép biến đổi} & \textbf{Tham số} & \textbf{Giả thuyết / Mục tiêu} \\
+    \midrule
+    M1 (Đơn) & Riêng pin giải thích bao nhiêu biến thiên của range? & \texttt{battery\_kwh} (thang gốc km) & 2 & $\beta_1 > 0$; phần dư có độc lập với kiểu xe không? \\
+    M2 (Log-log) & Range có tỉ lệ $1:-1$ theo pin và mức tiêu thụ? & $\log(\text{pin})$, $\log(\text{tiêu thụ})$ $\to$ $\log(\range)$ + smearing & 3 & $H_0:\beta_1=1$, $\beta_2=-1$; kiểm tra độ nhạy bỏ 20 xe. \\
+    M3 (Đa biến) & Tám thông số bảng kỹ thuật dự đoán tốt đến đâu? & 6 biến số (bỏ tiêu thụ) + biến giả dẫn động, thân xe & 15 & Giảm mạnh sai số so với M1; xem hệ số pin đổi thế nào. \\
+    M4 (Tương tác) & Mỗi kWh pin cho thêm số km có giống nhau giữa các kiểu xe? & Biến của M3 + $\tilde{p}\times\text{thân xe}$ + $\tilde{p}\times\text{dẫn động}$ ($\tilde{p}=\pin-\overline{\pin}$) & 23 & $H_0:\boldsymbol\theta=\mathbf{0}, \boldsymbol\phi=\mathbf{0}$ ($F$-test OLS/HC3/cụm); kiểm tra RMSE CV. \\
+    M5 (Ridge/Lasso) & Thêm mức tiêu thụ, hãng (49 cột) và điều chuẩn $L_2/L_1$ cải thiện dự đoán ra sao? & 7 biến số chuẩn hóa + one-hot đủ mức (dẫn động, thân xe, hãng) & 50 & Kiểm tra ổn định hệ số dưới đa cộng tuyến; Lasso chọn biến; độ nhạy bỏ tiêu thụ. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,173 +1,66 @@
 % =============================================================================
-% Chương 2. Dữ liệu
-% Chủ: TV1 (Phúc) · Mục tiêu: 3--4 trang
-% Hình và bảng sinh từ notebooks/01_data_cleaning.ipynb và 02_eda.ipynb
-% (report/figures/eda/, report/tables/data_*.tex, eda_*.tex).
+% Chương 2. Dữ liệu (mục tiêu: ~2,75 trang)
 % =============================================================================
 \chapter{Dữ liệu}\label{ch:data}
 
-\section{Nguồn dữ liệu}\label{sec:data-source}
-Nhóm dùng bộ \emph{Electric Vehicle Specs Dataset (2025)} của Urvish Ahir trên Kaggle~\cite{kaggle_ev2025}, phiên
-bản 1, cập nhật ngày 20/06/2025, giấy phép CC BY 4.0 (cho phép dùng lại nếu ghi nguồn). Dữ liệu được thu thập từ
-trang ev-database.org~\cite{evdatabase}: mỗi dòng là một phiên bản xe điện, có đường dẫn tới trang nguồn của xe đó.
-File gốc có 478 dòng và 22 cột. Bảng~\ref{tab:data-columns} mô tả các cột và cách nhóm xử lý từng cột.
+\section{Nguồn dữ liệu và kiểm chứng}\label{sec:data-source}
+Nhóm sử dụng bộ \emph{Electric Vehicle Specs Dataset (2025)} của Urvish Ahir trên Kaggle~\cite{kaggle_ev2025} (phiên bản 1, cập nhật 20/06/2025, giấy phép CC BY 4.0), thu thập từ ev-database.org~\cite{evdatabase}. Tệp gốc gồm 478 dòng (mỗi dòng là một phiên bản xe điện) và 22 cột.
+
+Để xác định chính xác đại lượng của từng cột, nhóm đối chiếu ba mẫu xe với trang nguồn ev-database.org (bảng~\ref{tab:data-verify}), rút ra bốn điểm quan trọng: (1)~\texttt{range\_km} khớp với \emph{EVDB Real Range}, ngắn hơn chuẩn WLTP (ví dụ ID.3 Pro S: 465~km so với 558~km WLTP); (2)~\texttt{battery\_kwh} là dung lượng \emph{khả dụng} (useable), dù mô tả Kaggle ghi là ``gross capacity''; (3)~\texttt{fast\_charge\_kw} là công suất sạc DC \emph{trung bình} 10--80\%, không phải công suất tối đa; và (4)~\texttt{efficiency\_wh\_km} không nhất quán định nghĩa giữa các xe: với ID.3 là mức tiêu thụ WLTP, còn với EQS 450+ là mức tiêu thụ thực tế (xấp xỉ pin chia range).
 
 \begin{table}[htbp]
   \centering
-  \caption{Các cột của dữ liệu, đơn vị và cách xử lý}\label{tab:data-columns}
-  \footnotesize
-  \inputtablefit{data_columns}
-\end{table}
-
-\section{Kiểm chứng dữ liệu}\label{sec:data-verify}
-Để biết mỗi cột là đại lượng nào, nhóm đối chiếu ba xe với trang nguồn trên ev-database.org
-(bảng~\ref{tab:data-verify}). Kết quả đối chiếu cho thấy bốn điều.
-\begin{itemize}[nosep]
-  \item \texttt{range\_km} khớp với \emph{EVDB Real Range}, quãng đường thực tế ước tính, ngắn hơn quãng đường WLTP
-        (ví dụ ID.3 Pro S: 465~km so với 558~km theo WLTP).
-  \item \texttt{battery\_kwh} là dung lượng \emph{khả dụng}, không phải dung lượng danh định, dù mô tả trên Kaggle ghi là
-        ``gross capacity''.
-  \item \texttt{fast\_charge\_kw} là công suất sạc DC \emph{trung bình} từ 10\% đến 80\%, không phải công suất tối đa.
-  \item \texttt{efficiency\_wh\_km} không nhất quán giữa các xe: với ID.3 là mức tiêu thụ theo WLTP, với EQS 450+ là mức
-        tiêu thụ thực tế (xấp xỉ pin chia range). Điểm này được kiểm tra trên toàn bộ dữ liệu ở mục~\ref{sec:data-leak-vif}.
-\end{itemize}
-Abarth 500e lệch nhẹ (37,8 so với 37,3~kWh) vì trang nguồn đã cập nhật sau thời điểm thu thập dữ liệu.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Đối chiếu dữ liệu với ev-database.org (truy cập 29/11/2026). Mỗi ô: giá trị trong dữ liệu / giá trị
-    trên trang (trong ngoặc là trường khác trên trang để so sánh)}\label{tab:data-verify}
+  \caption{Đối chiếu dữ liệu với ev-database.org (truy cập 29/11/2026). Mỗi ô: giá trị trong dữ liệu / trên trang nguồn (trong ngoặc là trường khác trên trang để so sánh)}\label{tab:data-verify}
   \footnotesize
   \inputtablefit{data_verify}
 \end{table}
 
 \section{Tiền xử lý}\label{sec:data-preprocess}
-Các bước làm sạch nằm trong \texttt{src/evrange/data.py}; lý do của từng bước:
+Quy trình làm sạch được triển khai bằng pandas và NumPy~\cite{mckinney2010pandas,harris2020numpy} trong \texttt{src/evrange/data.py} gồm sáu bước:
 \begin{enumerate}[nosep]
-  \item \textbf{Cột hằng số và định danh.} \texttt{battery\_type} chỉ có một giá trị (Lithium-ion),
-        \texttt{fast\_charge\_port} có 476/478 xe là CCS, \texttt{source\_url} là đường dẫn riêng của từng xe: bỏ, vì không
-        giúp phân biệt các xe.
-  \item \textbf{Dữ liệu thiếu.} \texttt{number\_of\_cells} thiếu 202/478 giá trị (42\%) và không thuộc các biến dự kiến
-        dùng: bỏ cột. Một xe thiếu tên model (hãng firefly) được điền bằng tên hãng. Một xe (Renault 5 E-Tech 40kWh 95hp)
-        thiếu công suất sạc DC, là biến của mô hình M3: bỏ dòng này vì dữ liệu không có cơ sở để điền.
-        \texttt{torque\_nm}, \texttt{towing\_capacity\_kg} thiếu ít và không phải biến chính: giữ nguyên.
-  \item \textbf{Cột số lưu dạng chữ.} \texttt{cargo\_volume\_l} có ba giá trị đo bằng ``Banana Boxes'' thay vì lít:
-        chuyển cột sang số, ba giá trị này thành thiếu.
-  \item \textbf{\texttt{segment} gần trùng \texttt{car\_body\_type}.} Segment có tiền tố \texttt{J} gần như luôn là SUV
-        và tiền tố \texttt{N} luôn là van; phần còn lại là hạng kích thước, đã có trong chiều dài xe. Bỏ \texttt{segment}
-        để không có hai nhóm biến giả mang cùng thông tin.
-  \item \textbf{Gộp nhóm hiếm.} Cabriolet (5 xe) và Coupe (2 xe) được gộp thành \texttt{Coupe/Cabriolet}; các hãng có
-        dưới 5 xe (49 xe) được gộp vào \texttt{Other}, còn 32 nhóm hãng. Nhóm quá nhỏ có thể không xuất hiện trong phần
-        huấn luyện của một fold, khi đó mô hình không ước lượng được hệ số cho nhóm đó.
-  \item \textbf{Mẫu xe.} Cột \texttt{model} gần như khác nhau ở mọi dòng vì mỗi dòng là một phiên bản. Nhóm tạo cột
-        \texttt{model\_group} (hãng + dòng xe, ví dụ \emph{mercedes-benz eqe}) để dùng khi chia dữ liệu
-        (mục~\ref{sec:data-split}).
+  \item \textbf{Loại cột hằng số và định danh:} bỏ \texttt{battery\_type} (100\% Lithium-ion), \texttt{fast\_charge\_port} (476/478 là CCS) và \texttt{source\_url} (đường dẫn riêng từng dòng) vì không giúp phân biệt các xe.
+  \item \textbf{Xử lý dữ liệu thiếu:} bỏ \texttt{number\_of\_cells} (thiếu 202/478 dòng, 42\%, không dùng trong mô hình); điền tên hãng cho 1 xe thiếu \texttt{model} (hãng firefly); bỏ 1 dòng (Renault 5 E-Tech 40kWh 95hp) thiếu \texttt{fast\_charge\_kw} vì đây là biến đầu vào của M3 và không có cơ sở điền; giữ nguyên \texttt{torque\_nm} (thiếu 7) và \texttt{towing\_capacity\_kg} (thiếu 26) vì không dùng trong mô hình.
+  \item \textbf{Chuẩn hóa kiểu số:} chuyển \texttt{cargo\_volume\_l} từ chuỗi sang số (3 giá trị ghi ``Banana Boxes'' thành thiếu; tổng thiếu 4).
+  \item \textbf{Loại cột trùng thông tin:} kiểm tra dữ liệu cho thấy \texttt{segment} có tiền tố \texttt{J} gần như trùng hoàn toàn với SUV, tiền tố \texttt{N} trùng van, còn các mã phân khúc khác trùng thông tin kích thước đã phản ánh qua \texttt{length\_mm}, nên bỏ \texttt{segment} để tránh biến giả dư thừa.
+  \item \textbf{Gộp nhóm hiếm:} gộp Cabriolet (5 xe) và Coupe (2 xe) thành \texttt{Coupe/Cabriolet} (7 xe); gộp các hãng dưới 5 xe (49 xe) vào \texttt{Other} (còn 32 nhóm hãng) để tránh nhóm vắng mặt trong tập huấn luyện của các fold.
+  \item \textbf{Tạo nhóm mẫu xe:} sinh cột \texttt{model\_group} (hãng + dòng xe, ví dụ \emph{mercedes-benz eqe}) từ \texttt{model} để chia đánh giá chéo theo nhóm (mục~\ref{sec:data-split}).
 \end{enumerate}
-Sau làm sạch còn \textbf{477 dòng, 19 cột, 162 mẫu xe}.
+Sau làm sạch còn \textbf{477 dòng, 19 cột và 162 mẫu xe}. Năm biến số còn lại (\texttt{width\_mm}, \texttt{height\_mm}, \texttt{torque\_nm}, \texttt{towing\_capacity\_kg}, \texttt{cargo\_volume\_l}) chỉ dùng khi khám phá tương quan, không đưa vào tập biến mô hình.
 
-\section{Biến mục tiêu}\label{sec:data-target}
-Hình~\ref{fig:eda-range-hist} cho thấy \texttt{range\_km} trải từ 135 đến 685~km, trung bình 393~km, trung vị
-400~km, độ lệch chuẩn 103~km. Phân phối gần đối xứng (skewness $-0{,}16$), không có ngoại lai theo quy tắc
-1,5 IQR. Lấy log làm phân phối lệch trái hơn (skewness $-0{,}83$), nên nhóm giữ range ở thang km cho các mô hình cơ sở;
-mô hình log-log (M2) dùng log vì dạng hàm chứ không vì phân phối của biến mục tiêu.
-
-\modelfig[0.72\linewidth]{eda/range_hist}{Phân phối của \texttt{range\_km} và \texttt{log(range\_km)}}{fig:eda-range-hist}
-
-\section{Trực quan hóa}\label{sec:data-viz}
-\paragraph{Biến số.} Bảng~\ref{tab:eda-describe} tóm tắt các biến số. Ma trận tương quan (hình~\ref{fig:eda-corr})
-cho thấy dung lượng pin tương quan mạnh nhất với range ($r = 0{,}88$), sau đó là tốc độ tối đa ($0{,}73$), công suất
-sạc DC ($0{,}72$) và thời gian tăng tốc ($-0{,}71$); theo thang trong giáo trình~\cite[tr.~165]{builen_ptdl}, $|r|$
-từ 0,7 đến dưới 0,9 là tương quan mạnh. Mức tiêu thụ điện gần như không tương quan tuyến tính với range
-($r = 0{,}02$). Hình~\ref{fig:eda-scatter} cho thấy quan hệ giữa range và bốn biến mạnh nhất gần tuyến tính, với pin
-là rõ nhất; các biến còn lại có độ phân tán lớn hơn quanh đường thẳng.
+\section{Trực quan hóa và đặc điểm phân phối}\label{sec:data-viz}
+Các biểu đồ được vẽ bằng Matplotlib~\cite{hunter2007matplotlib}. Biến mục tiêu \texttt{range\_km} trải từ 135 đến 685~km (trung bình 393~km, trung vị 400~km, độ lệch chuẩn 103~km), phân phối gần đối xứng (skewness $-0{,}16$) và không có ngoại lai theo quy tắc $1{,}5\,\text{IQR}$. Phép lấy log làm phân phối lệch trái hơn (skewness $-0{,}83$), nên nhóm giữ \texttt{range\_km} ở thang km cho các mô hình cơ sở; M2 dùng log chỉ vì dạng hàm nhân/chia.
 
 \begin{table}[htbp]
   \centering
-  \caption{Thống kê mô tả các biến số sau làm sạch}\label{tab:eda-describe}
+  \caption{Thống kê mô tả và hệ số phóng đại phương sai (VIF) của bảy biến số đưa vào mô hình ($n=477$, không thiếu dữ liệu)}\label{tab:eda-vif}
   \footnotesize
-  \inputtablefit{eda_describe}
+  \inputtablefit{compact_eda_vif}
 \end{table}
 
-\modelfig[0.6\linewidth]{eda/corr}{Ma trận tương quan Pearson giữa các biến số}{fig:eda-corr}
-\modelfig[0.68\linewidth]{eda/scatter_top}{\texttt{range\_km} theo bốn biến số tương quan mạnh nhất}{fig:eda-scatter}
+\paragraph{Biến số.} Bảng~\ref{tab:eda-vif} tóm tắt bảy biến số chính kèm VIF. Hình~\ref{fig:eda-corr-scatter} cho thấy dung lượng pin tương quan mạnh nhất với \texttt{range\_km} ($r = 0{,}88$), tiếp đến là tốc độ tối đa ($0{,}73$), công suất sạc DC ($0{,}72$) và thời gian tăng tốc ($-0{,}71$) --- đều thuộc mức tương quan mạnh ($0{,}7 \le |r| < 0{,}9$ theo~\cite[tr.~165]{builen_ptdl}). Ngược lại, mức tiêu thụ điện gần như không tương quan tuyến tính đơn với quãng đường ($r = 0{,}02$) nhưng tương quan dương với pin ($r = 0{,}38$). Quan hệ giữa \texttt{range\_km} và bốn biến mạnh nhất nhìn chung gần tuyến tính, rõ nét nhất ở dung lượng pin.
 
-\paragraph{Biến phân loại.} Hình~\ref{fig:eda-box} cho thấy range khác nhau rõ giữa các nhóm. Theo kiểu dẫn động, trung
-vị của xe FWD là 295~km, thấp hơn RWD (435~km) và AWD (455~km). Theo kiểu thân xe, van có trung vị thấp nhất (235~km),
-sedan, liftback và station/estate cao nhất (485--495~km). Vì các nhóm này cũng khác nhau về dung lượng pin, chênh lệch
-ở đây chưa tách được ảnh hưởng riêng của kiểu xe; điều đó cần mô hình nhiều biến (M3, M4).
-
-\modelfig[0.9\linewidth]{eda/box_drivetrain_body}{\texttt{range\_km} theo kiểu dẫn động và kiểu thân xe; $n$ là số xe của
-mỗi nhóm}{fig:eda-box}
-
-\paragraph{Mất cân bằng.} Dữ liệu lệch ở cả biến mục tiêu và biến phân loại. 66\% số xe có range từ 300 đến 500~km,
-chỉ 14 xe dưới 200~km và 6 xe từ 600~km trở lên (hình~\ref{fig:eda-range-hist}), nên dự đoán ở hai đầu dựa trên ít
-dữ liệu và kém tin cậy hơn. SUV chiếm 51\% số xe, còn Coupe/Cabriolet chỉ có 7 xe (hình~\ref{fig:eda-box}). Nhóm
-không lấy mẫu lại (oversampling, undersampling) vì dữ liệu là danh mục xe thực và hệ số của mô hình cần phản ánh đúng
-danh mục này. Thay vào đó, nhóm gộp các nhóm quá nhỏ (mục~\ref{sec:data-preprocess}) và khi đánh giá thì xem sai số
-theo từng nhóm xe, không chỉ sai số trung bình (ví dụ bảng~\ref{tab:M1-resid-body} cho M1).
-
-\section{Rò rỉ dữ liệu và đa cộng tuyến}\label{sec:data-leak-vif}
-\paragraph{Rò rỉ.} Nếu mức tiêu thụ được tính bằng pin chia range thì tỉ số
-$\text{pin} \times 1000 / (\text{efficiency} \times \text{range})$ bằng 1 với mọi xe, và dùng efficiency làm biến đầu
-vào là dùng gián tiếp chính biến mục tiêu. Bảng~\ref{tab:eda-leakage} và hình~\ref{fig:eda-leakage} cho thấy điều này
-\emph{không} đúng với phần lớn dữ liệu: trung vị của tỉ số là 1,19 và 86\% số xe có tỉ số lớn hơn 1,05, tức là pin
-chia efficiency cho quãng đường dài hơn range (đúng với efficiency theo WLTP như ở mục~\ref{sec:data-verify}). Chỉ
-4,2\% số xe có tỉ số trong khoảng $1 \pm 2\%$. Nhóm kết luận không có rò rỉ toàn bộ và giữ efficiency, nhưng mô hình
-dùng efficiency (M2) cần lưu ý rằng một nhóm nhỏ xe có efficiency được suy ra từ range.
-
-% Bảng và hình kiểm tra rò rỉ đặt cạnh nhau cho gọn.
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[c]{0.42\linewidth}
+  \begin{subfigure}[c]{0.45\linewidth}
     \centering
-    \captionof{table}{Kiểm tra rò rỉ: tỉ số $\text{pin} \times 1000 / (\text{efficiency} \times \text{range})$}\label{tab:eda-leakage}
-    \footnotesize
-    \inputtable{eda_leakage}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.54\linewidth}
+    \figslot{eda/corr}{\linewidth}
+    \caption{Ma trận tương quan Pearson}\label{fig:eda-corr}
+  \end{subfigure}\hfill
+  \begin{subfigure}[c]{0.53\linewidth}
     \centering
-    \figslot{eda/leakage_ratio}{\linewidth}
-    \caption{Phân phối của tỉ số kiểm tra rò rỉ; đường đứt là giá trị 1}\label{fig:eda-leakage}
-  \end{minipage}
+    \figslot{eda/scatter_top}{\linewidth}
+    \caption{\texttt{range\_km} theo bốn biến tương quan mạnh nhất}\label{fig:eda-scatter}
+  \end{subfigure}
+  \caption{Tương quan giữa các biến số và quan hệ tuyến tính với \texttt{range\_km}}\label{fig:eda-corr-scatter}
 \end{figure}
 
-\paragraph{Đa cộng tuyến.} Bảng~\ref{tab:eda-vif} đánh giá VIF theo thang trong giáo
-trình~\cite[tr.~166]{builen_ptdl}. Năm biến có VIF từ 2 đến 5 (tương quan vừa phải, không nghiêm trọng) và mức tiêu
-thụ có VIF dưới 2. Riêng tốc độ tối đa có VIF 5,3, thuộc khoảng 5--10 (khá nghiêm trọng); biến này tương quan mạnh với
-thời gian tăng tốc ($r = -0{,}82$, hình~\ref{fig:eda-corr}). Không biến nào vượt 10 nên nhóm chưa bỏ biến, nhưng
-trong mô hình bội, hệ số của tốc độ tối đa và thời gian tăng tốc sẽ có sai số chuẩn lớn hơn và cần diễn giải thận
-trọng. M5 (Ridge, Lasso) kiểm tra trực tiếp vấn đề này.
+\paragraph{Biến phân loại và mất cân bằng.} Hình~\ref{fig:eda-box} cho thấy sự phân tách rõ theo nhóm: trung vị của FWD (295~km) thấp hơn RWD (435~km) và AWD (455~km); theo thân xe, van có trung vị thấp nhất (235~km), còn sedan, liftback và station/estate cao nhất (485--495~km). Do các nhóm cũng khác nhau về dung lượng pin, cần mô hình đa biến (M3, M4) để tách ảnh hưởng riêng của từng yếu tố. Dữ liệu mất cân bằng ở cả đầu ra (66\% xe nằm trong 300--500~km; chỉ 14 xe dưới 200~km và 6 xe từ 600~km trở lên) lẫn biến phân loại (SUV chiếm 51\%, Coupe/Cabriolet chỉ 7 xe). Nhóm giữ nguyên phân phối danh mục thực (không oversampling/undersampling), gộp nhóm nhỏ và báo cáo sai số theo từng nhóm thân xe khi đánh giá.
 
-% Bảng VIF và bảng kích thước fold (mục 2.7) đặt cạnh nhau cho gọn.
-\begin{table}[htbp]
-  \centering
-  \begin{minipage}[t]{0.44\linewidth}
-    \centering
-    \caption{VIF của các biến số chính}\label{tab:eda-vif}
-    \footnotesize
-    \inputtable{eda_vif}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.52\linewidth}
-    \centering
-    \caption{Kích thước các fold của GroupKFold}\label{tab:eda-folds}
-    \footnotesize
-    \inputtable{eda_folds}
-  \end{minipage}
-\end{table}
+\modelfig[0.78\linewidth]{eda/box_drivetrain_body}{\texttt{range\_km} theo kiểu dẫn động và kiểu thân xe ($n$: số xe mỗi nhóm)}{fig:eda-box}
 
-\section{Chia dữ liệu và đánh giá}\label{sec:data-split}
-126 trong 162 mẫu xe có từ hai phiên bản trở lên, chiếm 92\% số dòng; mẫu nhiều nhất (Porsche Taycan) có 22 phiên bản.
-Các phiên bản của cùng một mẫu xe có thông số gần như trùng nhau. Nếu chia ngẫu nhiên theo dòng, một phiên bản nằm ở
-tập kiểm tra thường có ``anh em'' gần giống hệt ở tập huấn luyện, và lỗi đo được sẽ thấp hơn lỗi khi gặp một mẫu xe
-thật sự mới.
+\section{Rò rỉ dữ liệu, đa cộng tuyến và chia GroupKFold}\label{sec:data-split}
+\paragraph{Kiểm tra rò rỉ của \texttt{efficiency\_wh\_km}.}\label{sec:data-leak-vif} Nếu mức tiêu thụ điện luôn tính bằng pin chia quãng đường thì tỉ số $\pin \times 1000 / (\text{efficiency} \times \range)$ sẽ bằng 1 ở mọi xe. Thực tế trên 477 xe, trung vị tỉ số là \textbf{1,187}, có \textbf{86,0\%} xe vượt 1,05 (phù hợp với mức tiêu thụ WLTP cho quãng đường dài hơn EVDB Real Range), 11,3\% nằm trong $1 \pm 5\%$, và chỉ \textbf{4,2\% (20 xe)} nằm trong $1 \pm 2\%$. Nhóm kết luận không có rò rỉ trên toàn tập dữ liệu, nhưng vẫn kiểm tra độ nhạy bằng cách loại 20 xe này ở M2 và đối chiếu sai số trên nhóm này ở mục~\ref{sec:comparison}.
 
-Vì vậy nhóm dùng \textbf{đánh giá chéo 5 fold theo nhóm} (GroupKFold) với nhóm là \texttt{model\_group}: mọi phiên bản
-của một mẫu xe nằm trong cùng một fold. Các mẫu xe được xáo với seed cố định (42) rồi phân vào fold đang ít dòng nhất,
-nên các fold có kích thước gần bằng nhau (bảng~\ref{tab:eda-folds}) và mọi thành viên dùng đúng cùng một cách chia
-(\texttt{src/evrange/cv.py}). Chỉ số trên dữ liệu chưa thấy của mọi mô hình (R², RMSE, MAE) được tính trên từng fold
-rồi lấy trung bình và độ lệch chuẩn qua 5 fold, luôn ở thang km.
+\paragraph{Đa cộng tuyến.} Theo thang đánh giá VIF trong giáo trình~\cite[tr.~166]{builen_ptdl}, bảng~\ref{tab:eda-vif} cho thấy mức tiêu thụ có $\text{VIF} = 1{,}98$ ($<2$), năm biến nằm trong khoảng 2--5 (vừa phải), riêng tốc độ tối đa đạt $\text{VIF} = 5{,}31$ (khoảng 5--10, khá nghiêm trọng) do tương quan mạnh với thời gian tăng tốc ($r = -0{,}82$). Không biến nào vượt ngưỡng 10 nên nhóm chưa loại biến, nhưng cần thận trọng khi diễn giải hai biến vận hành trong mô hình bội và kiểm chứng thêm bằng hồi quy có phạt (M5).
 
-Việc các phiên bản gần trùng nhau cũng có nghĩa là dữ liệu không thỏa trọn giả định Gauss--Markov thứ nhất (mẫu ngẫu
-nhiên và độc lập~\cite[tr.~139]{builen_ptdl}): sai số của các phiên bản cùng mẫu xe có thể tương quan với nhau, khiến
-sai số chuẩn của hệ số bị ước lượng thấp hơn thực tế. GroupKFold giúp đo lỗi dự đoán trung thực hơn, nhưng không sửa
-được sai số chuẩn, nên kết quả kiểm định $t$ của các mô hình cần đọc thận trọng.
+\paragraph{Chia đánh giá chéo theo nhóm (GroupKFold).} Có 126/162 mẫu xe sở hữu từ hai phiên bản trở lên, chiếm \textbf{92\% số dòng} (riêng Porsche Taycan có 22 phiên bản) với thông số rất sát nhau. Nếu chia ngẫu nhiên theo dòng, tập kiểm tra sẽ chứa phiên bản ``anh em'' của tập huấn luyện, làm ước lượng lỗi lạc quan giả tạo. Do đó, mọi mô hình đều dùng chung một phép chia \textbf{GroupKFold 5 fold theo \texttt{model\_group}} (xáo mẫu xe với seed 42, gán vào fold ít dòng nhất trong \texttt{src/evrange/cv.py}), tạo năm fold cân bằng gồm 95--96 xe và 31--33 mẫu xe mỗi fold (quãng đường trung bình từng fold từ 351,1 đến 418,3~km). Ngoài ra, cấu trúc nhiều phiên bản trên cùng mẫu xe vi phạm giả định quan sát độc lập của Gauss--Markov~\cite[tr.~139]{builen_ptdl}: GroupKFold đảm bảo đo lỗi dự đoán trung thực, còn sai số chuẩn của hệ số cần được kiểm định lại bằng sai số chuẩn theo cụm mẫu xe.

@@ -1,19 +1,27 @@
 % =============================================================================
-% Chương 5. Kết luận và insight
-% Chủ: TV5 (Khải) · Mục tiêu: khoảng 1 trang
-% Chỉ dựa trên kết quả mô hình: hệ số, chỉ số, kiểm định.
+% Chương 5. Kết luận và insight (mục tiêu: ~0,9--1,0 trang, súc tích, không lặp Ch. 4)
 % =============================================================================
 \chapter{Kết luận và insight}\label{ch:conclusion}
 
-\section{Insight từ kết quả mô hình}
-\todo{Insight rút ra từ hệ số, chỉ số, kiểm định}
+\section{Insight chính rút ra từ kết quả mô hình}
+Từ hệ số, chỉ số đánh giá chéo và kiểm định của năm mô hình trên cùng 5 fold GroupKFold (477 phiên bản, 162 mẫu xe), có bốn kết luận trực tiếp:
+\begin{enumerate}[nosep]
+  \item \textbf{Dung lượng pin chi phối mạnh và ổn định nhất:} riêng pin giải thích 77,4\% biến thiên của \texttt{range\_km} ($R^2\text{ CV} = 0{,}755$), và hệ số pin trên thang km chỉ giảm khoảng 6\% từ hồi quy đơn (4,48~km/kWh) sang các mô hình bội (4,20--4,29~km/kWh).
+  \item \textbf{Phân biệt kiểu xe và độ dốc theo nhóm quyết định độ chính xác dự đoán:} bổ sung biến giả thân xe và dẫn động (M3) xóa độ lệch hệ thống theo thân xe về trong $\pm 2{,}1$~km ở các nhóm lớn và giảm RMSE CV 16,3~km; cho phép độ dốc pin thay đổi theo nhóm (M4) được kiểm định $F$ xác nhận vững dưới cả ba loại SE ($p < 10^{-4}$ mỗi khối tương tác).
+  \item \textbf{Mức tiêu thụ điện cải thiện dự đoán nhưng không tuân tỉ lệ nghịch $1:-1$:} M2 không bác bỏ độ co giãn theo pin bằng 1 ($p_{\text{cụm}} = 0{,}16$) nhưng bác bỏ độ co giãn theo mức tiêu thụ bằng $-1$ ($\hat\beta_2 = -0{,}668$, $p_{\text{cụm}} = 2{,}5\times 10^{-7}$); đồng thời M2 và M5 có sai số cao hơn trên nhóm 20 xe có tỉ số gần 1, loại trừ khả năng lợi thế dự đoán đến từ rò rỉ dữ liệu.
+  \item \textbf{Loss trên train lạc quan hơn độ lỗi thực tế khi tăng số tham số:} hiệu $\text{RMSE CV} - \text{RMSE train}$ tăng dần từ $-0{,}6$~km (M1) lên $6{,}4$~km (M5 Ridge), khẳng định phải chọn mô hình theo lỗi ngoài mẫu (GroupKFold) thay vì độ khớp trên train.
+\end{enumerate}
 
 \section{Hồi quy tuyến tính dùng được đến đâu}
-\todo{Trả lời: hồi quy tuyến tính có dùng được cho bài toán này không, và dùng được đến đâu}
+Hồi quy tuyến tính \textbf{dùng được cho bài toán này ở dạng đa biến, nhưng không đủ ở dạng hồi quy đơn}:
+\begin{itemize}[nosep]
+  \item \textbf{Về dự đoán:} các mô hình bội đạt $R^2\text{ CV} = 0{,}893$--$0{,}924$ (RMSE 26,3--32,1~km) trên mẫu xe mới, đủ tốt để ước lượng tham khảo; với tám thông số người dùng tự nhập, M3 (32,1~km) và M4 (30,6~km) chênh nhau nhỏ hơn độ lệch chuẩn giữa các fold.
+  \item \textbf{Về giải thích và suy diễn:} cả bốn mô hình OLS đều vi phạm tính độc lập cụm ($\text{DW} = 0{,}66$--$0{,}98$) và phương sai không đổi ($\text{BP } p \le 0{,}016$), còn tính chuẩn phần dư chỉ không bị bác bỏ ở M2 ($p = 0{,}38$). Do đó, hệ số OLS vẫn dùng được để giải thích xu hướng trung bình nhưng mọi kiểm định ý nghĩa bắt buộc dùng sai số chuẩn vững/cụm, và khoảng dự báo 95\% theo một phương sai chung không đồng đều giữa các mức quãng đường. M5 ưu tiên dự đoán hơn giải thích.
+\end{itemize}
 
-\section{Hạn chế}
-% Chỉ có 478 dòng; range là số ước tính; các mô hình phức tạp hơn chênh nhau ít.
-\todo{Hạn chế}
-
-\section{Hướng phát triển}
-\todo{Hướng phát triển}
+\section{Hạn chế và hướng phát triển}
+\begin{itemize}[nosep]
+  \item \textbf{Cỡ mẫu, mất cân bằng và dữ liệu nguồn:} dữ liệu chỉ có 477 phiên bản (Coupe/Cabriolet 7 xe, Station/Estate 27 xe; fold nhiều van luôn có lỗi lớn nhất), biến mục tiêu là ước tính EVDB Real Range và cột mức tiêu thụ trộn hai định nghĩa $\to$ cần mở rộng số mẫu xe với nguồn đo nhất quán hơn.
+  \item \textbf{Sai số cá biệt và mô hình phi tuyến:} ngay cả ở các mô hình bội vẫn còn điểm lệch cực trị (gần $-200$~km ở M3/M4 với Mercedes G~580; $+150$/$-160$~km ngoài fold ở M5) $\to$ cần đối chiếu thêm mô hình phi tuyến trên cùng bộ 5 fold theo mẫu xe.
+  \item \textbf{Cải tiến ứng dụng và suy diễn:} nâng cấp ứng dụng hỗ trợ M4 (để đường ảnh hưởng của pin phản ánh độ dốc riêng theo kiểu xe), ước lượng khoảng dự báo thích nghi với phương sai thay đổi (hồi quy phân vị hoặc WLS), và thay kiểm tra ngoại suy đơn biến bằng khoảng cách đa biến (đòn bẩy/Mahalanobis).
+\end{itemize}

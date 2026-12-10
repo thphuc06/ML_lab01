@@ -1,48 +1,20 @@
-% Chương 6. Ứng dụng (TV3, Học)
+% =============================================================================
+% Chương 6. Ứng dụng (mục tiêu: ~1,5 trang, không \clearpage thừa)
+% =============================================================================
 \chapter{Ứng dụng}\label{ch:application}
 
-\section{Tính năng chính và giao diện}
-EV Range Lab mở trực tiếp vào form thông số xe. Khi người dùng nhập một cấu
-hình mới hoặc sửa một giá trị hợp lệ, ứng dụng tự cập nhật dự đoán. Hình
-\ref{fig:app-overview} cho thấy form, kết quả và ba chỉ số đánh giá chéo của
-M3 ($R^2$, RMSE và MAE).
+\section{Tính năng chính, đầu vào/ra và cảnh báo ngoại suy}
+\textbf{EV Range Lab} mở trực tiếp vào biểu mẫu nhập tám thông số kỹ thuật của M3 (sáu ô số kèm đơn vị và miền huấn luyện, cùng hai danh sách chọn kiểu dẫn động và kiểu thân xe). Khi người dùng thay đổi một giá trị hợp lệ, ứng dụng tự động cập nhật quãng đường dự đoán, khoảng dự báo 95\% và hiển thị bộ ba chỉ số đánh giá chéo của M3 ($R^2 = 0{,}893$, $\text{RMSE} = 32{,}1$~km, $\text{MAE} = 24{,}8$~km; hình~\ref{fig:app-overview}). Với cấu hình mặc định, ứng dụng dự đoán 380~km với khoảng dự báo 95\% theo OLS là 321--439~km; do phần dư M3 lệch chuẩn và có phương sai thay đổi (mục~\ref{sec:diagnostics}), độ bao phủ thực tế có thể khác 95\% giữa các mức quãng đường.
 
-\modelfig[0.95\linewidth]{app/overview}{Giao diện chính của ứng dụng}{fig:app-overview}
+\textbf{Cảnh báo ngoại suy:} khi một biến số vượt khỏi miền huấn luyện (ví dụ nhập pin 170~kWh vượt mức tối đa 118~kWh), ứng dụng vẫn trả kết quả dự đoán đồng thời hiển thị cảnh báo nêu rõ tên biến và khoảng đã quan sát. Lưu ý cảnh báo này kiểm tra từng biến riêng lẻ nên một tổ hợp thông số ít gặp vẫn có thể nằm trong miền từng biến.
 
-\section{Đầu vào và đầu ra}
-Form có sáu ô nhập số kèm đơn vị và miền huấn luyện, cùng hai danh sách chọn
-kiểu dẫn động và kiểu thân xe (mục~\ref{sec:M3-design}). Với cấu hình mặc
-định, ứng dụng dự đoán 380~km và hiển thị khoảng dự báo 321--439~km. Đây là
-khoảng dự báo 95\% ước tính theo OLS cho một xe mới có thông số đã nhập.
-Do phần dư lệch chuẩn và có phương sai thay đổi (mục~\ref{sec:M3-results}),
-độ bao phủ thực tế có thể khác 95\%.
+\modelfig[0.80\linewidth]{app/overview}{Giao diện chính của ứng dụng EV Range Lab (form thông số, dự đoán, KDB 95\% và chỉ số CV của M3)}{fig:app-overview}
 
-\section{Cảnh báo ngoại suy}
-Ứng dụng vẫn trả dự đoán khi một biến số vượt khỏi miền huấn luyện, đồng
-thời nêu biến và khoảng đã quan sát. Ví dụ, nhập pin 170~kWh sẽ vượt mức
-tối đa 118~kWh. Cảnh báo kiểm tra từng biến riêng lẻ, nên một tổ hợp thông
-số ít gặp vẫn có thể nằm trong các khoảng này.
+\section{Tích hợp mô hình M3 và trực quan hóa}
+Notebook M3 fit trên 477 quan sát sạch và xuất mô hình (\texttt{M3.pkl}) cùng metadata (\texttt{M3\_meta.json}) vào \texttt{results/models/}. Backend FastAPI~\cite{fastapi} nạp hai tệp khi khởi động và giữ nguyên công thức cùng mã hóa biến phân loại; frontend React~\cite{react} đọc metadata để dựng form và gửi tám giá trị thô tới \texttt{/api/predict}.
 
-\section{Tích hợp mô hình đã huấn luyện}
-Notebook M3 fit trên dữ liệu sạch và xuất mô hình (\texttt{M3.pkl}) cùng
-metadata (\texttt{M3\_meta.json}) vào \texttt{results/models/}. FastAPI
-\cite{fastapi} nạp hai tệp khi khởi động. React \cite{react} lấy metadata
-để dựng form, gửi tám giá trị thô đến \texttt{/api/predict} và hiển thị
-dự đoán cùng khoảng dự báo do mô hình Python tính. Backend giữ nguyên
-công thức và cách mã hóa biến phân loại khi dự đoán.
+\textbf{Lý do triển khai M3:} ứng dụng chọn M3 vì mô hình dùng đúng tám thông số người dùng tự nhập được (M2 và M5 cần mức tiêu thụ điện vốn không nhất quán định nghĩa, M5 cần thêm hãng xe), giảm RMSE CV từ 48,4 xuống 32,1~km so với M1, và chỉ kém M4 (30,6~km) đúng 1,5~km (nhỏ hơn nhiều độ lệch chuẩn giữa các fold 4,7--5,5~km) trong khi gọn hơn (15 so với 23 tham số). Hạn chế cần lưu ý khi đọc giao diện là M3 dùng chung một độ dốc pin (4,21~km/kWh) cho mọi kiểu xe và một phương sai chung cho khoảng dự báo 95\%.
 
-Ứng dụng chỉ triển khai M3. Mô hình dùng đúng tám đầu vào của form, với
-RMSE đánh giá chéo $32{,}07$~km so với $48{,}40$~km của M1. M4 dùng cùng
-tám đầu vào và có RMSE thấp hơn ($30{,}60$~km). M3 đã có bản xuất, metadata
-và luồng dự đoán chạy qua API, nên được chọn cho phiên bản này. M2 và M5
-cần thêm mức tiêu thụ điện, ngoài tám đầu vào của form.
+\textbf{Trực quan hóa xu hướng và ảnh hưởng (hình~\ref{fig:app-effects}):} biểu đồ \emph{Ảnh hưởng tới dự đoán} (gọi \texttt{/api/effect}) quét một biến chọn trong miền quan sát khi giữ nguyên bảy biến còn lại theo form để vẽ đường dự đoán kèm khoảng dự báo 95\%; biểu đồ \emph{Khám phá dữ liệu quan sát} (gọi \texttt{/api/data}) hiển thị phân tán 477 phiên bản xe thực tế theo cùng biến để người dùng đối chiếu trực tiếp.
 
-\clearpage
-\section{Trực quan hóa ảnh hưởng của các biến}
-Biểu đồ \emph{Ảnh hưởng tới dự đoán} thay đổi một biến trong miền đã quan
-sát và giữ các thông số còn lại theo form. Nó gọi \texttt{/api/effect} để
-hiển thị dự đoán và khoảng dự báo 95\% theo giá trị hoặc mức được chọn. Biểu đồ \emph{Khám phá dữ
-liệu quan sát} lấy dữ liệu sạch qua \texttt{/api/data} và vẽ quãng đường
-theo biến người dùng chọn, mỗi điểm là một phiên bản xe. Hình
-\ref{fig:app-effects} minh họa cả hai biểu đồ với dung lượng pin.
-\modelfig[0.95\linewidth]{app/effects}{Biểu đồ ảnh hưởng của biến đầu vào tới dự đoán}{fig:app-effects}
+\modelfig[0.78\linewidth]{app/effects}{Hai biểu đồ trực quan hóa của ứng dụng với dung lượng pin: ảnh hưởng tới dự đoán (trên) và dữ liệu quan sát (dưới)}{fig:app-effects}

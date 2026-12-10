@@ -1,71 +1,128 @@
 % =============================================================================
-% preamble.tex: package, font tiếng Việt, macro dùng chung. Chủ: TV5.
-% Biên dịch bằng XeLaTeX + biber (latexmk đã cấu hình trong .latexmkrc).
+% preamble.tex: package, font tiếng Việt, bố cục gọn (15--20 trang), macro dùng chung.
+% Biên dịch bằng XeLaTeX + bibtex/biber (scripts/build_report.ps1).
 % =============================================================================
 
 % --- Font và ngôn ngữ --------------------------------------------------------
 \usepackage{fontspec}
-\setmainfont{texgyretermes}[
-  Extension      = .otf,
-  UprightFont    = *-regular,
-  BoldFont       = *-bold,
-  ItalicFont     = *-italic,
-  BoldItalicFont = *-bolditalic,
-]
+\IfFontExistsTF{texgyretermes-regular.otf}{%
+  \setmainfont{texgyretermes}[
+    Extension      = .otf,
+    UprightFont    = *-regular,
+    BoldFont       = *-bold,
+    ItalicFont     = *-italic,
+    BoldItalicFont = *-bolditalic,
+  ]%
+}{%
+  \setmainfont{Times New Roman}%
+}
 \usepackage[vietnamese]{babel}
 
-% --- Trang -------------------------------------------------------------------
-\usepackage[a4paper, margin=2.5cm]{geometry}
-\linespread{1.15}
-\setlength{\emergencystretch}{3em}  % tránh tràn lề khi có tên biến dài (\texttt{...})
-\setlength{\parskip}{0.4em}
+% --- Trang và giãn dòng gọn --------------------------------------------------
+\usepackage[a4paper, margin=2cm]{geometry}
+\linespread{1.0}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.22em}
+
+% Giảm khoảng trắng quanh hình/bảng
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
 
 % --- Toán, bảng, hình ---------------------------------------------------------
 \usepackage{amsmath, amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs, multirow, array, tabularx}
 \usepackage{caption, subcaption}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
 \usepackage{adjustbox}
 \usepackage{float}
-\usepackage{siunitx}   % TODO(TV5): chốt dấu thập phân, ví dụ \sisetup{output-decimal-marker={,}}
+\IfFileExists{siunitx.sty}{\usepackage{siunitx}\sisetup{output-decimal-marker={,}}}{}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\setlist{leftmargin=1.4em}
 
-% --- Tài liệu tham khảo ------------------------------------------------------
-\usepackage[backend=biber, style=numeric, sorting=none]{biblatex}
-\addbibresource{references.bib}
+% --- Tiêu đề chương/mục gọn, không ép sang trang mới -------------------------
+\makeatletter
+\renewcommand\chapter{%
+  \par\addpenalty{-\@highpenalty}%
+  \vspace{1.1em}%
+  \global\@topnum\z@
+  \@afterindentfalse
+  \secdef\@chapter\@schapter}
+\def\@makechapterhead#1{%
+  {\parindent \z@ \raggedright \normalfont
+    \Large\bfseries \@chapapp\space \thechapter.\quad #1\par\nobreak
+    \vspace{0.25em}\hrule height 0.5pt\vspace{0.55em}%
+  }}
+\def\@makeschapterhead#1{%
+  {\parindent \z@ \raggedright \normalfont
+    \Large\bfseries #1\par\nobreak
+    \vspace{0.25em}\hrule height 0.5pt\vspace{0.55em}%
+  }}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.1ex \@plus -0.3ex \@minus -.2ex}%
+  {0.45ex \@plus .15ex}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-0.85ex \@plus -0.2ex \@minus -.2ex}%
+  {0.3ex \@plus .1ex}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {0.45ex \@plus 0.15ex \@minus 0.1ex}%
+  {-0.6em}%
+  {\normalfont\normalsize\bfseries}}
+\makeatother
 
-% --- Link (để cuối) ----------------------------------------------------------
-\usepackage{xurl}  % cho phép ngắt dòng URL dài ở mọi vị trí
-\usepackage[colorlinks=true, linkcolor=blue!50!black, citecolor=green!40!black, urlcolor=blue!60!black]{hyperref}
+% --- Tài liệu tham khảo (dùng BibTeX ổn định trên đường dẫn tiếng Việt) -------
+\newcommand{\reportbibliography}{%
+  \clearpage
+  \phantomsection
+  \renewcommand{\bibname}{Tài liệu tham khảo}%
+  \addcontentsline{toc}{chapter}{Tài liệu tham khảo}%
+  {\small\setlength{\parskip}{0pt}\bibliographystyle{unsrt}\bibliography{references}}%
+}
+\makeatletter
+\g@addto@macro\@openbib@code{\setlength{\itemsep}{2pt plus 1pt}}
+\makeatother
+
+% --- Link và mục lục bấm được (để cuối) --------------------------------------
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=green!40!black,
+  urlcolor=blue!60!black,
+  linktoc=all,
+  bookmarks=true,
+  bookmarksopen=true,
+  unicode
+]{hyperref}
 
 % =============================================================================
-% Macro dùng chung (xem docs/quy_uoc.md mục 4)
+% Macro dùng chung
 % =============================================================================
-
-% Chỗ chưa viết: hiện chữ đỏ. TV5 xoá hết trước khi nộp.
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
-% Khung báo thiếu file (bảng/hình chưa được notebook sinh ra).
 \newcommand{\missingbox}[2][0.8\linewidth]{%
   \fbox{\parbox[c][2.5cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\small
     \textcolor{red}{Chưa có file:}\\ \texttt{\detokenize{#2}}}}}
 
-% \inputtable{M1_coef}: chèn report/tables/M1_coef.tex (phần tabular do export.save_table_tex sinh).
 \newcommand{\inputtable}[1]{%
   \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\missingbox{tables/#1.tex}}}
 
-% \inputtablefit{data_columns}: như \inputtable nhưng tự thu nhỏ nếu bảng rộng hơn trang.
 \newcommand{\inputtablefit}[1]{%
   \IfFileExists{tables/#1.tex}{\begin{adjustbox}{max width=\linewidth}\input{tables/#1.tex}\end{adjustbox}}{\missingbox{tables/#1.tex}}}
 
-% \figslot{M1/qq}{width}: chèn figures/M1/qq.pdf (hoặc .png), thiếu thì hiện khung.
 \newcommand{\figslot}[2]{%
   \IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{figures/#1.pdf}}{%
     \IfFileExists{figures/#1.png}{\includegraphics[width=#2]{figures/#1.png}}{%
       \missingbox[#2]{figures/#1.pdf}}}}
 
-% \modelfig[width]{M1/scatter_fit}{Chú thích}{fig:m1-scatter}: một hình có caption và label.
 \newcommand{\modelfig}[4][0.75\linewidth]{%
   \begin{figure}[htbp]
     \centering
@@ -73,8 +130,6 @@
     \caption{#3}\label{#4}
   \end{figure}}
 
-% \residpair{M1}: hai hình chẩn đoán theo mẫu chung (phần dư theo dự đoán, Q-Q plot).
-% Label sinh ra: fig:M1-resid
 \newcommand{\residpair}[1]{%
   \begin{figure}[htbp]
     \centering
