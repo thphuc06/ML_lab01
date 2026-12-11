@@ -1,4 +1,4 @@
-﻿# Build report bằng latexmk (hoặc tự động fallback sang xelatex + biber nếu máy thiếu perl).
+﻿# Build report bằng latexmk (hoặc tự động fallback sang xelatex + bibtex nếu máy thiếu perl).
 # Chạy ở thư mục gốc repo:
 #   .\scripts\build_report.ps1          build một lần
 #   .\scripts\build_report.ps1 -Watch   tự build lại mỗi khi lưu file .tex (cần latexmk + perl)
@@ -32,6 +32,9 @@ try {
     }
     else {
         New-Item -ItemType Directory -Force -Path "build" | Out-Null
+        # .bbl cũ (từ lần build trước hoặc bản biblatex khác) có thể làm lượt 1 lỗi trước khi biber kịp
+        # sinh lại, nên xoá đi; biber/bibtex bên dưới luôn tạo lại file này.
+        Remove-Item -Force -ErrorAction SilentlyContinue "build/main.bbl"
         xelatex -interaction=nonstopmode -file-line-error -output-directory=build main.tex
         if ($LASTEXITCODE -ne 0) { throw "xelatex (lượt 1) lỗi, xem report/build/main.log" }
         if (Test-Path "build/main.bcf") {

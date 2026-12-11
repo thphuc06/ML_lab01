@@ -17,7 +17,7 @@ Bảng~\ref{tab:M1-M2-coef} gộp ước lượng hệ số và kiểm định v
 
 \paragraph{M2 (Log-log).} Trên dữ liệu chưa thấy, M2 giảm mạnh RMSE còn $29{,}7 \pm 3{,}4$~km chỉ với hai biến. Hệ số smearing $\hat s \approx 1{,}003$ giữ nguyên RMSE/MAE nhưng đưa sai số trung bình từ $-1{,}2$ về $-0{,}1$~km. Về độ co giãn (bảng~\ref{tab:M1-M2-coef}): khi giữ nguyên mức tiêu thụ, pin tăng 1\% ứng với range tăng $1{,}04\%$ ($\hat\beta_1 = 1{,}037$; dao động $1{,}03$--$1{,}06$ qua các fold). Giả thuyết $\beta_1 = 1$ bị bác bỏ theo OLS ($p = 0{,}004$) và HC3 ($p = 0{,}013$) nhưng \emph{không bị bác bỏ theo SE cụm} ($p = 0{,}16$). Ngược lại, độ co giãn theo mức tiêu thụ ($\hat\beta_2 = -0{,}668$; qua fold $-0{,}73$ đến $-0{,}65$) cách xa $-1$ theo cả ba loại SE ($p \le 2{,}5\times 10^{-7}$), kéo theo bác bỏ giả thuyết đồng thời ($p \le 1{,}4\times 10^{-15}$). Như vậy dữ liệu không tuân đúng tỉ lệ $1:-1$; dựa trên đối chiếu mục~\ref{sec:data-source}, một giải thích khả dĩ là cột mức tiêu thụ trộn số liệu WLTP và thực tế. Khi bỏ $\log(\text{tiêu thụ})$, hệ số $\log(\pin)$ giảm từ 1,037 xuống 0,851 (do hai biến tương quan dương $r=0{,}46$ trên thang log nên bản rút gọn gộp phần âm của tiêu thụ) và RMSE tăng từ 29,7 lên 48,2~km (AIC tăng từ $-1114{,}2$ lên $-571{,}6$). Khi bỏ 20 xe có tỉ số rò rỉ trong $[0{,}98;\ 1{,}02]$, hai hệ số gần như giữ nguyên ($1{,}031$ và $-0{,}673$) và kết luận kiểm định ở mức 5\% không đổi ($p_{\text{cụm}}$ của $\beta_1=1$ là 0,25; $p_{\text{HC3}}$ tăng từ 0,013 lên 0,046).
 
-\begin{figure}[!htbp]
+\begin{figure}[H] % cố định cuối mục 4.3.1, không trôi vào mục M3
   \centering
   \begin{subfigure}[c]{0.49\linewidth}
     \centering
