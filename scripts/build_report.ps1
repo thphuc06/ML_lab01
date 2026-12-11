@@ -1,4 +1,4 @@
-﻿# Build report bằng latexmk (hoặc tự động fallback sang xelatex + biber nếu máy thiếu perl).
+﻿# Build report bằng latexmk (hoặc tự động fallback sang xelatex + bibtex nếu máy thiếu perl).
 # Chạy ở thư mục gốc repo:
 #   .\scripts\build_report.ps1          build một lần
 #   .\scripts\build_report.ps1 -Watch   tự build lại mỗi khi lưu file .tex (cần latexmk + perl)

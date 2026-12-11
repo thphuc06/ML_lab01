@@ -5,6 +5,7 @@ Report chèn bảng và hình bằng \\inputtable và \\modelfig, nên không ai
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -95,6 +96,7 @@ def save_table_tex(
     formatters: dict[str, str] | None = None,
     index: bool = True,
     column_format: str | None = None,
+    decimal_comma: bool = True,
 ) -> Path:
     """Ghi bảng ra report/tables/<name>.tex dưới dạng tabular (booktabs).
 
@@ -107,6 +109,8 @@ def save_table_tex(
         index: có in cột index hay không.
         column_format: căn cột kiểu LaTeX, ví dụ "lp{5cm}r" để cột chữ dài tự xuống dòng;
             mặc định l cho cột chữ, r cho cột số.
+        decimal_comma: đổi dấu thập phân sang dấu phẩy theo quy ước tiếng Việt của report (3,14 thay vì 3.14).
+            Dòng \\begin{tabular} không bị đổi vì có độ rộng cột như p{2.9cm}.
     """
     table = df if index else df.reset_index(drop=True)
     fmt = {c: f"{{:.{precision}f}}" for c in table.columns if pd.api.types.is_float_dtype(table[c])}
@@ -119,10 +123,13 @@ def save_table_tex(
         ("l" if index else "") + "".join("r" if pd.api.types.is_numeric_dtype(t) else "l" for t in table.dtypes)
     )
     tex = styler.to_latex(hrules=True, column_format=align)
+    if decimal_comma:
+        head, _, body = tex.partition("\n")
+        tex = head + "\n" + re.sub(r"(?<=\d)\.(?=\d)", ",", body)
 
     path = config.TABLES_DIR / f"{name}.tex"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(tex, encoding="utf-8")
+    path.write_text(tex, encoding="utf-8", newline="\n")  # LF trên mọi hệ điều hành, tránh diff giả
     return path
 
 

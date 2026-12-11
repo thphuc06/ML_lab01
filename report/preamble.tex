@@ -35,6 +35,8 @@
 
 % --- Toán, bảng, hình ---------------------------------------------------------
 \usepackage{amsmath, amssymb}
+% Dấu trừ trong công thức dùng gạch ngắn của font chữ (như -0,82) thay cho dấu trừ dài của Computer Modern
+\AtBeginDocument{\DeclareMathSymbol{-}{\mathbin}{operators}{"2D}}
 \usepackage{graphicx}
 \usepackage{booktabs, multirow, array, tabularx}
 \usepackage{caption, subcaption}
@@ -125,6 +127,14 @@
 
 \newcommand{\modelfig}[4][0.75\linewidth]{%
   \begin{figure}[htbp]
+    \centering
+    \figslot{#2}{#1}
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+% Như \modelfig nhưng ghim đúng chỗ viết ([H]): dùng khi hình dễ bị đẩy sang mục sau
+\newcommand{\modelfigfixed}[4][0.75\linewidth]{%
+  \begin{figure}[H]
     \centering
     \figslot{#2}{#1}
     \caption{#3}\label{#4}

@@ -4,12 +4,12 @@
 \chapter{Kết luận và insight}\label{ch:conclusion}
 
 \section{Insight chính rút ra từ kết quả mô hình}
-Từ hệ số, chỉ số đánh giá chéo và kiểm định của năm mô hình trên cùng 5 fold GroupKFold (477 phiên bản, 162 mẫu xe), có bốn kết luận trực tiếp:
+Từ hệ số, chỉ số đánh giá chéo và kiểm định của năm mô hình trên cùng 5 fold chia theo mẫu xe (477 phiên bản, 162 mẫu xe), có bốn kết luận trực tiếp:
 \begin{enumerate}[nosep]
   \item \textbf{Dung lượng pin chi phối mạnh và ổn định nhất:} riêng pin giải thích 77,4\% biến thiên của \texttt{range\_km} ($R^2\text{ CV} = 0{,}755$), và hệ số pin trên thang km chỉ giảm khoảng 6\% từ hồi quy đơn (4,48~km/kWh) sang các mô hình bội (4,20--4,29~km/kWh).
   \item \textbf{Phân biệt kiểu xe và độ dốc theo nhóm quyết định độ chính xác dự đoán:} bổ sung biến giả thân xe và dẫn động (M3) xóa độ lệch hệ thống theo thân xe về trong $\pm 2{,}1$~km ở các nhóm lớn và giảm RMSE CV 16,3~km; cho phép độ dốc pin thay đổi theo nhóm (M4) được kiểm định $F$ xác nhận vững dưới cả ba loại SE ($p < 10^{-4}$ mỗi khối tương tác).
   \item \textbf{Mức tiêu thụ điện cải thiện dự đoán nhưng không tuân tỉ lệ nghịch $1:-1$:} M2 không bác bỏ độ co giãn theo pin bằng 1 ($p_{\text{cụm}} = 0{,}16$) nhưng bác bỏ độ co giãn theo mức tiêu thụ bằng $-1$ ($\hat\beta_2 = -0{,}668$, $p_{\text{cụm}} = 2{,}5\times 10^{-7}$); đồng thời M2 và M5 có sai số cao hơn trên nhóm 20 xe có tỉ số gần 1, loại trừ khả năng lợi thế dự đoán đến từ rò rỉ dữ liệu.
-  \item \textbf{Loss trên train lạc quan hơn độ lỗi thực tế khi tăng số tham số:} hiệu $\text{RMSE CV} - \text{RMSE train}$ tăng dần từ $-0{,}6$~km (M1) lên $6{,}4$~km (M5 Ridge), khẳng định phải chọn mô hình theo lỗi ngoài mẫu (GroupKFold) thay vì độ khớp trên train.
+  \item \textbf{Loss trên train lạc quan hơn độ lỗi thực tế khi tăng số tham số:} hiệu $\text{RMSE CV} - \text{RMSE train}$ tăng dần từ $-0{,}6$~km (M1) lên $6{,}4$~km (M5 Ridge), khẳng định phải chọn mô hình theo lỗi ngoài mẫu (CV theo mẫu xe) thay vì độ khớp trên train.
 \end{enumerate}
 
 \section{Hồi quy tuyến tính dùng được đến đâu}
