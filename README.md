@@ -15,7 +15,7 @@ Lab 01 project (Linear Regression) for Introduction to Machine Learning (CSC1400
 - [Key results](#key-results)
 - [Application](#application)
 - [Methodology](#methodology)
-- [Quick start](#quick-start)
+- [Installation and quick start](#installation-and-quick-start)
 - [Reproducing all results](#reproducing-all-results)
 - [Repository structure](#repository-structure)
 - [Team](#team)
@@ -69,9 +69,29 @@ See the [demo video](submission/demo.mp4) and the run instructions in [app/READM
 - **Assumption diagnostics:** residuals versus fitted values (LOWESS), Q-Q plot, Durbin–Watson, Breusch–Pagan, Jarque–Bera and VIF for every model; HC3 standard errors and standard errors clustered by the 162 car models for the hypothesis tests.
 - **Appendix:** M1 trained with gradient descent, Adam and AdamW and compared with the closed-form OLS solution.
 
-## Quick start
+## Installation and quick start
 
-Requires Python 3.11 or later. Run from the repository root:
+### 1. Requirements
+
+| Tool | Version | Needed for |
+|---|---|---|
+| Git | any recent version | cloning the repository |
+| Python | 3.11 or later | notebooks, scripts, app backend |
+| Node.js | 20.19+ (20.x line) or 22.12+ | app frontend |
+| MiKTeX or TeX Live (XeLaTeX, BibTeX, latexmk) | any recent version | building the report (optional) |
+
+### 2. Clone the repository
+
+```bash
+git clone https://github.com/thphuc06/ML_lab01.git
+cd ML_lab01
+```
+
+All commands below are run from this repository root unless stated otherwise.
+
+### 3. Create the Python environment
+
+**Windows (PowerShell):**
 
 ```powershell
 python -m venv .venv
@@ -79,31 +99,77 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-`requirements.txt` installs the `evrange` package (in `src/`) in editable mode, so notebooks and the app can `from evrange import ...` right away.
+> If activation fails with *"running scripts is disabled on this system"*, PowerShell is blocking scripts. Allow them for the current terminal only, then activate again:
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> .venv\Scripts\Activate.ps1
+> ```
 
-**Run the application** (also requires Node.js 20.19+ or 22.12+), in two terminals:
+**macOS / Linux:**
 
-```powershell
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+`requirements.txt` installs the `evrange` package (in `src/`) in editable mode, so notebooks and the app can `from evrange import ...` right away. Activate the environment again in every new terminal before running Python commands.
+
+### 4. Open the notebooks
+
+With the environment activated, either:
+
+- run `jupyter lab` (installed by `requirements.txt`) and open the notebooks in `notebooks/`; or
+- open the repository folder in VS Code (Python and Jupyter extensions), open a notebook and choose the `.venv` interpreter as the kernel (*Select Kernel* → *Python Environments* → `.venv`).
+
+The results, tables and figures are already in the repository, so you do not need to run the notebooks to use the app or build the report; see [Reproducing all results](#reproducing-all-results) to regenerate everything.
+
+### 5. Run the application
+
+Open two terminals at the repository root.
+
+**Terminal 1, backend** (activate `.venv` first, as in step 3):
+
+```bash
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --app-dir app/backend
 ```
 
-```powershell
+Keep the backend on port **8000**: the frontend forwards every `/api` request to `http://127.0.0.1:8000`.
+
+**Terminal 2, frontend:**
+
+```bash
 cd app/frontend
 npm ci
 npm run build
 npm run preview
 ```
 
-Open <http://127.0.0.1:4173/>.
+Open <http://127.0.0.1:4173/>. While editing the frontend you can use `npm run dev` instead (<http://localhost:5173/>); the backend must keep running in both cases. More details in [app/README.md](app/README.md) (in Vietnamese).
 
-**Build the report** (requires MiKTeX or TeX Live with XeLaTeX and BibTeX):
+### 6. Check that everything works
+
+- <http://127.0.0.1:8000/api/health> returns `"model_loaded": true`. If it is `false`, run `notebooks/M3_multiple_app.ipynb` to export the model and its metadata to `results/models/`, then restart the backend.
+- The app opens with the default specifications and predicts about **380 km**, with a 95% prediction interval of about **321–439 km**. Changing the battery to 90 kWh changes the prediction; 170 kWh (above the 118 kWh maximum in the data) also shows an extrapolation warning.
+
+### 7. Build the report (optional)
+
+**Windows (PowerShell):**
 
 ```powershell
 .\scripts\build_report.ps1            # Vietnamese report -> report/build/main.pdf
 .\scripts\build_report.ps1 -English   # English report    -> report_en/build/main.pdf
 ```
 
-If the build fails because of stale intermediate files, run the same command with `-Clean` and build again.
+**macOS / Linux** (uses the `.latexmkrc` in each report folder: XeLaTeX + BibTeX, output in `build/`):
+
+```bash
+(cd report && latexmk main.tex)       # Vietnamese report -> report/build/main.pdf
+(cd report_en && latexmk main.tex)    # English report    -> report_en/build/main.pdf
+```
+
+If the build fails because of stale intermediate files, clean and build again: `.\scripts\build_report.ps1 -Clean` (add `-English` for the English report) on Windows, or `latexmk -C main.tex` inside the report folder on macOS/Linux.
 
 ## Reproducing all results
 

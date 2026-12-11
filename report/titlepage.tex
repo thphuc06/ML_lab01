@@ -1,25 +1,48 @@
 % Trang bìa. Chủ: TV5.
+% Khung đôi màu xanh logo (TikZ), logo trường ở giữa (report/figures/logo.png), nội dung chia đều bằng \vfill.
 \begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[hcmusblue, line width=2.4pt]
+      ([xshift=1.1cm, yshift=-1.1cm]current page.north west) rectangle ([xshift=-1.1cm, yshift=1.1cm]current page.south east);
+    \draw[hcmusblue, line width=0.7pt]
+      ([xshift=1.35cm, yshift=-1.35cm]current page.north west) rectangle ([xshift=-1.35cm, yshift=1.35cm]current page.south east);
+  \end{tikzpicture}\par
   \centering
-  {\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
-  TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\\
-  KHOA CÔNG NGHỆ THÔNG TIN\par}
-  \vspace{2.5cm}
+  \setlength{\parindent}{0pt}%
+  \vspace*{-0.6cm}
+  {\Large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
+  \vspace{0.3cm}
+  {\LARGE\bfseries TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\par}
+  \vspace{0.3cm}
+  {\Large\bfseries KHOA CÔNG NGHỆ THÔNG TIN\par}
+  \vspace{0.3cm}
+  {\color{hcmusblue}\rule{0.5\linewidth}{1.2pt}\par}
 
-  {\large Introduction to Machine Learning -- 24KHMT2 -- CSC14005\par}
-  \vspace{1cm}
+  \vfill
+  \figslot{logo}{5.6cm}\par
+  \vfill
 
-  {\Huge\bfseries Lab 01: Linear Regression\par}
-  \vspace{0.5cm}
-  {\LARGE Dự đoán quãng đường của xe điện\\ từ thông số kỹ thuật\par}
-  \vspace{2cm}
+  {\Large\bfseries MÔN HỌC: NHẬP MÔN HỌC MÁY\par}
+  \vspace{0.15cm}
+  {\large Introduction to Machine Learning -- CSC14005 -- Lớp 24KHMT2\par}
 
-  {\Large Nhóm 2\par}
-  \vspace{1cm}
+  \vfill
+  {\color{hcmusblue}\rule{\linewidth}{0.8pt}\par}
+  \vspace{0.35cm}
+  {\fontsize{30}{36}\selectfont\bfseries\color{hcmusblue} LAB 01: LINEAR REGRESSION\par}
+  \vspace{0.45cm}
+  {\LARGE\bfseries DỰ ĐOÁN QUÃNG ĐƯỜNG CỦA XE ĐIỆN\\[0.15cm] TỪ THÔNG SỐ KỸ THUẬT\par}
+  \vspace{0.35cm}
+  {\color{hcmusblue}\rule{\linewidth}{0.8pt}\par}
+  \vfill
 
+  {\Large\bfseries NHÓM 2\par}
+  \vspace{0.35cm}
+  {\large
+  \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{lll}
     \toprule
-    \textbf{MSSV} & \textbf{Họ và tên} & \textbf{Vai trò} \\
+    \textbf{\color{hcmusblue}MSSV} & \textbf{\color{hcmusblue}Họ và tên} & \textbf{\color{hcmusblue}Vai trò} \\
     \midrule
     24127505 & Trần Hoàng Phúc & TV1: Dữ liệu \\
     24127072 & Bùi Thị Bích Loan & TV2: Phương pháp và kiểm định \\
@@ -27,10 +50,13 @@
     24127078 & Nguyễn Hữu Gia Minh & TV4: So sánh tổng hợp \\
     24127408 & Nguyễn Lê Hoàng Khải & TV5: Biên tập và nộp bài \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}\par}
 
   \vfill
-  {\large Giảng viên: TS. Bùi Tiến Lên, ThS. Võ Nhật Tân\par}
-  \vspace{0.5cm}
-  {\large Thành phố Hồ Chí Minh, tháng 12/2026\par}
+  {\large\bfseries Giảng viên hướng dẫn\par}
+  \vspace{0.15cm}
+  {\large TS. Bùi Tiến Lên \quad -- \quad ThS. Võ Nhật Tân\par}
+  \vspace{0.9cm}
+  {\large\bfseries Thành phố Hồ Chí Minh, tháng 12/2026\par}
+  \vspace*{0.1cm}
 \end{titlepage}

@@ -1,25 +1,48 @@
 % Title page (English edition).
+% Double frame in the logo blue (TikZ), university logo in the middle (report/figures/logo.png), blocks spread with \vfill.
 \begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[hcmusblue, line width=2.4pt]
+      ([xshift=1.1cm, yshift=-1.1cm]current page.north west) rectangle ([xshift=-1.1cm, yshift=1.1cm]current page.south east);
+    \draw[hcmusblue, line width=0.7pt]
+      ([xshift=1.35cm, yshift=-1.35cm]current page.north west) rectangle ([xshift=-1.35cm, yshift=1.35cm]current page.south east);
+  \end{tikzpicture}\par
   \centering
-  {\large VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY\\
-  UNIVERSITY OF SCIENCE\\
-  FACULTY OF INFORMATION TECHNOLOGY\par}
-  \vspace{2.5cm}
+  \setlength{\parindent}{0pt}%
+  \vspace*{-0.6cm}
+  {\Large\bfseries VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY\par}
+  \vspace{0.3cm}
+  {\LARGE\bfseries UNIVERSITY OF SCIENCE\par}
+  \vspace{0.3cm}
+  {\Large\bfseries FACULTY OF INFORMATION TECHNOLOGY\par}
+  \vspace{0.3cm}
+  {\color{hcmusblue}\rule{0.5\linewidth}{1.2pt}\par}
 
-  {\large Introduction to Machine Learning -- 24KHMT2 -- CSC14005\par}
-  \vspace{1cm}
+  \vfill
+  \figslot{logo}{5.6cm}\par
+  \vfill
 
-  {\Huge\bfseries Lab 01: Linear Regression\par}
-  \vspace{0.5cm}
-  {\LARGE Predicting the Range of Electric Vehicles\\ from Technical Specifications\par}
-  \vspace{2cm}
+  {\Large\bfseries COURSE: INTRODUCTION TO MACHINE LEARNING\par}
+  \vspace{0.15cm}
+  {\large CSC14005 -- Class 24KHMT2\par}
 
-  {\Large Group 2\par}
-  \vspace{1cm}
+  \vfill
+  {\color{hcmusblue}\rule{\linewidth}{0.8pt}\par}
+  \vspace{0.35cm}
+  {\fontsize{30}{36}\selectfont\bfseries\color{hcmusblue} LAB 01: LINEAR REGRESSION\par}
+  \vspace{0.45cm}
+  {\LARGE\bfseries PREDICTING THE RANGE OF ELECTRIC VEHICLES\\[0.15cm] FROM TECHNICAL SPECIFICATIONS\par}
+  \vspace{0.35cm}
+  {\color{hcmusblue}\rule{\linewidth}{0.8pt}\par}
+  \vfill
 
+  {\Large\bfseries GROUP 2\par}
+  \vspace{0.35cm}
+  {\large
+  \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{lll}
     \toprule
-    \textbf{Student ID} & \textbf{Full name} & \textbf{Role} \\
+    \textbf{\color{hcmusblue}Student ID} & \textbf{\color{hcmusblue}Full name} & \textbf{\color{hcmusblue}Role} \\
     \midrule
     24127505 & Trần Hoàng Phúc & Member 1: Data \\
     24127072 & Bùi Thị Bích Loan & Member 2: Methods and hypothesis testing \\
@@ -27,10 +50,13 @@
     24127078 & Nguyễn Hữu Gia Minh & Member 4: Overall comparison \\
     24127408 & Nguyễn Lê Hoàng Khải & Member 5: Editing and submission \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}\par}
 
   \vfill
-  {\large Lecturers: Dr. Bùi Tiến Lên, MSc. Võ Nhật Tân\par}
-  \vspace{0.5cm}
-  {\large Ho Chi Minh City, December 2026\par}
+  {\large\bfseries Lecturers\par}
+  \vspace{0.15cm}
+  {\large Dr. Bùi Tiến Lên \quad -- \quad MSc. Võ Nhật Tân\par}
+  \vspace{0.9cm}
+  {\large\bfseries Ho Chi Minh City, December 2026\par}
+  \vspace*{0.1cm}
 \end{titlepage}
