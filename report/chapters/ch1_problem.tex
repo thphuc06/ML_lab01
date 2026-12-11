@@ -4,7 +4,7 @@
 \chapter{Bài toán và động lực}\label{ch:problem}
 
 \section{Động lực và mục tiêu}\label{sec:motivation}
-Quãng đường đi được sau một lần sạc đầy (\texttt{range\_km}) là một thông số cốt lõi khi so sánh các mẫu xe điện, nhưng lại phụ thuộc đồng thời vào nhiều yếu tố như dung lượng pin, kích thước, kiểu thân xe và hiệu năng. Với hai mẫu xe có cùng dung lượng pin, bảng thông số rời rạc không cho biết xe nào đi xa hơn và mỗi yếu tố gắn với quãng đường ra sao khi các yếu tố khác giữ nguyên.
+Quãng đường đi được sau một lần sạc đầy (\texttt{range\_km}) là một thông số cốt lõi khi so sánh các mẫu xe điện, nhưng lại phụ thuộc đồng thời vào nhiều yếu tố như dung lượng pin, kích thước, kiểu thân xe và hiệu năng. Với hai mẫu xe có cùng dung lượng pin, bảng thông số rời rạc không cho biết xe nào đi xa hơn và mỗi yếu tố gắn với quãng đường ra sao khi các yếu tố khác giữ nguyên. Một mô hình ước lượng quãng đường từ thông số kỹ thuật vì vậy có ích cho hai nhóm: người mua hoặc người so sánh xe, khi cần ước lượng quãng đường của một cấu hình chưa có số đo thực tế; và người phân tích, khi cần biết mỗi thông số gắn với bao nhiêu km khi các thông số khác giữ nguyên.
 
 Hồi quy tuyến tính phù hợp cho bài toán này nhờ hệ số có thể diễn giải trực tiếp (số km thay đổi khi một biến tăng một đơn vị) và đi kèm bộ kiểm định giả định rõ ràng. Vì vậy, mục tiêu của đề tài là \textbf{xây dựng và so sánh năm mô hình hồi quy tuyến tính dự đoán \texttt{range\_km} trên các mẫu xe chưa thấy khi huấn luyện}, phân tích vai trò của từng thông số qua hệ số mô hình, và \textbf{đánh giá hồi quy tuyến tính dùng được đến đâu} cho cả hai mục đích giải thích và dự đoán, thay vì chỉ chạy theo sai số nhỏ nhất.
 

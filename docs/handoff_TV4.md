@@ -10,6 +10,24 @@ một số điểm dưới đây, để notebook so sánh `90_comparison` gom đ
 
 ### 1. Đã có gì
 
+> **Cập nhật 11/12 (sau khi Khải rút gọn report còn 20 trang và PR #12, #14):** số mục của report đã đổi. Mục 4.6 cũ
+> nay là **4.1** (so sánh) và **4.2** (chẩn đoán chung), mục 4.4 cũ (M4) là **4.3.3**, mục 4.7 cũ là **4.4** (thảo luận,
+> gồm 4.4.1–4.4.3); mục 4.7.4 "mô hình cho ứng dụng" đã chuyển sang chương 6. Các bảng trong report là bản gọn
+> `compact_*`, sinh bằng `scripts/make_compact_tables.py`. Bảng dưới giữ trạng thái theo từng ngày để tra cứu.
+>
+> Thay đổi 11/12 của mình:
+> - **Bảng hệ số đầy đủ của M4** (23 tham số; SE OLS, HC3, theo cụm) đưa vào mục 4.3.3 (bảng 4.5), thay cho bảng 5 biến
+>   kiểm soát mà Loan thêm ở PR #13. Ô sinh bảng trong `M4_interaction.ipynb` nay ghi `report/tables/M4_coef_full.tex`;
+>   file `M4_controls.tex` đã xoá vì không còn dùng. Số liệu giữ nguyên.
+> - Notebook M4 và 90: sửa các chỗ nhắc số mục report cũ (4.4, 4.6, 4.7) theo số mục mới.
+> - Theo kết quả rà soát nhóm, mình sửa thêm (file của bạn khác, các bạn xem lại giúp): **chương 1** thêm một câu về
+>   đối tượng hưởng lợi (Phúc); **chương 2** bỏ đường dẫn `src/evrange/...`, ghi rõ thang tương quan và thang VIF kèm
+>   trang giáo trình, trích scikit-learn cho ý tưởng GroupKFold (Phúc); **mục 3.1** sửa "sáu giả định [tr. 139]" thành
+>   năm giả định Gauss–Markov (tr. 139) cộng điều kiện đa cộng tuyến (tr. 164–166), và tách hệ quả của tự tương quan
+>   (tr. 143) với phương sai thay đổi (tr. 146) (Loan); **`references.bib`** đổi năm giáo trình 2021 → 2023 theo trang
+>   bìa (Khải). Các số trang giáo trình đã đối chiếu trực tiếp với sách.
+> - Report build **20 trang**, 0 lỗi, 0 overfull, không còn tham chiếu thiếu.
+
 | Thành phần | Trạng thái |
 |---|---|
 | `notebooks/M4_interaction.ipynb` | **Hoàn tất (06/12)**: chạy hết từ đầu với `diagnostics.py`, không còn ô `needs-tv2`. Có thêm kiểm định chênh lệch độ dốc (mục 4.2.1) và chẩn đoán phần dư theo giáo trình mục 8.3 (mục 5.3–5.5). **Chạy lại 07/12** sau khi có `M3.json`: ô cuối mục 3 báo khớp cả 6 số của M3 mà mục 4.4 trích (R² hiệu chỉnh, AIC, BIC, RMSE CV, MAE CV, hệ số pin); kết quả M4 không đổi |
@@ -161,7 +179,8 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 7. Kết quả M5 khớp khi đọc từ notebook 90: RMSE train suy từ R² train là 19,9 km, đúng con số 19,88 km ở mục 4.5. Mục
    6.1 của notebook 90 cho số liệu cho câu "mức tiêu thụ có sẵn độc lập hay không" ở mục 4.5: trên 20 xe có mức tiêu
    thụ suy ra từ range, M5 dự đoán thấp hơn thực tế trung bình 15 km (không hưởng lợi từ nhóm xe này).
-8. Report hiện build được 47 trang (08/12, sau khi mình rút gọn), không có tham chiếu lỗi. Còn 2 cảnh báo bảng tràn
+8. (Cập nhật 11/12: report nay 20 trang sau khi bạn rút gọn; mình đã thêm bảng hệ số M4 mà vẫn giữ 20 trang, và đổi
+   năm giáo trình trong `references.bib` thành 2023.) Ghi chú cũ: report hiện build được 47 trang (08/12, sau khi mình rút gọn), không có tham chiếu lỗi. Còn 2 cảnh báo bảng tràn
    lề (một bảng ở mục 4.2 của M2 và một bảng ở mục 4.3 của M3, đều không thuộc phần của mình).
 
 ---
@@ -172,5 +191,6 @@ Hình "hệ số của pin qua các mô hình" ở mục 4.7 cần mọi hệ s�
 - ~~Khi có kết quả M2, M5: chạy lại `90_comparison`, viết phần M2, M5 ở mục 4.6, 4.7~~: xong 06/12.
 - ~~Khi có kết quả M3: chạy lại notebook M4 và `90_comparison`, viết phần M3 ở mục 4.6, 4.7.1, 4.7.2, 4.7.3~~: xong 07/12.
 - ~~Thêm lại mục 4.7.4 khi Học chốt mô hình cho ứng dụng; rút gọn mục 3.5, 4.4, 4.6, 4.7~~: xong 08/12.
-- Đọc chéo phần của một bạn khác trước khi ghép report.
+- ~~Đưa bảng hệ số đầy đủ của M4 vào report; sửa các lỗi rà soát ở chương 1, 2, mục 3.1 và `references.bib`~~: xong 11/12.
+- Đọc chéo phần của một bạn khác trước khi nộp.
 - Lỗi khi chạy notebook 90 hoặc M4: nhắn mình kèm tên notebook, tên ô và thông báo lỗi.
