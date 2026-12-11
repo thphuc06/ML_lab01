@@ -4,7 +4,7 @@ export default function ModelMetrics({ meta }) {
   const { r2, rmse, mae } = meta.cv ?? {};
   return (
     <section className="card" aria-labelledby="metrics-title">
-      <h2 id="metrics-title">Đánh giá chéo mô hình {meta.model}</h2>
+      <h2 id="metrics-title">Đánh giá chéo mô hình</h2>
       {meta.cv ? (
         <dl className="metric-row">
           <div><dt className="metric-label">R²</dt><dd className="metric-value">{r2 == null ? "Chưa có" : r2.toFixed(3).replace(".", ",")}</dd></div>

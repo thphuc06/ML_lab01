@@ -88,7 +88,7 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">EV</span>
           EV Range Lab
         </span>
-        {meta && <span className="badge">Mô hình {meta.model}</span>}
+        {meta && <span className="badge">Hồi quy tuyến tính đa biến</span>}
       </div>
       <header className="header">
         <h1>Dự đoán quãng đường xe điện</h1>
