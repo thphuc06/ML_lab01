@@ -1,0 +1,33 @@
+% =============================================================================
+% 4.3 Detailed analysis of each model: M1
+% =============================================================================
+\section{Detailed analysis of each model (M1--M5)}\label{sec:models-detail}
+
+\subsection{M1: Simple regression and M2: Log-log in battery capacity and energy consumption}\label{sec:M1-results}\label{sec:M2-results}
+Table~\ref{tab:M1-M2-coef} combines the coefficient estimates and hypothesis tests under three types of standard errors (OLS, HC3, clustered by 162 car models) for M1 and M2.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Coefficients and hypothesis tests of M1 and M2 under three ways of computing standard errors (OLS, HC3 and clustered by 162 car models). For M2, the statistic in the two variable rows is $t$, and in the joint row it is $F$ (2 restrictions)}\label{tab:M1-M2-coef}
+  \scriptsize
+  \inputtablefit{compact_M1_M2}
+\end{table}
+
+\paragraph{M1 (Simple regression).} Battery capacity alone explains 77.4\% of the variation in \texttt{range\_km} on the training set ($\text{CV } R^2 = 0.755$; RMSE $48.4$~km; no overfitting). The battery coefficient is $\hat\beta_1 = 4.475$~km/kWh (95\% OLS CI $[4.257, 4.693]$; stable within $[4.42, 4.53]$ across the 5 folds): every additional 10~kWh of battery is associated with about 45~km. The intercept $\hat\beta_0 = 61.8$~km has no direct interpretation, since $\pin = 0$ lies outside the data range (minimum 21.3~kWh). The cluster-robust standard error is 1.4 times the OLS SE (0.155 versus 0.111; cluster CI $[4.170, 4.781]$), but $t = 28.9$ ($p < 0.001$), so the positive relationship between battery capacity and range holds firmly. However, the residuals of M1 are very strongly and systematically biased by body type (Table~\ref{tab:comparison-body}): at the same battery capacity, vans are overpredicted by 85~km on average, while sedans/liftbacks are underpredicted by about 45~km (the largest CV errors are the Mercedes G~580 $+222$~km, the EQV/eVito $+140$~km, and the Tesla Model~3 $-130$ to $-150$~km). With a 95\% prediction interval nearly $\pm 100$~km wide (Figure~\ref{fig:M1-battery}a), M1 is not accurate enough to predict individual cars.
+
+\paragraph{M2 (Log-log).} On unseen data, M2 sharply reduces the RMSE to $29.7 \pm 3.4$~km with only two variables. The smearing factor $\hat s \approx 1.003$ leaves the RMSE/MAE unchanged but brings the mean error from $-1.2$ to $-0.1$~km. Regarding elasticities (Table~\ref{tab:M1-M2-coef}): holding energy consumption constant, a 1\% increase in battery capacity corresponds to a $1.04\%$ increase in range ($\hat\beta_1 = 1.037$; ranging from $1.03$ to $1.06$ across folds). The hypothesis $\beta_1 = 1$ is rejected under OLS ($p = 0.004$) and HC3 ($p = 0.013$) but \emph{not rejected under cluster-robust SE} ($p = 0.16$). In contrast, the elasticity with respect to energy consumption ($\hat\beta_2 = -0.668$; $-0.73$ to $-0.65$ across folds) is far from $-1$ under all three types of SE ($p \le 2.5\times 10^{-7}$), leading to the rejection of the joint hypothesis ($p \le 1.4\times 10^{-15}$). The data therefore do not follow the exact $1:-1$ proportionality; based on the cross-check in Section~\ref{sec:data-source}, one plausible explanation is that the consumption column mixes WLTP and real-world figures. When $\log(\text{consumption})$ is dropped, the coefficient of $\log(\pin)$ falls from 1.037 to 0.851 (because the two variables are positively correlated, $r=0.46$ on the log scale, so the reduced version absorbs the negative effect of consumption) and the RMSE rises from 29.7 to 48.2~km (AIC rises from $-1114.2$ to $-571.6$). When the 20 cars with a leakage ratio in $[0.98, 1.02]$ are removed, the two coefficients remain almost unchanged ($1.031$ and $-0.673$) and the test conclusions at the 5\% level do not change ($p_{\text{cluster}}$ for $\beta_1=1$ is 0.25; $p_{\text{HC3}}$ rises from 0.013 to 0.046).
+
+\begin{figure}[H] % pinned at the end of Section 4.3.1, does not float into the M3 section
+  \centering
+  \begin{subfigure}[c]{0.49\linewidth}
+    \centering
+    \figslot{M1/scatter_fit}{\linewidth}
+    \caption{M1 regression line and 95\% prediction interval}\label{fig:M1-scatter}
+  \end{subfigure}\hfill
+  \begin{subfigure}[c]{0.49\linewidth}
+    \centering
+    \figslot{comparison/battery_coef}{\linewidth}
+    \caption{Battery coefficient (km/kWh) and 95\% CI across the 5 models}\label{fig:comparison-battery}
+  \end{subfigure}
+  \caption{Battery--range relationship in M1 and comparison of the battery coefficient across the five models (*M2 converted from the elasticity at the sample means; M5 Ridge has no CI)}\label{fig:M1-battery}
+\end{figure}

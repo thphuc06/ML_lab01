@@ -1,0 +1,15 @@
+\begin{tabular}{llrrrrl}
+\toprule
+ & Scale & Intercept (km) & Battery coefficient (km/kWh) & Final loss & Max last 10\% & Iteration reaching $< 10^{-6}$ \\
+\midrule
+Closed-form OLS &  & 61.783 & 4.475 & 0.0e+00 & 0.0e+00 & - \\
+GD, lr = 3e-4 & original & 40.053 & 4.748 & 1.4e-02 & 1.7e-02 & not reached \\
+GD, lr = 3.5e-4 (diverges) & original &  &  &  &  & not reached \\
+Adam, lr = 0.1 & original & 61.783 & 4.475 & 3.4e-13 & 1.5e-03 & 6434 \\
+GD, lr = 0.1 & standardized & 61.783 & 4.475 & 0.0e+00 & 0.0e+00 & 72 \\
+Adam, lr = 0.001 & standardized & 61.804 & 4.475 & 6.1e-08 & 2.6e-07 & 2555 \\
+Adam, lr = 0.01 & standardized & 61.783 & 4.475 & 1.0e-14 & 3.0e-05 & 235 \\
+Adam, lr = 0.1 & standardized & 61.790 & 4.475 & 2.2e-08 & 2.2e-08 & 76 \\
+AdamW, lr = 0.01, λ = 0.01 & standardized & 61.907 & 4.474 & 4.8e-07 & 6.6e-07 & 2320 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,31 @@
+% =============================================================================
+% main.tex: root file of the English edition of the report (translation of report/main.tex).
+% Build: .\scripts\build_report.ps1 -English (from the repo root) -> report_en/build/main.pdf
+% =============================================================================
+\documentclass[11pt, a4paper, oneside]{report}
+\input{preamble}
+
+\begin{document}
+
+\input{titlepage}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\input{chapters/ch1_problem}
+\input{chapters/ch2_data}
+\input{chapters/ch3_design}
+\input{chapters/ch4_evaluation}
+\input{chapters/ch5_conclusion}
+\input{chapters/ch6_application}
+
+\reportbibliography
+
+\clearpage
+\appendix
+\input{appendix/A_assignment}
+\clearpage
+\input{appendix/B_adam}
+
+\end{document}

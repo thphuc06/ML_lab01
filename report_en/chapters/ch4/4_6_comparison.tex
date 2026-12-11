@@ -1,0 +1,48 @@
+% =============================================================================
+% 4.1 Overall comparison of the five models (and 4.2 Common assumption diagnostics)
+% =============================================================================
+\section{Overall comparison of the five models}\label{sec:comparison}
+All five models are evaluated on the same 5 folds split by car model (Section~\ref{sec:data-split}), with predictions converted to the same unit, \textbf{km} (Table~\ref{tab:comparison}, Figure~\ref{fig:comparison-cv}). Training-set metrics are only compared directly between models with the same target variable (M2 is fitted on $\log\range$, and M5 is penalized, so no adjusted $R^2$, AIC or BIC is reported for it).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Comparison of training-set fit and error on unseen data (5 folds by car model, km scale). *Ridge is the main representative of M5; the training $R^2$, AIC and BIC of M2 are computed on the log scale and are not directly comparable with the km-scale models}\label{tab:comparison}
+  \scriptsize
+  \inputtablefit{compact_comparison}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \figslot{comparison/cv_metrics}{0.82\linewidth}
+  \caption{$R^2$, RMSE and MAE over the 5 folds for the five models (gray lines: individual folds; colored markers: mean $\pm$ standard deviation)}\label{fig:comparison-cv}
+\end{figure}
+
+\paragraph{Ranking and stability on unseen data.} By CV RMSE (MAE gives the same order): M5 Ridge (26.3~km) $<$ M5 Lasso (27.0~km) $<$ M2 (29.7~km) $<$ M4 (30.6~km) $<$ M3 (32.1~km) $\ll$ M1 (48.4~km). In pairwise comparisons on each fold (Figure~\ref{fig:comparison-cv}), M3 and M4 both beat M1 on all 5/5 folds, M4 beats M3 on 4/5 folds (on one fold the difference is only 0.1~km), and M2 and M5 beat M4 on 4/5 folds. However, the ranking is tied to the input variable sets: M2 and M5 additionally use energy consumption (M5 also adds brand), whereas within the group using only the eight application variables, M4 beats M3 by exactly 1.5~km in both RMSE and MAE - much smaller than the standard deviation across folds (4.7 and 5.5~km). In terms of stability, M2 fluctuates the least ($\Delta R^2 = 0.05$; RMSE SD 3.4~km), followed by M4 (0.08; 4.7~km) and M3 (0.10; 5.5~km); M5 has the lowest mean but fluctuates more ($\Delta R^2 = 0.12$; RMSE from 20.4 to 39.0~km), while M1 fluctuates the most ($\Delta R^2 = 0.26$). The worst fold for all five models is the fold with the highest share of vans (15\%).
+
+\paragraph{Training loss and real-world error.} The gap $\text{CV RMSE} - \text{training RMSE}$ increases monotonically with the number of parameters: $-0.6$~km for M1 (2 parameters), $2.9$~km for M3 (15), $4.2$~km for M4 (23), $6.4$~km for M5 Ridge (50) and $7.3$~km for M5 Lasso. The more parameters a model has, the more its training loss underestimates the error on new car models: the difference in training RMSE between M3 and M4 is 2.8~km, almost twice the actual improvement of 1.5~km in CV.
+
+\paragraph{Checking the effect of leakage through energy consumption.} On the 20 cars with ratio $\pin\times 1000/(\text{efficiency}\times\range)\in[0.98, 1.02]$ (Section~\ref{sec:data-leak-vif}), the RMSE of M2 and M5 is not smaller at all but rather \emph{larger} than on the remaining cars, by factors of 1.6 and 1.3 respectively (both underpredict, with mean residuals of $+41$~km and $+15$~km), whereas M3 and M4 have comparable ratios (0.93 and 0.94). There is thus no sign that the advantage of M2 and M5 comes from data leakage; this advantage stems mainly from the consumption information of the remaining 96\% of the cars.
+
+% -----------------------------------------------------------------------------
+\section{Assumption diagnostics across the five models}\label{sec:diagnostics}
+Table~\ref{tab:diag-summary} and Figure~\ref{fig:diag-grid} summarize the diagnostic results under the same set of criteria (Section~\ref{sec:method}) for all five models.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Summary of assumption tests on the full fitted dataset ($n=477$). *When the body-type reference category of M3 is changed from Coupe/Cabriolet (7 cars) to SUV (244 cars), the maximum VIF of M3 drops from 20.5 to 6.8 without changing the predictions}\label{tab:diag-summary}
+  \scriptsize
+  \inputtablefit{compact_diag}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \figslot{comparison/diag_grid}{\linewidth}
+  \caption{Residual diagnostics for all five models: the top row shows residuals versus fitted values with a LOWESS smoother; the bottom row shows Q--Q plots of the standardized residuals against the standard normal distribution $N(0,1)$ ($y=x$)}\label{fig:diag-grid}
+\end{figure}
+
+\begin{itemize}[nosep]
+  \item \textbf{Functional form (LOWESS):} M1 curves clearly in the large-battery region (the 27 cars with battery $\ge 106$~kWh have a mean residual of $-39$~km: 21/21 SUVs are overpredicted while 5/6 sedans are underpredicted). Adding $\pin^2$ to M1 only raises $R^2$ from 0.774 to 0.781 ($p=0.0001$), and adding $\pin^2$ to M4 does not reduce the CV RMSE (30.7 versus 30.6~km), indicating that the curvature is mainly due to the omitted body type rather than to non-linearity in battery capacity. M2--M5 all have LOWESS curves that are almost flat around 0 (in M4, the mean residual across the 5 quintiles of fitted values only ranges from $-3.7$ to $+2.8$~km).
+  \item \textbf{Independence (Durbin--Watson):} $\text{DW} = 0.66$--$0.98$ for M1--M4 and $1.30$ for M5 Ridge (Lasso: 1.31); when the row order is shuffled at random, DW returns to $\approx 2$ (1.99 for M4). This confirms that the positive autocorrelation arises from variants of the same car model, which requires every inferential test in M1--M4 to be checked against standard errors clustered by car model (162 car models).
+  \item \textbf{Constant variance (Breusch--Pagan):} rejected for all five models ($p \le 0.016$). The residual plots have a funnel shape: the residual standard deviation increases with battery capacity in M1 (from 39~km in the lowest battery quartile to 50--54~km in the other three groups) and with the fitted value in M4 (from 14 to 37~km). Consequently, 95\% prediction intervals that assume a common variance are too wide for low-range cars and too narrow for high-range cars.
+  \item \textbf{Normality (Q--Q, Jarque--Bera) and multicollinearity (VIF):} normality is rejected for M1, M3, M4 and M5 ($p < 0.001$) but \textbf{not rejected for M2} ($JB = 1.94$, $p = 0.38$; skewness $0.02$, kurtosis $3.31$): on the log scale, the residuals closely follow $N(0,1)$. In M3--M5, the heavy left tail is mainly due to a single isolated outlier, the Mercedes G~580 ($z = -6.8$ in M3, $-6.4$ in M4; removing this car alone reduces the kurtosis of M4 from 6.6 to 3.7). As for VIF, the value of 20.5 in M3 belongs to the SUV dummy and arises purely because the default reference category is the small Coupe/Cabriolet group (7 cars); switching the reference to SUV lowers the maximum VIF to 6.8 (acceleration time), in the same 5--10 range as M4 (9.9) and below the threshold of 10.
+\end{itemize}

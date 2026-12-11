@@ -15,6 +15,7 @@ app/frontend/dist/
 
 # LaTeX build
 report/build/
+report_en/build/
 *.aux
 *.bbl
 *.bcf

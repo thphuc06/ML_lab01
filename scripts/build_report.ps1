@@ -1,11 +1,13 @@
 ﻿# Build report bằng latexmk (hoặc tự động fallback sang xelatex + bibtex nếu máy thiếu perl).
 # Chạy ở thư mục gốc repo:
 #   .\scripts\build_report.ps1          build một lần
+#   .\scripts\build_report.ps1 -English build bản tiếng Anh: report_en/ -> report_en/build/main.pdf (ghép được với -Watch, -Clean)
 #   .\scripts\build_report.ps1 -Watch   tự build lại mỗi khi lưu file .tex (cần latexmk + perl)
 #   .\scripts\build_report.ps1 -Clean   xoá file build
 param(
     [switch]$Watch,
-    [switch]$Clean
+    [switch]$Clean,
+    [switch]$English
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,7 +22,8 @@ function Invoke-Tool {
     try { & $Exe @ToolArgs 2>&1 | ForEach-Object { "$_" } }
     finally { $ErrorActionPreference = $old }
 }
-Push-Location (Join-Path $PSScriptRoot "..\report")
+$ReportDir = if ($English) { "report_en" } else { "report" }
+Push-Location (Join-Path $PSScriptRoot "..\$ReportDir")
 try {
     $hasLatexmk = (Get-Command latexmk -ErrorAction SilentlyContinue) -and (Get-Command perl -ErrorAction SilentlyContinue)
 
@@ -38,8 +41,8 @@ try {
     }
     elseif ($hasLatexmk) {
         Invoke-Tool latexmk @("main.tex")
-        if ($LASTEXITCODE -ne 0) { throw "latexmk lỗi, xem report/build/main.log" }
-        Write-Host "Xong: report/build/main.pdf"
+        if ($LASTEXITCODE -ne 0) { throw "latexmk lỗi, xem $ReportDir/build/main.log" }
+        Write-Host "Xong: $ReportDir/build/main.pdf"
     }
     else {
         New-Item -ItemType Directory -Force -Path "build" | Out-Null
@@ -47,10 +50,10 @@ try {
         # sinh lại, nên xoá đi; biber/bibtex bên dưới luôn tạo lại file này.
         Remove-Item -Force -ErrorAction SilentlyContinue "build/main.bbl"
         Invoke-Tool xelatex @("-interaction=nonstopmode", "-file-line-error", "-output-directory=build", "main.tex")
-        if ($LASTEXITCODE -ne 0) { throw "xelatex (lượt 1) lỗi, xem report/build/main.log" }
+        if ($LASTEXITCODE -ne 0) { throw "xelatex (lượt 1) lỗi, xem $ReportDir/build/main.log" }
         if (Test-Path "build/main.bcf") {
             Invoke-Tool biber @("--input-directory=build", "--output-directory=build", "main")
-            if ($LASTEXITCODE -ne 0) { throw "biber lỗi, xem report/build/main.blg" }
+            if ($LASTEXITCODE -ne 0) { throw "biber lỗi, xem $ReportDir/build/main.blg" }
         }
         else {
             $oldBibInputs = $env:BIBINPUTS
@@ -59,7 +62,7 @@ try {
                 Push-Location "build"
                 try {
                     Invoke-Tool bibtex @("main")
-                    if ($LASTEXITCODE -ne 0) { throw "bibtex lỗi, xem report/build/main.blg" }
+                    if ($LASTEXITCODE -ne 0) { throw "bibtex lỗi, xem $ReportDir/build/main.blg" }
                 }
                 finally {
                     Pop-Location
@@ -70,10 +73,10 @@ try {
             }
         }
         Invoke-Tool xelatex @("-interaction=nonstopmode", "-file-line-error", "-output-directory=build", "main.tex")
-        if ($LASTEXITCODE -ne 0) { throw "xelatex (lượt 2) lỗi, xem report/build/main.log" }
+        if ($LASTEXITCODE -ne 0) { throw "xelatex (lượt 2) lỗi, xem $ReportDir/build/main.log" }
         Invoke-Tool xelatex @("-interaction=nonstopmode", "-file-line-error", "-output-directory=build", "main.tex")
-        if ($LASTEXITCODE -ne 0) { throw "xelatex (lượt 3) lỗi, xem report/build/main.log" }
-        Write-Host "Xong: report/build/main.pdf"
+        if ($LASTEXITCODE -ne 0) { throw "xelatex (lượt 3) lỗi, xem $ReportDir/build/main.log" }
+        Write-Host "Xong: $ReportDir/build/main.pdf"
     }
 }
 finally {

@@ -1,0 +1,20 @@
+% =============================================================================
+% Chapter 6. Application (target: ~1.5 pages, no unnecessary \clearpage)
+% =============================================================================
+\chapter{Application}\label{ch:application}
+
+\section{Main features, inputs/outputs and extrapolation warnings}
+\textbf{EV Range Lab} opens directly on a form for entering the eight technical specifications of M3 (six numeric fields with their units and training ranges, plus two drop-down lists for drivetrain and body type). Whenever the user changes a value to a valid one, the application automatically updates the predicted range and the 95\% prediction interval, and displays the three cross-validation metrics of M3 ($R^2 = 0.893$, $\text{RMSE} = 32.1$~km, $\text{MAE} = 24.8$~km; Figure~\ref{fig:app-overview}). The user interface is in Vietnamese. With the default configuration, the application predicts 380~km with an OLS 95\% prediction interval of 321--439~km; because the residuals of M3 deviate from normality and are heteroscedastic (Section~\ref{sec:diagnostics}), the actual coverage may differ from 95\% across range levels.
+
+\textbf{Extrapolation warning:} when a numeric variable falls outside the training range (for example, entering a battery of 170~kWh, above the maximum of 118~kWh), the application still returns a prediction while displaying a warning that names the variable and the observed range. Note that this warning checks each variable separately, so an unusual combination of specifications can still lie within the range of every individual variable.
+
+\modelfigfixed[0.80\linewidth]{app/overview}{Main screen of the EV Range Lab application (specification form, prediction, 95\% prediction interval and CV metrics of M3; Vietnamese interface)}{fig:app-overview}
+
+\section{Integrating model M3 and visualization}
+The M3 notebook fits the model on the 477 clean observations and exports it (\texttt{M3.pkl}) together with its metadata (\texttt{M3\_meta.json}) to \texttt{results/models/}. The FastAPI~\cite{fastapi} backend loads these two files at startup and keeps the formula and the categorical encoding unchanged; the React~\cite{react} frontend reads the metadata to build the form and sends the eight raw values to \texttt{/api/predict}.
+
+\textbf{Why M3 is deployed:} the application uses M3 because the model uses exactly the eight specifications users can enter themselves (M2 and M5 need energy consumption, whose definition is inconsistent, and M5 also needs the brand), it reduces the CV RMSE from 48.4 to 32.1~km compared with M1, and it is only 1.5~km behind M4 (30.6~km) (much less than the standard deviation across folds, 4.7--5.5~km) while being more compact (15 versus 23 parameters). A limitation to keep in mind when reading the interface is that M3 uses a single battery slope (4.21~km/kWh) for all vehicle types and a single common variance for the 95\% prediction interval.
+
+\textbf{Visualizing trends and effects (Figure~\ref{fig:app-effects}):} the \emph{Effect on prediction} chart (``Ảnh hưởng tới dự đoán'', calling \texttt{/api/effect}) sweeps one selected variable across its observed range while holding the other seven variables at their form values, and draws the prediction curve with its 95\% prediction interval; the \emph{Observed data explorer} chart (``Khám phá dữ liệu quan sát'', calling \texttt{/api/data}) shows a scatter plot of the 477 real vehicle variants against the same variable so that users can compare directly.
+
+\modelfig[0.78\linewidth]{app/effects}{The two visualization charts of the application for battery capacity: effect on prediction (top) and observed data (bottom)}{fig:app-effects}

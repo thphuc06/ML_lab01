@@ -1,0 +1,11 @@
+% =============================================================================
+% 3.6 M5: Ridge and Lasso
+% =============================================================================
+\section{M5: Ridge and Lasso}\label{sec:M5-design}
+M5 uses all seven numeric variables (standardized with the mean and standard deviation of the training set) together with full one-hot encoding of drivetrain, body type and brand (42 categorical columns, 49 features in total plus 1 intercept on the full dataset). With feature matrix $X$, the two objective functions as implemented in scikit-learn~\cite{hoerl1970ridge,tibshirani1996lasso,pedregosa2011sklearn} are:
+\begin{equation}\label{eq:M5}
+  \text{Ridge:}\;\min_{\beta_0,\boldsymbol\beta}\|y - \beta_0\mathbf{1} - X\boldsymbol\beta\|_2^2 + \alpha\|\boldsymbol\beta\|_2^2,
+  \qquad
+  \text{Lasso:}\;\min_{\beta_0,\boldsymbol\beta}\frac{1}{2n}\|y - \beta_0\mathbf{1} - X\boldsymbol\beta\|_2^2 + \alpha\|\boldsymbol\beta\|_1.
+\end{equation}
+\textbf{Design rationale and evaluation:} M5 addresses two questions at once: how much does extending the model with energy consumption and brand (49 columns), combined with $L_2$ regularization (Ridge shrinks coefficients under multicollinearity) or $L_1$ regularization (Lasso sets selected columns to 0), improve prediction. Because M5 adds both variables and a penalty (there is no 49-column OLS reference model), the results reflect the combined effect of the variable set and the regularization; a sensitivity experiment that drops the energy consumption column isolates the contribution of this variable. The hyperparameter $\alpha$ is chosen by \textbf{nested cross-validation} (5 outer folds by car model; within each outer training set, 4 folds by car model are used to choose the $\alpha$ that minimizes RMSE; every scaler and encoder is refitted inside each iteration). To count the columns that Lasso keeps, the group chooses $\alpha$ by 4-fold CV by car model on all 477 rows and then refits on the full dataset.

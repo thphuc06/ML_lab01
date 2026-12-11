@@ -1,0 +1,15 @@
+% =============================================================================
+% 4.3.2 M3: Multiple regression used in the application
+% =============================================================================
+\subsection{M3: Multiple regression used in the application}\label{sec:M3-results}
+Compared with M1, M3 raises the $\text{CV } R^2$ from 0.755 to $0.893 \pm 0.039$, reduces the CV RMSE from 48.4 to $32.1 \pm 5.5$~km and the MAE from 37.3 to $24.8 \pm 3.7$~km. Table~\ref{tab:M3-coef} presents all 15 coefficients with a direct comparison between OLS standard errors and cluster-robust standard errors (162 car models).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Coefficient table of M3 (reference categories: AWD, Coupe/Cabriolet) with conventional OLS standard errors and standard errors clustered by 162 car models}\label{tab:M3-coef}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.92}
+  \inputtablefit{compact_M3_coef}
+\end{table}
+
+\paragraph{Interpretation of the coefficients and impact of cluster-robust standard errors.} Holding the other variables constant, one additional kWh of battery corresponds to $+4.210$~km (95\% OLS CI $[3.92, 4.50]$; cluster CI $[3.78, 4.64]$, $p_{\text{cluster}} < 10^{-43}$). The categorical variables remain highly significant under both types of SE: compared with AWD, RWD ($+30.8$~km) and FWD ($+20.6$~km) cars have higher predicted ranges; compared with Coupe/Cabriolet, Sedan ($+74.7$~km), Liftback ($+66.4$~km) and Station/Estate ($+50.7$~km) go clearly farther, whereas Small Passenger Van is lower ($-49.6$~km, $p_{\text{cluster}} = 0.0073$). For the five additional numeric variables, the picture changes considerably with cluster-robust SE: DC charging power ($+0.123$~km/kW, $p_{\text{cluster}} = 0.048$) and acceleration time ($-2.624$~km/s, $p_{\text{cluster}} = 0.043$) are just below the 5\% threshold, while top speed ($-0.215$), seats ($-5.030$) and length ($-0.023$~km/mm) all have $p_{\text{OLS}} < 0.04$ but are \textbf{no longer statistically significant at the 5\% level under cluster-robust SE} ($p_{\text{cluster}}$ of 0.148, 0.130 and 0.089, respectively). This directly illustrates why conventional OLS $p$-values cannot be fully trusted when the data have a cluster structure.

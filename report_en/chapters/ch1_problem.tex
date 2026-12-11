@@ -1,0 +1,18 @@
+% =============================================================================
+% Chapter 1. Problem and motivation (target: ~0.75 page)
+% =============================================================================
+\chapter{Problem and Motivation}\label{ch:problem}
+
+\section{Motivation and objectives}\label{sec:motivation}
+The distance an electric vehicle can travel on a full charge (\texttt{range\_km}) is a core specification when comparing electric vehicle models, yet it depends simultaneously on many factors such as battery capacity, size, body type and performance. For two models with the same battery capacity, a list of separate specifications does not tell which one goes farther, nor how each factor relates to range when the other factors are held constant. A model that estimates range from technical specifications is therefore useful to two groups: buyers or people comparing cars, who need to estimate the range of a configuration that has no real-world measurement yet; and analysts, who need to know how many km each specification is associated with when the other specifications are held constant.
+
+Linear regression suits this problem because its coefficients can be interpreted directly (the change in km when a variable increases by one unit) and it comes with a well-defined set of assumption tests. The objective of this project is therefore to \textbf{build and compare five linear regression models that predict \texttt{range\_km} on car models not seen during training}, to analyze the role of each specification through the model coefficients, and to \textbf{assess how far linear regression is usable} for both explanation and prediction, rather than merely chasing the smallest error.
+
+\section{Inputs, output and scope}\label{sec:io}
+\begin{itemize}[nosep]
+  \item \textbf{Output (target):} \texttt{range\_km} - the estimated real-world range on a full charge (km).
+  \item \textbf{Inputs (numeric variables):} battery capacity (kWh), energy consumption (Wh/km), top speed (km/h), 0--100~km/h acceleration time (s), DC fast-charging power (kW), number of seats and vehicle length (mm).
+  \item \textbf{Inputs (categorical variables):} drivetrain (AWD, FWD, RWD), body type, and brand (brand is used in M5 only). Each model uses a subset of variables suited to its research question (Chapter~\ref{ch:design}).
+\end{itemize}
+
+\paragraph{Data scope.} (i)~\texttt{range\_km} is the \emph{estimated} real-world range (\emph{EVDB Real Range}) published by ev-database.org, not a measurement made by the group and not the WLTP figure (Section~\ref{sec:data-source}); (ii)~battery capacity is the \emph{useable} capacity, not the nominal capacity; (iii)~the data are a snapshot of the vehicle catalog as of June 2025 (477 variants of 162 car models after cleaning), so all conclusions apply only within the range of values covered by these data.

@@ -1,0 +1,148 @@
+% =============================================================================
+% preamble.tex: packages, fonts, compact layout (same look as report/), shared macros.
+% English edition of the report. Compiled with XeLaTeX + BibTeX (scripts/build_report.ps1 -English).
+% =============================================================================
+
+% --- Fonts and language ------------------------------------------------------
+\usepackage{fontspec}
+\IfFontExistsTF{texgyretermes-regular.otf}{%
+  \setmainfont{texgyretermes}[
+    Extension      = .otf,
+    UprightFont    = *-regular,
+    BoldFont       = *-bold,
+    ItalicFont     = *-italic,
+    BoldItalicFont = *-bolditalic,
+  ]%
+}{%
+  \setmainfont{Times New Roman}%
+}
+\usepackage[english]{babel}
+
+% --- Page and compact spacing ------------------------------------------------
+\usepackage[a4paper, margin=2cm]{geometry}
+\linespread{1.0}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.22em}
+
+% Less white space around figures and tables
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+% --- Math, tables, figures ---------------------------------------------------
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs, multirow, array, tabularx}
+\usepackage{caption, subcaption}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+\usepackage{adjustbox}
+\usepackage{float}
+\IfFileExists{siunitx.sty}{\usepackage{siunitx}}{}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{leftmargin=1.4em}
+
+% --- Compact chapter/section headings, no forced page break ------------------
+\makeatletter
+\renewcommand\chapter{%
+  \par\addpenalty{-\@highpenalty}%
+  \vspace{1.1em}%
+  \global\@topnum\z@
+  \@afterindentfalse
+  \secdef\@chapter\@schapter}
+\def\@makechapterhead#1{%
+  {\parindent \z@ \raggedright \normalfont
+    \Large\bfseries \@chapapp\space \thechapter.\quad #1\par\nobreak
+    \vspace{0.25em}\hrule height 0.5pt\vspace{0.55em}%
+  }}
+\def\@makeschapterhead#1{%
+  {\parindent \z@ \raggedright \normalfont
+    \Large\bfseries #1\par\nobreak
+    \vspace{0.25em}\hrule height 0.5pt\vspace{0.55em}%
+  }}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.1ex \@plus -0.3ex \@minus -.2ex}%
+  {0.45ex \@plus .15ex}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-0.85ex \@plus -0.2ex \@minus -.2ex}%
+  {0.3ex \@plus .1ex}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {0.45ex \@plus 0.15ex \@minus 0.1ex}%
+  {-0.6em}%
+  {\normalfont\normalsize\bfseries}}
+\makeatother
+
+% --- References (BibTeX) -----------------------------------------------------
+\newcommand{\reportbibliography}{%
+  \clearpage
+  \phantomsection
+  \renewcommand{\bibname}{References}%
+  \addcontentsline{toc}{chapter}{References}%
+  {\small\setlength{\parskip}{0pt}\bibliographystyle{unsrt}\bibliography{references}}%
+}
+\makeatletter
+\g@addto@macro\@openbib@code{\setlength{\itemsep}{2pt plus 1pt}}
+\makeatother
+
+% --- Clickable links and table of contents (load last) -----------------------
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=green!40!black,
+  urlcolor=blue!60!black,
+  linktoc=all,
+  bookmarks=true,
+  bookmarksopen=true,
+  unicode
+]{hyperref}
+
+% =============================================================================
+% Shared macros
+% =============================================================================
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\newcommand{\missingbox}[2][0.8\linewidth]{%
+  \fbox{\parbox[c][2.5cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\small
+    \textcolor{red}{Missing file:}\\ \texttt{\detokenize{#2}}}}}
+
+\newcommand{\inputtable}[1]{%
+  \IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\missingbox{tables/#1.tex}}}
+
+\newcommand{\inputtablefit}[1]{%
+  \IfFileExists{tables/#1.tex}{\begin{adjustbox}{max width=\linewidth}\input{tables/#1.tex}\end{adjustbox}}{\missingbox{tables/#1.tex}}}
+
+% Figures: the English-labelled copy in report_en/figures/ (scripts/make_figures_en.py) is used first;
+% figures without text to translate (and the app screenshots) are taken from report/figures/.
+\newcommand{\figslot}[2]{%
+  \IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{figures/#1.pdf}}{%
+    \IfFileExists{figures/#1.png}{\includegraphics[width=#2]{figures/#1.png}}{%
+      \IfFileExists{../report/figures/#1.pdf}{\includegraphics[width=#2]{../report/figures/#1.pdf}}{%
+        \IfFileExists{../report/figures/#1.png}{\includegraphics[width=#2]{../report/figures/#1.png}}{%
+          \missingbox[#2]{figures/#1.pdf}}}}}}
+
+\newcommand{\modelfig}[4][0.75\linewidth]{%
+  \begin{figure}[htbp]
+    \centering
+    \figslot{#2}{#1}
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+% Like \modelfig but pinned where it is written ([H]): for figures that tend to drift into the next section
+\newcommand{\modelfigfixed}[4][0.75\linewidth]{%
+  \begin{figure}[H]
+    \centering
+    \figslot{#2}{#1}
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+% Frequently used symbols
+\newcommand{\range}{\text{range}}
+\newcommand{\pin}{\text{battery}}
+\newcommand{\R}{\mathbb{R}}

@@ -1,0 +1,26 @@
+% =============================================================================
+% 4.4 Overall discussion (battery coefficient, M1 vs M3, which model is usable)
+% =============================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{The battery capacity coefficient across models}
+Expressed in the same unit, km/kWh (Figure~\ref{fig:M1-battery}b), the four km-scale models give very consistent estimates: M1 gives 4.48 $[4.26, 4.69]$, M3 gives 4.21 $[3.92, 4.50]$ (cluster CI $[3.78, 4.64]$), the average slope of M4 is 4.29 $[4.02, 4.56]$, and M5 Ridge gives 4.20 (Lasso 4.27). Moving from simple to multiple regression lowers the battery coefficient by only about 6\% - the part that M1 absorbs from variables correlated with battery capacity, such as DC charging ($r=0.73$), top speed ($0.71$) and length ($0.69$) - and it still lies within the confidence intervals of M3 and M4. The elasticity of 1.037 from M2, converted at the sample means, is approximately $1.037 \times \overline{\range}/\overline{\pin} = 1.037 \times 5.31 \approx 5.50$~km/kWh $[5.37, 5.64]$; this higher value reflects a property of the log-log functional form (which has no positive linear intercept of 61.8~km as in M1) rather than a contradiction in the data.
+
+\subsection{Simple versus multiple regression: M1 compared with M3}
+Table~\ref{tab:comparison-body} shows the core difference between simple regression (M1) and multiple regression (M3) on unseen data. M1 ignores vehicle type and therefore pushes the entire difference between groups into the residuals (from $-84.7$~km for vans to $+46.7$~km for sedans). By adding dummy variables for body type and drivetrain and five technical numeric variables, M3 reduces the CV RMSE by 16.3~km (48.4 $\to$ 32.1~km) on all 5/5 folds, narrows the range of $R^2$ across folds from 0.26 to 0.10, and brings the mean bias of all five large groups ($n \ge 33$) within $\pm 2.1$~km (the two groups still biased are the two small groups Station/Estate, $-11.0$~km, and Coupe/Cabriolet, $-9.2$~km). However, because M3 keeps a single battery slope, the RMSE for hatchbacks hardly changes (28.9 $\to$ 27.0~km) and only drops to 15.9~km in M4. On this dataset, therefore, the main value of multiple regression over simple regression lies not in correcting the battery coefficient (which falls by only 6\%) but in separating the effect of vehicle type from that of battery capacity, at the cost of 15 parameters instead of 2.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Mean residual on unseen data (actual $-$ predicted, km) by body type across the five models}\label{tab:comparison-body}
+  \scriptsize
+  \inputtablefit{comparison_body_bias}
+\end{table}
+
+\subsection{Which models are usable for explanation and prediction}
+Comparing the quantitative results (Section~\ref{sec:comparison}) with the assumption diagnostics (Section~\ref{sec:diagnostics}) leads to a clear conclusion for each model:
+\begin{itemize}[nosep]
+  \item \textbf{M1:} usable for summarizing the average marginal trend of battery capacity ($\approx 4.5$~km/kWh, which holds under cluster-robust SE), but \emph{not usable} for predicting individual cars (RMSE 48.4~km, systematic bias by body type).
+  \item \textbf{M2:} usable for both explaining elasticities and predicting when energy consumption is available (RMSE 29.7~km, the most stable across folds and the only model for which normality of the residuals is not rejected, $p = 0.38$). Its limitations are that it requires the consumption column, whose definition is inconsistent, and that it underpredicts by 41~km on average on the group of 20 cars with real-world consumption figures.
+  \item \textbf{M3 and M4:} usable for both purposes with only eight spec-sheet values (CV RMSE 32.1 and 30.6~km). Both need cluster-robust SE for the $t$ and $F$ tests (Table~\ref{tab:M3-coef} shows that three numeric variables in M3 lose significance at the 5\% level under cluster-robust SE), and both share the limitation of uneven 95\% prediction intervals due to heteroscedasticity. M4 firmly establishes that the battery slope differs by vehicle type but reduces the overall RMSE by only 1.5~km and is more sensitive in small groups.
+  \item \textbf{M5 (Ridge/Lasso):} the most suitable for \emph{prediction} when energy consumption and brand are fully known (RMSE 26.3~km), but less suitable for \emph{explanation} because it provides no standard errors or $p$-values, its coefficients are shrinkage-biased, and Lasso still keeps 46/49 columns.
+\end{itemize}

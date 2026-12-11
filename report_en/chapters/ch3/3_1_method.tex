@@ -1,0 +1,51 @@
+% =============================================================================
+% 3.1 General methodology (condensed, keeps all five points requested by the lecturer)
+% =============================================================================
+\section{General methodology}\label{sec:method}
+
+\subsection{Linear regression, OLS, and simple versus multiple regression}
+All five models are linear in their parameters:
+\begin{equation}\label{eq:linreg}
+  y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i \quad\Longleftrightarrow\quad \mathbf{y} = X\boldsymbol\beta + \boldsymbol\varepsilon,
+\end{equation}
+where $y_i$ is \texttt{range\_km} (or $\log\range$ in M2), $x_{ij}$ are the input variables (possibly transformed, dummy-encoded or interaction products), and $\varepsilon_i$ is the error term. For M1--M4, the ordinary least squares (OLS) estimator~\cite{builen_ptdl,seabold2010statsmodels} has a closed-form solution:
+\begin{equation}\label{eq:ols}
+  \hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta}\sum_{i=1}^n \bigl(y_i - \mathbf{x}_i^\top\boldsymbol\beta\bigr)^2 = (X^\top X)^{-1}X^\top\mathbf{y},
+\end{equation}
+so no iterative algorithm is needed; gradient descent, Adam and AdamW are only needed when the loss function has no closed-form solution (Appendix~\ref{app:adam} analyzes them and compares them on M1). M5 adds an $L_2$/$L_1$ penalty term to~\eqref{eq:ols}.
+
+\textbf{Simple regression (M1) differs from multiple regression (M2--M5):} in M1, $\beta_1$ measures the average change in range when battery capacity increases by 1~kWh and \emph{also absorbs} the effect of other variables correlated with battery capacity (in this case the overall $F$-test of the model coincides with the $t$-test of $\beta_1$: $F = t^2$). In multiple regression, $\beta_j$ measures the change in $y$ when $x_j$ increases by 1 unit \emph{holding the other variables constant}, so the coefficient of the same variable can change when control variables are added.
+
+\subsection{OLS assumptions and a unified set of diagnostics}
+For the OLS estimator to be unbiased and for the $t$ and $F$ tests and confidence intervals to be valid, linear regression relies on the five Gauss--Markov assumptions~\cite[p.~139]{builen_ptdl}; for multiple regression, the group splits the zero-mean error assumption into a correct functional form condition and adds the condition of no perfect multicollinearity~\cite[pp.~164--166]{builen_ptdl}, giving six conditions to check:
+\begin{enumerate}[nosep]
+  \item \textbf{Random, independent sampling} of the observations (partially violated because of the 162 car-model clusters, Section~\ref{sec:data-split}).
+  \item \textbf{Correct functional form} ($E[\varepsilon_i \mid X] = 0$): checked with the plot of residuals versus fitted values and its LOWESS smoother (which should be close to $y=0$ and flat).
+  \item \textbf{No autocorrelation of the errors:} checked with the Durbin--Watson statistic (DW close to 2; since the data are ordered by car model, $\text{DW} < 2$ reflects positive correlation between residuals of the same car model)~\cite[p.~144]{builen_ptdl}.
+  \item \textbf{Constant error variance (homoscedasticity):} checked with the spread of the residual cloud and the Breusch--Pagan test (BP, $H_0$: constant variance)~\cite{breusch1979}.
+  \item \textbf{No perfect multicollinearity:} measured by $\mathrm{VIF}_j = 1/(1 - R_j^2)$.
+  \item \textbf{Approximately normally distributed errors:} standardized residuals should be approximately $N(0,1)$, checked with a Q--Q plot against the line $y=x$ and the Jarque--Bera test (JB, $H_0$: normal distribution)~\cite{jarque1980}.
+\end{enumerate}
+\textbf{Consequences of violating the assumptions:} if assumption 2 is violated (systematically curved residuals), the current linear form is \emph{not usable} for accurate prediction, and variables need to be transformed or interactions added. If assumption 3 is violated, $\hat{\boldsymbol\beta}$ is still unbiased but its estimated variance is biased, so the $t$ and $F$ tests are no longer reliable~\cite[p.~143]{builen_ptdl}. If assumption 4 is violated, the estimator is still unbiased but no longer efficient~\cite[p.~146]{builen_ptdl}, the conventional standard errors are no longer correct~\cite{mackinnon1985hc}, and prediction intervals computed from a single common variance are uneven; therefore all important inferential tests in M1--M4 are recomputed with standard errors clustered by the 162 car models~\cite{cameron2015cluster}, and in M1, M2 and M4 they are additionally compared with HC3 heteroskedasticity-robust standard errors~\cite{mackinnon1985hc}. Assumption 6 is not required for OLS to be unbiased, and with $n = 477$ the $t$ and $F$ tests remain approximately valid.
+
+\subsection{Evaluation protocol: training loss versus real-world error}
+Each model is reported along two lines: (i)~\textbf{goodness of fit on the training set} (477 cars: $R^2$, adjusted $R^2$, AIC, BIC, training RMSE $= \sqrt{\text{RSS}/n}$ - AIC and BIC are only compared between models with the same target scale); and (ii)~\textbf{error on unseen data} over 5 folds split by car model (mean $\pm$ standard deviation of $R^2$, RMSE and MAE, always converted back to the \textbf{km} scale).
+
+\textbf{Training loss differs from real-world error:} the loss is the quantity the objective function minimizes on the very data used to estimate the coefficients; adding parameters always lowers the training loss, even when prediction does not improve. Moreover, the two quantities may be on different scales (M2 minimizes the squared error on $\log\range$, which is close to a relative error, whereas the real-world error is measured in km). The group therefore compares performance using the \textbf{cross-validated RMSE/MAE}, while training-set metrics are used for diagnostics and inference. Table~\ref{tab:models-summary} summarizes the core question, input variables, number of parameters and hypotheses of all five models before each model is presented in detail in Sections~\ref{sec:M1-design}--\ref{sec:M5-design}.
+
+\begin{table}[H]
+  \centering
+  \caption{Summary of the design of the five linear regression models M1--M5 (all evaluated on the same 5 folds split by car model, on the km scale)}\label{tab:models-summary}
+  \scriptsize
+  \begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{3.7cm}}
+    \toprule
+    \textbf{Model} & \textbf{Core question} & \textbf{Input variables \& transformations} & \textbf{Params} & \textbf{Hypothesis / Goal} \\
+    \midrule
+    M1 (Simple) & How much of the variation in range does battery capacity alone explain? & \texttt{battery\_kwh} (original km scale) & 2 & $\beta_1 > 0$; are the residuals independent of vehicle type? \\
+    M2 (Log-log) & Is range proportional $1:-1$ to battery capacity and energy consumption? & $\log(\text{battery})$, $\log(\text{consumption})$ $\to$ $\log(\range)$ + smearing & 3 & $H_0:\beta_1=1$, $\beta_2=-1$; sensitivity check dropping 20 cars. \\
+    M3 (Multiple) & How well do eight spec-sheet values predict range? & 6 numeric variables (consumption excluded) + drivetrain and body type dummies & 15 & Substantially lower error than M1; how does the battery coefficient change? \\
+    M4 (Interaction) & Does each kWh of battery add the same number of km across vehicle types? & M3 variables + $\tilde{p}\times\text{body type}$ + $\tilde{p}\times\text{drivetrain}$ ($\tilde{p}=\pin-\overline{\pin}$) & 23 & $H_0:\boldsymbol\theta=\mathbf{0}, \boldsymbol\phi=\mathbf{0}$ ($F$-test OLS/HC3/cluster); check CV RMSE. \\
+    M5 (Ridge/Lasso) & How do adding consumption and brand (49 columns) and $L_2/L_1$ regularization improve prediction? & 7 standardized numeric variables + full one-hot encoding (drivetrain, body type, brand) & 50 & Check coefficient stability under multicollinearity; Lasso variable selection; sensitivity to dropping consumption. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
