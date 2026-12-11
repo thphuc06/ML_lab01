@@ -33,7 +33,7 @@ Tên cột chuẩn được khai báo trong `src/evrange/config.py`. Đã đối
 | `row_id` | | chỉ số dòng 0..476 | dùng ghép dự đoán out-of-fold |
 | `brand` | | hãng | hãng có < 5 xe gộp vào `Other` (32 nhóm) |
 | `model` | | tên phiên bản | |
-| `model_group` | | mẫu xe = hãng + dòng xe | nhóm cho GroupKFold (162 nhóm) |
+| `model_group` | | mẫu xe = hãng + dòng xe | nhóm để chia 5 fold theo mẫu xe, kiểu GroupKFold (162 nhóm) |
 | `range_km` | km | **target**: quãng đường thực tế ước tính (EVDB Real Range, không phải WLTP) | |
 | `battery_kwh` | kWh | dung lượng pin **khả dụng** (useable) | mô tả Kaggle ghi "gross" nhưng thực tế là useable |
 | `efficiency_wh_km` | Wh/km | mức tiêu thụ điện | **không nhất quán**: đa số là số WLTP, khoảng 4% là mức tiêu thụ thực tế = pin ÷ range |

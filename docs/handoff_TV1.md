@@ -5,6 +5,11 @@ Chào cả nhóm, phần dữ liệu và code dùng chung đã có trên nhánh 
 
 Repo: <https://github.com/thphuc06/ML_lab01>
 
+> **Cập nhật 11/12/2026 (trạng thái cuối):** mọi việc trong file này đã xong; nội dung bên dưới giữ nguyên để tra cứu.
+> Report bản cuối 20 trang; chương 4 đã tái cấu trúc (M1 và M2 gộp ở mục 4.3.1, so sánh ở 4.1, thảo luận ở 4.4), nên
+> các số mục 4.1, 4.7 và số trang 35 nhắc bên dưới là của bản cũ. Entry giáo trình `builen_ptdl` đã điền đủ (năm 2023).
+> Cách tái lập kết quả và build report: xem [README](../README.md).
+
 ---
 
 ## Chung (cả nhóm đọc)
