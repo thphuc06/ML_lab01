@@ -1,0 +1,13 @@
+% =============================================================================
+% 3.5 M4: With interactions
+% =============================================================================
+\section{M4: With interactions}\label{sec:M4-design}
+Let $\tilde{p} = \pin - \overline{\pin}$ (the mean is computed on the training set of each fold). M4 extends M3 with eight interaction terms between battery capacity and body type and drivetrain (23 parameters in total):
+\begin{equation}\label{eq:M4}
+  \range = \beta_0 + \beta_1\tilde{p} + \boldsymbol\beta_{\text{spec}}^\top \mathbf{x}_{\text{spec}} + \boldsymbol\gamma^\top\mathbf{d}_{\text{drive}} + \boldsymbol\delta^\top\mathbf{d}_{\text{body}} + \tilde{p}\bigl(\boldsymbol\phi^\top\mathbf{d}_{\text{drive}} + \boldsymbol\theta^\top\mathbf{d}_{\text{body}}\bigr) + \varepsilon.
+\end{equation}
+The marginal slope of battery capacity then depends on the body type $b$ and the drivetrain $d$:
+\begin{equation}\label{eq:M4-slope}
+  \frac{\partial\,\range}{\partial\,\pin} = \beta_1 + \theta_b + \phi_d.
+\end{equation}
+\textbf{Design rationale and technical decisions:} since the residuals of M1 are systematically biased by body type (Section~\ref{sec:M1-results}) while the dummy variables of M3 only shift the range level in parallel, M4 lets the battery slope vary by group. Interactions with drivetrain are added at the same time because drivetrain is very unevenly distributed across body types (43/56 hatchbacks and 38/47 vans are FWD, while 110/244 SUVs are AWD), which avoids attributing drivetrain effects to body type by mistake. Two parameter normalizations - \emph{mean-centering battery capacity} and \emph{choosing SUV (244 cars) and AWD as the reference categories} - leave the predictions, $R^2$ and $F$-tests completely unchanged, but make the dummy coefficients measure differences at the mean battery capacity ($\approx 74$~kWh) and reduce the maximum VIF from 200 to 54.8 (when switching the reference to SUV) and then to 9.9 (when mean-centering battery capacity). The group also tried adding $\pin^2$ but did not keep it, because it did not reduce the CV RMSE (Section~\ref{sec:M4-results}).

@@ -1,93 +1,182 @@
-# ML Lab 01: Dự đoán quãng đường xe điện bằng hồi quy tuyến tính
+# Predicting Electric Vehicle Range with Linear Regression
 
-Đồ án Lab 01 (Linear Regression), nhóm **2**, 5 thành viên.
+Lab 01 project (Linear Regression) for Introduction to Machine Learning (CSC14005), Faculty of Information Technology, University of Science, Vietnam National University, Ho Chi Minh City (VNU-HCM). Group 2.
 
-- **Dataset:** [Electric Vehicle Specs 2025](https://www.kaggle.com/datasets/urvishahir/electric-vehicle-specifications-dataset-2025) (Kaggle, nguồn gốc ev-database.org, CC BY 4.0)
-- **Biến cần dự đoán:** `range_km`, quãng đường xe đi được sau một lần sạc (km)
-- **Phân công chi tiết:** [docs/phan_cong.md](docs/phan_cong.md)
-- **Quy ước làm việc:** [docs/quy_uoc.md](docs/quy_uoc.md), **đọc file này trước khi code**
-- **Checklist nộp bài:** [docs/checklist_nop_bai.md](docs/checklist_nop_bai.md)
-- **Đề bài:** [docs/Lab01_de_bai.pdf](docs/Lab01_de_bai.pdf)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-frontend-61DAFB?logo=react&logoColor=black)
+![Dataset](https://img.shields.io/badge/dataset-CC%20BY%204.0-lightgrey)
 
-## Ai làm gì
+**[Report PDF, English (21 pages)](report_en/Lab01_Group2_report_EN.pdf)** · **[Report PDF, Vietnamese (20 pages)](report/Lab01_Nhom2_report.pdf)** · **[App demo video](submission/demo.mp4)** · **[Assignment (Vietnamese)](docs/Lab01_de_bai.pdf)**
 
-| TV | Tên | Vai trò | Mô hình | Notebook | Report |
-|---|---|---|---|---|---|
-| TV1 | Phúc | Dữ liệu | M1: `range ~ pin` | `01_data_cleaning`, `02_eda`, `M1_simple` | ch1, ch2, `3_2_M1`, `4_1_M1` |
-| TV2 | Loan | Phương pháp, kiểm định | M2: log-log | `M2_loglog`, `91_appendix_adam` | `3_1_method`, `3_3_M2`, `4_2_M2`, phụ lục B |
-| TV3 | Học | Ứng dụng | M3: đa biến cho app | `M3_multiple_app` | ch6, `3_4_M3`, `4_3_M3` |
-| TV4 | Minh | So sánh tổng hợp | M4: có tương tác | `M4_interaction`, `90_comparison` | `3_5_M4`, `4_4_M4`, `4_6`, `4_7` |
-| TV5 | Khải | Biên tập, nộp bài | M5: Ridge, Lasso | `M5_ridge_lasso` | ch5, `3_6_M5`, `4_5_M5`, phụ lục A, bib |
+## Contents
 
-Code dùng chung trong `src/evrange/`: TV1 viết `data.py`, `cv.py`, `metrics.py`, `export.py`; TV2 viết `diagnostics.py`.
+- [Overview](#overview)
+- [Key results](#key-results)
+- [Application](#application)
+- [Methodology](#methodology)
+- [Quick start](#quick-start)
+- [Reproducing all results](#reproducing-all-results)
+- [Repository structure](#repository-structure)
+- [Team](#team)
+- [For team members](#for-team-members)
+- [References](#references)
 
-## Cấu trúc repo
+## Overview
 
-```
-ML_lab01/
-├── docs/              đề bài, phân công, quy ước, checklist
-├── data/
-│   ├── raw/           CSV gốc tải từ Kaggle (không sửa)
-│   └── processed/     ev_clean.csv (sinh từ notebooks/01_data_cleaning.ipynb)
-├── src/evrange/       code dùng chung: đọc và làm sạch dữ liệu, GroupKFold, metric, chẩn đoán, xuất kết quả
-├── notebooks/         EDA, M1–M5, so sánh, phụ lục Adam
-├── results/
-│   ├── metrics/       Mx.json, kết quả từng mô hình theo một schema chung (TV4 gom)
-│   ├── cv_predictions/Mx.csv, dự đoán out-of-fold
-│   └── models/        mô hình đã train cho app (+ file meta)
-├── app/
-│   ├── backend/       FastAPI: nạp mô hình, trả dự đoán và khoảng dự báo
-│   └── frontend/      React (Vite): form nhập, kết quả, biểu đồ
-├── report/            LaTeX: mỗi chương một file, chương 3 và 4 mỗi mô hình một file
-└── scripts/           build report, đóng gói file nộp
-```
+The distance an electric vehicle can travel on a full charge is a key specification when comparing electric vehicles, but it depends simultaneously on battery capacity, body type, drivetrain and performance. This project builds and compares **five linear regression models** that predict `range_km` (the estimated real-world range, km) from technical specifications, on the **Electric Vehicle Specs 2025** dataset (477 variants of 162 car models after cleaning).
 
-## Cài đặt
+The focus is not only on the smallest error but on answering: how each specification relates to range, whether the assumptions of linear regression hold, and how far linear regression is usable. The deliverables are a report (in English and Vietnamese), reproducible notebooks and a web application that predicts range.
 
-Python 3.11 trở lên. Chạy ở thư mục gốc repo:
+## Key results
+
+All models are evaluated on the same 5 folds split by car model, so the metrics below are errors on **car models not seen during training** (km scale, mean over the 5 folds).
+
+| Model | Input variables and functional form | Parameters | CV R² | CV RMSE (km) | CV MAE (km) |
+|---|---|---:|---:|---:|---:|
+| M1. Simple regression | Battery capacity | 2 | 0.755 | 48.4 | 37.3 |
+| M2. Log-log | log(battery), log(energy consumption) | 3 | 0.909 | 29.7 | 23.1 |
+| M3. Multiple regression (used in the app) | 8 specifications users can enter themselves | 15 | 0.893 | 32.1 | 24.8 |
+| M4. With interactions | M3 + battery × body type + battery × drivetrain | 23 | 0.901 | 30.6 | 23.3 |
+| M5. Ridge (Lasso) | All 7 numeric variables, vehicle type and brand, standardized | 50 | 0.924 (0.921) | 26.3 (27.0) | 19.2 (19.7) |
+
+Takeaways from the model results:
+
+- **Battery capacity is the strongest and most stable driver:** each kWh is associated with about 4.5 km in simple regression and 4.2–4.3 km in the multiple regression models, holding the other specifications constant.
+- **Simple regression is not enough for prediction:** adding body type, drivetrain and five technical specifications (M3) reduces the RMSE from 48.4 to 32.1 km and removes the systematic bias by body type.
+- **Each kWh of battery does not add the same number of km for every vehicle type:** the F-test of the interaction terms in M4 gives p ≈ 3·10⁻¹⁶, and the conclusion holds with standard errors clustered by car model.
+- **M5 has the smallest error because it additionally uses energy consumption and brand;** without energy consumption, the RMSE of M5 rises to 29.1 km. Among the models that use only the app's 8 specifications, M3 and M4 differ by 1.5 km, less than the variation across folds.
+- **Assumptions:** the residuals of the models are heteroscedastic and correlated between variants of the same car model, so every important test is recomputed with heteroskedasticity-robust (HC3) standard errors and standard errors clustered by car model.
+
+The full analysis is in Chapters 4 and 5 of the [report](report_en/Lab01_Group2_report_EN.pdf).
+
+## Application
+
+**EV Range Lab** is a web application (FastAPI + React) that uses model M3 (its user interface is in Vietnamese):
+
+- Enter 8 technical specifications and get the predicted range with a **95% prediction interval**, updated automatically when a specification changes.
+- **Effect chart:** sweeps one specification across the data range while holding the others constant, to show how the prediction changes; compared against the observed data.
+- **Extrapolation warning** when a specification lies outside the training data range; shows the cross-validated R², RMSE and MAE of the model.
+
+![EV Range Lab interface](report/figures/app/overview.png)
+
+See the [demo video](submission/demo.mp4) and the run instructions in [app/README.md](app/README.md).
+
+## Methodology
+
+- **Data:** each column cross-checked against the source pages on ev-database.org, cleaned (478 → 477 rows), rare categories merged, leakage through the energy consumption column and multicollinearity (VIF) checked. Details in [data/README.md](data/README.md).
+- **Evaluation:** 5 folds split by car model (all variants of a car model are in the same fold), shared by all five models; errors are always computed on the km scale, including for the log model.
+- **Assumption diagnostics:** residuals versus fitted values (LOWESS), Q-Q plot, Durbin–Watson, Breusch–Pagan, Jarque–Bera and VIF for every model; HC3 standard errors and standard errors clustered by the 162 car models for the hypothesis tests.
+- **Appendix:** M1 trained with gradient descent, Adam and AdamW and compared with the closed-form OLS solution.
+
+## Quick start
+
+Requires Python 3.11 or later. Run from the repository root:
 
 ```powershell
 python -m venv .venv
-```
-
-```powershell
 .venv\Scripts\Activate.ps1
-```
-
-```powershell
 pip install -r requirements.txt
 ```
 
-`requirements.txt` có dòng `-e .`, nên package `evrange` được cài ở chế độ editable. Mọi notebook và app import được `from evrange import ...` mà không cần chỉnh `sys.path`. Sửa code trong `src/` thì chỉ cần restart kernel.
+`requirements.txt` installs the `evrange` package (in `src/`) in editable mode, so notebooks and the app can `from evrange import ...` right away.
 
-Notebook: mở bằng VS Code hoặc `jupyter lab`, chọn kernel `.venv`.
-
-## Thứ tự làm
-
-1. **TV1:** tải dữ liệu vào `data/raw/` (xem [data/README.md](data/README.md)), điền tên cột trong `src/evrange/config.py`, viết `data.py`, `cv.py`, `metrics.py`, `export.py`, chạy `01_data_cleaning` để sinh `data/processed/ev_clean.csv`.
-   **TV2:** viết `diagnostics.py`. Trong lúc chờ, cả nhóm đọc giáo trình (mục II, chương 4–8).
-2. **Cả nhóm:** mỗi người làm notebook mô hình của mình (đã có khung theo mẫu chung), chạy xong thì kết quả tự ghi vào `results/` và `report/`. Viết tiểu mục của mình ở chương 3 và 4.
-3. **TV4:** chạy `90_comparison`, viết 4.6–4.7. **TV3:** làm app với mô hình đã chốt, quay video.
-4. **TV5:** ghép report, cả nhóm đọc chéo, TV5 đóng gói và nộp.
-
-## Chạy app
-
-Xem [app/README.md](app/README.md). Tóm tắt: chạy backend bằng `uvicorn` ở cổng 8000, frontend bằng `npm run dev` ở cổng 5173.
-
-## Build report
-
-Cần MiKTeX hoặc TeX Live (XeLaTeX + biber):
+**Run the application** (also requires Node.js 20.19+ or 22.12+), in two terminals:
 
 ```powershell
-.\scripts\build_report.ps1
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --app-dir app/backend
 ```
-
-File PDF nằm ở `report/build/main.pdf`.
-
-## Nộp bài (TV5)
 
 ```powershell
-python scripts/make_submission.py
+cd app/frontend
+npm ci
+npm run build
+npm run preview
 ```
 
-Script tạo `submission/Group 2.zip` theo đúng mục 4 của đề.
+Open <http://127.0.0.1:4173/>.
+
+**Build the report** (requires MiKTeX or TeX Live with XeLaTeX and BibTeX):
+
+```powershell
+.\scripts\build_report.ps1            # Vietnamese report -> report/build/main.pdf
+.\scripts\build_report.ps1 -English   # English report    -> report_en/build/main.pdf
+```
+
+If the build fails because of stale intermediate files, run the same command with `-Clean` and build again.
+
+## Reproducing all results
+
+The results, tables and figures are already in the repository. To regenerate them from scratch:
+
+1. Run the notebooks in `notebooks/` in order (Restart & Run All): `01_data_cleaning` → `02_eda` → `M1_simple`, `M2_loglog`, `M3_multiple_app`, `M4_interaction`, `M5_ridge_lasso` → `91_appendix_adam` → `90_comparison`. Notebook 90 aggregates the results of M1–M5 and checks their consistency (section 2 must report "Không phát hiện vấn đề.", i.e. "No problems found.").
+2. Generate the compact tables and diagnostic figure used by the report (about 1 minute):
+
+   ```powershell
+   python scripts/make_compact_tables.py
+   ```
+
+3. For the English report, redraw the figures with English labels (into `report_en/figures/`):
+
+   ```powershell
+   python scripts/make_figures_en.py
+   ```
+
+   The English tables in `report_en/tables/` are translated copies of the corresponding tables in `report/tables/` (decimal point instead of decimal comma); update them if those tables change.
+4. Build the reports as above. Tables and figures are inserted with macros, so the reports always use the latest numbers.
+
+## Repository structure
+
+<details>
+<summary>Show the directory tree</summary>
+
+```
+ML_lab01/
+├── data/
+│   ├── raw/           original CSV downloaded from Kaggle (unmodified)
+│   └── processed/     ev_clean.csv, the clean data used by every model
+├── src/evrange/       shared code: data cleaning, car-model-based folds, metrics, diagnostics, result export
+├── notebooks/         cleaning, EDA, M1–M5, comparison (90), Adam appendix (91)
+├── results/
+│   ├── metrics/       Mx.json: results of each model in a common schema
+│   ├── cv_predictions/Mx.csv: predictions on unseen data (km)
+│   └── models/        M3.pkl and M3_meta.json for the application
+├── app/
+│   ├── backend/       FastAPI: loads M3, returns predictions, prediction intervals and chart data
+│   └── frontend/      React (Vite): input form, results, charts
+├── report/            Vietnamese LaTeX report; tables/, figures/ generated by notebooks and scripts; Lab01_Nhom2_report.pdf
+├── report_en/         English LaTeX report; English tables/ and figures/; Lab01_Group2_report_EN.pdf
+├── scripts/           build_report.ps1, make_compact_tables.py, make_figures_en.py
+├── submission/        demo.mp4 (demo video)
+└── docs/              assignment, task split, conventions, checklist, handoff notes (in Vietnamese)
+```
+
+</details>
+
+## Team
+
+| Member | Role | Model |
+|---|---|---|
+| Trần Hoàng Phúc | Data: cleaning, EDA, shared pipeline | M1: simple regression |
+| Bùi Thị Bích Loan | Methods and hypothesis testing; GD, Adam, AdamW appendix | M2: log-log |
+| Lê Nguyễn Quốc Học | Web application and demo video | M3: multiple regression for the application |
+| Nguyễn Hữu Gia Minh | Overall comparison and discussion | M4: with interactions |
+| Nguyễn Lê Hoàng Khải | Report editing and submission packaging | M5: Ridge and Lasso |
+
+Lecturers: Dr. Bùi Tiến Lên, MSc. Võ Nhật Tân. Detailed contributions are in Appendix A of the report.
+
+## For team members
+
+These documents are in Vietnamese.
+
+- [Task assignment](docs/phan_cong.md) · [Working conventions](docs/quy_uoc.md) · [Submission checklist](docs/checklist_nop_bai.md)
+- Handoff notes: [Member 1](docs/handoff_TV1.md) · [Member 2](docs/handoff_TV2_Loan.md) · [Member 4](docs/handoff_TV4.md)
+- **Submission:** a group representative creates the file `Group 2.zip` as described in Section 4 of the assignment, containing the PDF report (built from the latest `main`, also available as `report/Lab01_Nhom2_report.pdf`), the video `submission/demo.mp4`, `requirements.txt`, the `data/` folder and the GitHub link of this repository in place of the source code folder; then uploads it to Moodle.
+
+## References
+
+- U. Ahir, *Electric Vehicle Specs Dataset (2025)*, Kaggle, version 1, June 2025, CC BY 4.0 license: <https://www.kaggle.com/datasets/urvishahir/electric-vehicle-specifications-dataset-2025>
+- EV Database, the original source of the data: <https://ev-database.org>
+- Bùi Tiến Lên, *Phân tích dữ liệu* [Data Analysis], Faculty of Information Technology, University of Science, VNU-HCM, 2023 (in Vietnamese).
+
+The full list (statistical tests, libraries) is in the References section of the report.

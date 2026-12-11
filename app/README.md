@@ -1,6 +1,6 @@
 # EV Range Lab
 
-Ứng dụng tiếng Việt của nhóm ML_lab01 để dự đoán quãng đường xe điện và khám phá dữ liệu EV Specs 2025. Trang web dùng mô hình M3 và mở thẳng vào form thông số xe.
+Ứng dụng tiếng Việt của nhóm ML_lab01 để dự đoán quãng đường xe điện và khám phá dữ liệu EV Specs 2025. Trang web dùng mô hình M3 và mở thẳng vào form thông số xe. Giao diện gọi chung là "Hồi quy tuyến tính đa biến"; mô hình bên dưới vẫn là M3 (8 thông số, xem chương 6 của report). Video demo: `submission/demo.mp4`.
 
 ## Chạy và kiểm tra
 

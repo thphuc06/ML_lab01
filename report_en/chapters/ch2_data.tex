@@ -1,0 +1,68 @@
+% =============================================================================
+% Chapter 2. Data (target: ~2.75 pages)
+% =============================================================================
+\chapter{Data}\label{ch:data}
+
+\section{Data source and verification}\label{sec:data-source}
+The group uses the \emph{Electric Vehicle Specs Dataset (2025)} by Urvish Ahir on Kaggle~\cite{kaggle_ev2025} (version 1, updated 20 June 2025, CC BY 4.0 license), collected from ev-database.org~\cite{evdatabase}. The raw file has 478 rows (each row is one electric vehicle variant) and 22 columns.
+
+To pin down exactly which quantity each column measures, the group cross-checked three models against the source pages on ev-database.org (Table~\ref{tab:data-verify}) and drew four key points: (1)~\texttt{range\_km} matches the \emph{EVDB Real Range}, which is shorter than the WLTP figure (e.g.\ ID.3 Pro S: 465~km versus 558~km WLTP); (2)~\texttt{battery\_kwh} is the \emph{useable} capacity, even though the Kaggle description says ``gross capacity''; (3)~\texttt{fast\_charge\_kw} is the \emph{average} 10--80\% DC charging power, not the peak power; and (4)~\texttt{efficiency\_wh\_km} is not defined consistently across cars: for the ID.3 it is the WLTP consumption, whereas for the EQS 450+ it is the real-world consumption (approximately battery divided by range). The Abarth 500e alone deviates slightly in three columns (battery 37.8 versus 37.3~kWh, consumption 149 versus 141~Wh/km, DC charging 67 versus 65~kW), most likely because the source page updated its specifications after the data were collected (June 2025), since the Fiat 500e with the same 42~kWh battery pack is already recorded at 37.3~kWh in the data; all deviations are below 6\% and do not affect the four conclusions above.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cross-check of the data against ev-database.org (accessed 29 November -- 10 December 2026). Each cell: value in the data / on the source page (in parentheses, another field on the page for comparison)}\label{tab:data-verify}
+  \footnotesize
+  \inputtablefit{data_verify}
+\end{table}
+
+\section{Preprocessing}\label{sec:data-preprocess}
+The cleaning pipeline is implemented with pandas and NumPy~\cite{mckinney2010pandas,harris2020numpy} and consists of six steps:
+\begin{enumerate}[nosep]
+  \item \textbf{Drop constant and identifier columns:} drop \texttt{battery\_type} (100\% lithium-ion), \texttt{fast\_charge\_port} (476/478 are CCS) and \texttt{source\_url} (a unique link per row), as they do not help distinguish cars.
+  \item \textbf{Handle missing data:} drop \texttt{number\_of\_cells} (missing in 202/478 rows, 42\%, not used in any model); fill in the brand name for 1 car with a missing \texttt{model} (brand firefly); drop 1 row (Renault 5 E-Tech 40kWh 95hp) with a missing \texttt{fast\_charge\_kw}, because it is an input of M3 and there is no basis for imputing it; keep \texttt{torque\_nm} (7 missing) and \texttt{towing\_capacity\_kg} (26 missing) as they are, since they are not used in any model.
+  \item \textbf{Standardize numeric types:} convert \texttt{cargo\_volume\_l} from string to number (3 values recorded as ``Banana Boxes'' become missing; 4 missing in total).
+  \item \textbf{Drop redundant columns:} inspecting the data shows that \texttt{segment} codes with prefix \texttt{J} almost entirely coincide with SUV, prefix \texttt{N} coincides with van, and the remaining segment codes duplicate the size information already captured by \texttt{length\_mm}; \texttt{segment} is therefore dropped to avoid redundant dummy variables.
+  \item \textbf{Merge rare categories:} merge Cabriolet (5 cars) and Coupe (2 cars) into \texttt{Coupe/Cabriolet} (7 cars); merge brands with fewer than 5 cars (49 cars) into \texttt{Other} (32 brand groups remain), to avoid categories that are absent from the training set of some folds.
+  \item \textbf{Create car-model groups:} derive a \texttt{model\_group} column (brand + model line, e.g.\ \emph{mercedes-benz eqe}) from \texttt{model} to split the cross-validation by group (Section~\ref{sec:data-split}).
+\end{enumerate}
+After cleaning, \textbf{477 rows, 19 columns and 162 car models} remain. The five remaining numeric variables (\texttt{width\_mm}, \texttt{height\_mm}, \texttt{torque\_nm}, \texttt{towing\_capacity\_kg}, \texttt{cargo\_volume\_l}) are used only when exploring correlations and are not included in the model variable sets.
+
+\section{Visualization and distributional characteristics}\label{sec:data-viz}
+Plots are produced with Matplotlib~\cite{hunter2007matplotlib}. The target \texttt{range\_km} spans 135 to 685~km (mean 393~km, median 400~km, standard deviation 103~km), with a nearly symmetric distribution (skewness $-0.16$, Figure~\ref{fig:eda-range-hist}) and no outliers under the $1.5\,\text{IQR}$ rule. Taking the logarithm makes the distribution more left-skewed (skewness $-0.83$), so the group keeps \texttt{range\_km} on the km scale for the baseline models; M2 uses the log only because of its multiplicative/divisive functional form.
+
+\modelfigfixed[0.7\linewidth]{eda/range_hist}{Distribution of \texttt{range\_km} (left) and $\log(\texttt{range\_km})$ (right)}{fig:eda-range-hist}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Descriptive statistics and variance inflation factors (VIF) of the seven numeric variables used in the models ($n=477$, no missing data)}\label{tab:eda-vif}
+  \footnotesize
+  \inputtablefit{compact_eda_vif}
+\end{table}
+
+\paragraph{Numeric variables.} Table~\ref{tab:eda-vif} summarizes the seven main numeric variables together with their VIF. Figure~\ref{fig:eda-corr-scatter} shows that battery capacity has the strongest correlation with \texttt{range\_km} ($r = 0.88$), followed by top speed ($0.73$), DC charging power ($0.72$) and acceleration time ($-0.71$) - all strong correlations on the classification scale for correlation coefficients ($0.7 \le |r| < 0.9$)~\cite[p.~165]{builen_ptdl}. In contrast, energy consumption has almost no simple linear correlation with range ($r = 0.02$) but is positively correlated with battery capacity ($r = 0.38$). The relationships between \texttt{range\_km} and the four strongest variables are broadly close to linear, most clearly for battery capacity.
+
+\begin{figure}[H] % pinned in Section 2.3
+  \centering
+  \begin{subfigure}[c]{0.45\linewidth}
+    \centering
+    \figslot{eda/corr}{\linewidth}
+    \caption{Pearson correlation matrix}\label{fig:eda-corr}
+  \end{subfigure}\hfill
+  \begin{subfigure}[c]{0.53\linewidth}
+    \centering
+    \figslot{eda/scatter_top}{\linewidth}
+    \caption{\texttt{range\_km} against the four most strongly correlated variables}\label{fig:eda-scatter}
+  \end{subfigure}
+  \caption{Correlations among the numeric variables and their linear relationships with \texttt{range\_km}}\label{fig:eda-corr-scatter}
+\end{figure}
+
+\paragraph{Categorical variables and imbalance.} Figure~\ref{fig:eda-box} shows a clear separation between groups: the median of FWD (295~km) is lower than that of RWD (435~km) and AWD (455~km); by body type, vans have the lowest median (235~km), while sedan, liftback and station/estate are the highest (485--495~km). Because the groups also differ in battery capacity, multivariable models (M3, M4) are needed to separate the individual effect of each factor. The data are imbalanced both in the output (66\% of the cars lie within 300--500~km; only 14 cars are below 200~km and 6 cars are at 600~km or above) and in the categorical variables (SUVs make up 51\%, Coupe/Cabriolet only 7 cars). The group keeps the real catalog distribution (no oversampling/undersampling), merges small groups, and reports errors per body type during evaluation.
+
+\modelfigfixed[0.78\linewidth]{eda/box_drivetrain_body}{\texttt{range\_km} by drivetrain and body type ($n$: number of cars in each group)}{fig:eda-box}
+
+\section{Data leakage, multicollinearity and car-model-based folds}\label{sec:data-split}
+\paragraph{Leakage check for \texttt{efficiency\_wh\_km}.}\label{sec:data-leak-vif} If energy consumption were always computed as battery divided by range, the ratio $\pin \times 1000 / (\text{efficiency} \times \range)$ would equal 1 for every car. In fact, over the 477 cars the median ratio is \textbf{1.187}, \textbf{86.0\%} of the cars exceed 1.05 (consistent with WLTP consumption figures that correspond to a longer range than the EVDB Real Range), 11.3\% lie within $1 \pm 5\%$, and only \textbf{4.2\% (20 cars)} lie within $1 \pm 2\%$. The group concludes that there is no leakage across the dataset as a whole, but still checks sensitivity by removing these 20 cars in M2 and by comparing the errors on this group in Section~\ref{sec:comparison}.
+
+\paragraph{Multicollinearity.} On the VIF assessment scale~\cite[p.~166]{builen_ptdl} (below 2: negligible; 2--5: moderate; 5--10: fairly serious; 10 and above: multicollinearity is certainly present), Table~\ref{tab:eda-vif} shows that energy consumption has $\text{VIF} = 1.98$ ($<2$), five variables fall in the 2--5 range (moderate), and top speed alone reaches $\text{VIF} = 5.31$ (in the 5--10 range, fairly serious) because of its strong correlation with acceleration time ($r = -0.82$). No variable exceeds the threshold of 10, so the group does not drop any variable yet, but the two performance variables must be interpreted with caution in multiple regression models and are further checked with penalized regression (M5).
+
+\paragraph{Group-based cross-validation split (GroupKFold style).} 126 of the 162 car models have two or more variants, accounting for \textbf{92\% of the rows} (the Porsche Taycan alone has 22 variants), with very similar specifications. If the rows were split at random, the test set would contain ``sibling'' variants of cars in the training set, making the error estimate artificially optimistic. Therefore, all models share one and the same split into \textbf{5 folds by \texttt{model\_group}}, following the idea of GroupKFold~\cite{pedregosa2011sklearn} but implemented by the group (shuffle the car models with seed 42, then assign each car model in turn to the fold that currently has the fewest rows), which yields five balanced folds of 95--96 cars and 31--33 car models each (mean range per fold from 351.1 to 418.3~km). In addition, the structure of several variants per car model violates the Gauss--Markov assumption of independent observations~\cite[p.~139]{builen_ptdl}: splitting by group ensures an honest measurement of prediction error, while the standard errors of the coefficients must be re-examined with standard errors clustered by car model.

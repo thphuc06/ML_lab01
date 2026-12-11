@@ -1,0 +1,10 @@
+% =============================================================================
+% 3.4 M3: Multiple regression used in the application
+% =============================================================================
+\section{M3: Multiple regression used in the application}\label{sec:M3-design}
+\begin{equation}\label{eq:M3}
+  \range = \beta_0 + \beta_1\pin + \boldsymbol\beta_{\text{spec}}^\top \mathbf{x}_{\text{spec}} + \boldsymbol\gamma^\top\mathbf{d}_{\text{drive}} + \boldsymbol\delta^\top\mathbf{d}_{\text{body}} + \varepsilon,
+\end{equation}
+where $\mathbf{x}_{\text{spec}}$ contains five additional numeric variables on their original scales: top speed (km/h), 0--100~km/h acceleration (s), 10--80\% DC fast-charging power (kW), number of seats and length (mm); the two categorical variables are dummy-encoded with the default reference categories AWD and Coupe/Cabriolet (15 parameters in total).
+
+\textbf{Design rationale:} M3 extends M1 with seven technical specifications that can be looked up directly, to distinguish between cars with the same battery capacity. The group deliberately leaves \texttt{efficiency\_wh\_km} out of M3 because this column mixes two different definitions in the source data (Section~\ref{sec:data-source}) and there is no consistent standard for users to enter it themselves in the application interface. M3 tests how much this set of eight specifications reduces the error compared with M1 and how the battery coefficient changes when the other specifications are controlled for.

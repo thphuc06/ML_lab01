@@ -1,0 +1,8 @@
+% =============================================================================
+% 3.2 M1: Simple regression
+% =============================================================================
+\section{M1: Simple regression}\label{sec:M1-design}
+\begin{equation}\label{eq:M1}
+  \range = \beta_0 + \beta_1 \cdot \pin + \varepsilon.
+\end{equation}
+\textbf{Design rationale:} battery capacity is the variable most strongly correlated with \texttt{range\_km} ($r = 0.88$, Figure~\ref{fig:eda-scatter}), and the target has a nearly symmetric distribution, so it is kept on the km scale. M1 serves as the baseline: every subsequent model contains battery capacity, which makes it possible to isolate the improvement coming from the additional variables and to track how the battery coefficient shifts from simple to multiple regression. If the simple model were good enough, the residuals of M1 would be spread evenly around 0 and would not depend on vehicle type.

@@ -27,6 +27,9 @@ một số điểm dưới đây, để notebook so sánh `90_comparison` gom đ
 >   (tr. 143) với phương sai thay đổi (tr. 146) (Loan); **`references.bib`** đổi năm giáo trình 2021 → 2023 theo trang
 >   bìa (Khải). Các số trang giáo trình đã đối chiếu trực tiếp với sách.
 > - Report build **20 trang**, 0 lỗi, 0 overfull, không còn tham chiếu thiếu.
+>
+> **PR #15 đã merge (11/12).** Phần của TV4 hoàn tất: M4, notebook 90, mục 3.5, 4.1, 4.2, 4.3.3, 4.4. Việc còn lại của
+> cả nhóm là đọc chéo; đóng gói và nộp là việc của TV5 (xem [checklist](checklist_nop_bai.md)).
 
 | Thành phần | Trạng thái |
 |---|---|

@@ -5,6 +5,10 @@ Ngày chuẩn bị: 01/12/2026. Repo: https://github.com/thphuc06/ML_lab01
 > **Cập nhật 09/12/2026:** bảng mục 1 là trạng thái lúc setup (01/12), đã cũ. Hiện tại: thư viện đã cài,
 > `diagnostics.py` và M2 đã vào `main` (PR #3); mục 3.1, 3.3, 4.2 và phụ lục B (Adam/AdamW) đã viết xong và
 > nằm trong PR tiếp theo của nhánh `tv2-method`. Kiến thức phụ lục B ở mục 8.
+>
+> **Cập nhật 11/12/2026 (trạng thái cuối):** mọi việc trong checklist mục 4 đã xong (PR #3, #10 và #13, gộp qua #14, đã vào `main`);
+> các ô chưa tick bên dưới là trạng thái lúc setup. Report bản cuối 20 trang: M2 nằm ở mục 4.3.1 (gộp với M1), mục 3.1
+> giữ trích giáo trình kèm số trang (đã đối chiếu với sách) và build bằng XeLaTeX + BibTeX, không dùng biber.
 
 ## 1. Trạng thái trên máy (lúc setup 01/12)
 

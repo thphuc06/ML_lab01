@@ -1,0 +1,46 @@
+% =============================================================================
+% Appendix B. Gradient descent, Adam and AdamW (target: ~2 pages)
+% Figure and table generated from notebooks/91_appendix_adam.ipynb (English copies: scripts/make_figures_en.py)
+% =============================================================================
+\chapter{Gradient Descent, Adam and AdamW}\label{app:adam}
+
+\section{Why gradient descent is needed and the role of feature scaling}
+For linear regression, the squared loss $L(\mathbf w) = \frac{1}{2n}\|\mathbf y - X\mathbf w\|^2$ is a convex quadratic function, so the equation $\nabla L(\mathbf w) = \mathbf 0$ gives the linear system $X^\top X\mathbf w = X^\top\mathbf y$, which has the closed-form solution~\eqref{eq:ols}. When the model passes through a non-linear function, for example logistic regression $p = \sigma(\mathbf x^\top\mathbf w)$ with $\sigma(z) = 1/(1+e^{-z})$, the zero-gradient condition contains $\sigma$ and cannot be solved in closed form; an iterative algorithm that moves step by step in the direction that decreases the loss is then needed.
+
+Gradient descent (GD) updates:
+\begin{equation}\label{eq:gd}
+  \mathbf w_t = \mathbf w_{t-1} - \eta\,\nabla L(\mathbf w_{t-1}),\qquad
+  \nabla L(\mathbf w) = -\tfrac{1}{n} X^\top(\mathbf y - X\mathbf w).
+\end{equation}
+For a quadratic loss with Hessian matrix $H = X^\top X/n$, GD converges only if $\eta < 2/\lambda_{\max}(H)$, and the convergence rate along the direction of the smallest eigenvalue is proportional to $\eta\lambda_{\min}$, so the larger the condition number $\kappa = \lambda_{\max}/\lambda_{\min}$, the slower GD becomes. For M1, on the original scale (kWh, km) we have $\lambda_{\min} = 0.0696$ and $\lambda_{\max} = 5905$, i.e.\ $\kappa = 8.49\times 10^4$, and the convergence threshold is only $\eta_{\max} = 3.39\times 10^{-4}$; standardizing $x$ and $y$ (subtracting the mean and dividing by the standard deviation) brings both eigenvalues and the condition number to exactly 1 ($\eta_{\max} = 2$).
+
+\section{Adam and AdamW}
+Adam~\cite{kingma2015adam} maintains moving averages of the gradient $\mathbf g_t$ and of the squared gradient for each parameter, with a correction for the bias caused by zero initialization:
+\begin{equation}\label{eq:adam}
+  \mathbf m_t = \beta_1\mathbf m_{t-1} + (1-\beta_1)\mathbf g_t,\quad
+  \mathbf v_t = \beta_2\mathbf v_{t-1} + (1-\beta_2)\mathbf g_t^2,\quad
+  \mathbf w_t = \mathbf w_{t-1} - \eta\,\frac{\mathbf m_t / (1-\beta_1^t)}{\sqrt{\mathbf v_t / (1-\beta_2^t)} + \varepsilon}.
+\end{equation}
+Because of the division by $\sqrt{\hat{\mathbf v}_t}$, the update step of each parameter is approximately $\eta$ in that parameter's scale and is not very sensitive to the magnitude of the gradient. The default hyperparameters in the original paper~\cite{kingma2015adam} are $\eta = 0.001$, $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\varepsilon = 10^{-8}$.
+
+When an $L_2$ penalty is added ($\lambda\mathbf w$ in the gradient), in Adam this penalty is also divided by $\sqrt{\hat{\mathbf v}_t}$, so parameters with large gradients are penalized less. AdamW~\cite{loshchilov2019adamw} decouples weight decay from the adaptive normalization step by subtracting $\eta\lambda\mathbf w_{t-1}$ directly, pulling every parameter toward 0 at the same rate. Since it optimizes a penalized problem, AdamW does not converge to the OLS solution when $\lambda > 0$.
+
+\section{Comparison experiment on M1}
+All three algorithms use all 477 cars at every iteration (starting from $\mathbf w = \mathbf 0$, with the same squared loss as OLS); solutions on the standardized scale are converted back to km and kWh for comparison with the closed-form OLS solution ($\hat\beta_0 = 61.783$~km, $\hat\beta_1 = 4.475$~km/kWh; Figure~\ref{fig:adam-loss}, Table~\ref{tab:adam-compare}).
+
+\modelfig[0.92\linewidth]{adam/loss_curves}{Relative difference between the loss and the OLS loss by iteration (log--log axes; the floor at $10^{-16}$ means the OLS solution is matched up to rounding error). (a) Original scale, 50\,000 iterations; (b) standardized $x, y$, 3\,000 iterations}{fig:adam-loss}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Final coefficients compared with the OLS solution for M1. ``Final loss'': relative difference at the last iteration; ``Max last 10\%'': largest difference over the last 10\% of iterations; ``Iteration reaching $< 10^{-6}$'': first iteration at which the relative loss difference falls below $10^{-6}$}\label{tab:adam-compare}
+  \scriptsize
+  \inputtablefit{B_adam_compare}
+\end{table}
+
+\begin{itemize}[nosep]
+  \item \textbf{Learning rate and standardization:} on the original scale, GD with $\eta = 3.5\times 10^{-4} > 2/\lambda_{\max}$ diverges; with $\eta = 3\times 10^{-4}$, after 50\,000 iterations the intercept only reaches 40.05~km (far from 61.78~km) because the eigenvalue along the intercept direction is too small. Adam ($\eta = 0.1$) adapts its step size and reaches the OLS solution after 6\,434 iterations even without standardization. With standardized $x, y$, GD ($\eta = 0.1$) needs only 72 iterations to converge and stays at the OLS solution.
+  \item \textbf{Choosing the learning rate for Adam:} on the standardized scale, $\eta = 0.001$ needs 2\,555 iterations, and after 3\,000 iterations the intercept is still off by 0.02~km; $\eta = 0.01$ needs 235 iterations; $\eta = 0.1$ reaches the $10^{-6}$ threshold after 76 iterations but oscillates around the solution. With a fixed $\eta$, when the gradient approaches 0, $\hat{\mathbf v}_t$ also becomes small, so the Adam step does not vanish as in GD and the loss periodically bounces back up (after $10^4$ iterations in Figure~\ref{fig:adam-loss}a and after $10^3$ iterations in Figure~\ref{fig:adam-loss}b); this is why applications of Adam usually decay $\eta$ according to a schedule.
+  \item \textbf{AdamW:} with $\lambda = 0.01$ on the standardized scale, weight decay shrinks the standardized slope toward 0, so the back-transformed battery coefficient decreases slightly to 4.474~km/kWh, which in turn raises the intercept slightly to 61.907~km (since $\hat\beta_0 = \bar y - \hat\beta_1\bar x$), and the loss stops at a floor of $4.8\times 10^{-7}$ above OLS - similar to the $L_2$ regularization effect of Ridge in M5. Because $\lambda$ is small, this floor is still just below the $10^{-6}$ threshold (after 2\,320 iterations), unlike GD and Adam, which get as close as $10^{-14}$--$10^{-16}$.
+\end{itemize}
+
+\textbf{Conclusion of the appendix:} the iterative algorithms (except the penalized AdamW) converge to the exact OLS solution of M1 when the learning rate is chosen appropriately, confirming that the estimates in this report do not depend on the solution method; at the same time, for linear regression the closed-form solution remains optimal because it is exact and requires no hyperparameter tuning.

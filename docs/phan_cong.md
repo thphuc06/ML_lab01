@@ -12,7 +12,7 @@ Nhóm dự đoán range_km của xe điện từ thông số kỹ thuật bằng
 | TV1 (Phúc) | Dữ liệu | M1: hồi quy đơn range ~ pin | Chương 1, chương 2; M1 ở chương 3 và 4 |
 | TV2 (Loan) | Phương pháp và kiểm định | M2: log-log dạng vật lý | Mục 3.1; M2; phụ lục Adam (nếu làm) |
 | TV3 (Học) | Ứng dụng | M3: đa biến dùng cho app | Chương 6; M3; video demo |
-| TV4 (Minh) | So sánh tổng hợp | M4: có tương tác | Mục 4.6–4.7; M4 |
+| TV4 (Minh) | So sánh tổng hợp | M4: có tương tác | Mục 4.1, 4.2, 4.4 (bản cuối; trước là 4.6–4.7); M4 |
 | TV5 (Khải) | Biên tập và nộp bài | M5: Ridge và Lasso | Chương 5, tài liệu tham khảo, phụ lục, ghép report và nộp; M5 |
 
 ## 2. Thầy yêu cầu gì
@@ -69,15 +69,15 @@ Lưu ý khi nộp:
 |---|---|---|
 | Chọn dataset dạng bảng trên UCI hoặc Kaggle, ưu tiên bộ mới. | Đã xong: EV Specs 2025 | — |
 | Đọc giáo trình Phân tích dữ liệu (Bùi Tiến Lên), mục II, chương 4, 5, 6; đọc thêm chương 7 (hồi quy đơn) và 8 (hồi quy bội). | — | Cả nhóm |
-| Trọng tâm là phân tích dữ liệu, xem mô hình đó như thế nào và có dùng được hay không; không cần là mô hình tốt nhất. | Phần đánh giá từng mô hình; 4.7; chương 5 | Mỗi người; TV4; TV5 |
+| Trọng tâm là phân tích dữ liệu, xem mô hình đó như thế nào và có dùng được hay không; không cần là mô hình tốt nhất. | Phần đánh giá từng mô hình (4.3); 4.4; chương 5 | Mỗi người; TV4; TV5 |
 | Phân biệt loss của mô hình với độ lỗi thực tế; sai số e xấp xỉ phân phối chuẩn (chuẩn hóa thì xấp xỉ N(0,1)). | 3.1; mỗi mô hình báo lỗi trên dữ liệu chưa thấy và có Q-Q plot phần dư | TV2; mỗi người |
-| Không phải bài toán nào cũng dùng được hồi quy tuyến tính, phải xem xét kỹ. | Chẩn đoán của từng mô hình; 4.7 | Mỗi người; TV4 |
-| Hồi quy đơn khác hồi quy bội. | 3.1; so sánh M1 với M3 ở 4.7 | TV2; TV4 |
+| Không phải bài toán nào cũng dùng được hồi quy tuyến tính, phải xem xét kỹ. | Chẩn đoán chung (4.2); 4.4.3 | Mỗi người; TV4 |
+| Hồi quy đơn khác hồi quy bội. | 3.1; so sánh M1 với M3 ở 4.4.2 | TV2; TV4 |
 | Sigmoid không có nghiệm dạng đóng nên mới dùng gradient descent. Tìm hiểu Adam và AdamW. | Phụ lục B | TV2 |
 
 ## 3. Khung report
 
-Độ dài mục tiêu khoảng 15 trang (đề khuyến nghị 10–20). File LaTeX tương ứng nằm trong `report/`.
+Đề khuyến nghị 10–20 trang. File LaTeX tương ứng nằm trong `report/`. Bảng dưới là khung ban đầu; khi ghép report (10/12), TV5 tái cấu trúc chương 4 để rút gọn, **bản cuối 20 trang** (tính cả bìa, mục lục, tài liệu tham khảo và phụ lục), cấu trúc chương 4 ghi ngay dưới bảng.
 
 | Chương | Nội dung | Người viết | Trang | File |
 |---|---|---|---|---|
@@ -91,6 +91,20 @@ Lưu ý khi nộp:
 | 5. Kết luận và insight | Insight, LR dùng được đến đâu, hạn chế, hướng phát triển | TV5 | ~1 | `chapters/ch5_conclusion.tex` |
 | 6. Ứng dụng | Tính năng, input/output, tích hợp mô hình, biểu đồ, cảnh báo ngoại suy | TV3 | ~2 | `chapters/ch6_application.tex` |
 | Tài liệu tham khảo, phụ lục | References, bảng phân công, Adam/AdamW | TV5, TV2 | — | `references.bib`, `appendix/` |
+
+**Chương 4 trong bản cuối** (thứ tự `\input` trong `chapters/ch4_evaluation.tex`):
+
+| Mục | Nội dung | Người viết | File |
+|---|---|---|---|
+| 4.1 So sánh tổng quan | Bảng và hình so sánh 5 mô hình, loss train và lỗi thực tế, kiểm tra rò rỉ | TV4 | `chapters/ch4/4_6_comparison.tex` |
+| 4.2 Chẩn đoán giả định | Bảng chẩn đoán và lưới hình phần dư, Q-Q của cả 5 mô hình | TV4, TV5 | `chapters/ch4/4_6_comparison.tex` |
+| 4.3.1 M1 và M2 | Gộp chung một bảng hệ số, kiểm định | TV1, TV2 | `chapters/ch4/4_1_M1.tex` (`4_2_M2.tex` để trống) |
+| 4.3.2 M3 | Bảng hệ số OLS và theo cụm | TV3 | `chapters/ch4/4_3_M3.tex` |
+| 4.3.3 M4 | Độ dốc pin theo nhóm, bảng hệ số đầy đủ | TV4 | `chapters/ch4/4_4_M4.tex` |
+| 4.3.4 M5 | Ridge, Lasso, độ nhạy | TV5 | `chapters/ch4/4_5_M5.tex` |
+| 4.4 Thảo luận | Hệ số pin qua các mô hình, M1 so với M3, mô hình nào dùng được | TV4 | `chapters/ch4/4_7_discussion.tex` |
+
+Mô hình dùng trong app (M3) do TV3 chốt và trình bày ở chương 6.
 
 ## 4. Năm mô hình
 
@@ -125,8 +139,8 @@ Nếu nhóm muốn có thêm mô hình đa biến đầy đủ bằng OLS (R² b
 
 ### TV4: So sánh tổng hợp (Minh)
 - **Mô hình:** M4, có tương tác.
-- **Việc riêng:** gom kết quả của cả 5 mô hình vào bảng và biểu đồ so sánh; viết mục 4.6 và 4.7; thống nhất với TV3 mô hình nào được đưa vào app.
-- **Bàn giao:** bảng và hình so sánh, mục 4.6–4.7, tiểu mục M4.
+- **Việc riêng:** gom kết quả của cả 5 mô hình vào bảng và biểu đồ so sánh; viết mục 4.1, 4.2 và 4.4 (khung ban đầu: 4.6, 4.7); thống nhất với TV3 mô hình nào được đưa vào app.
+- **Bàn giao:** bảng và hình so sánh, mục 4.1, 4.2, 4.4, tiểu mục M4 (4.3.3).
 
 ### TV5: Biên tập và nộp bài (Khải)
 - **Mô hình:** M5, Ridge và Lasso (kèm OLS đầy đủ làm đối chứng nếu nhóm muốn).

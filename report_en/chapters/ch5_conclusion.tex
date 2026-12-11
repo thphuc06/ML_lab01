@@ -1,0 +1,27 @@
+% =============================================================================
+% Chapter 5. Conclusions and insights (target: ~0.9--1.0 page, concise, no repetition of Ch. 4)
+% =============================================================================
+\chapter{Conclusions and Insights}\label{ch:conclusion}
+
+\section{Key insights from the model results}
+From the coefficients, cross-validation metrics and tests of the five models on the same 5 folds split by car model (477 variants, 162 car models), four direct conclusions emerge:
+\begin{enumerate}[nosep]
+  \item \textbf{Battery capacity is the strongest and most stable driver:} battery capacity alone explains 77.4\% of the variation in \texttt{range\_km} ($\text{CV } R^2 = 0.755$), and the battery coefficient on the km scale falls by only about 6\% from simple regression (4.48~km/kWh) to the multiple regression models (4.20--4.29~km/kWh).
+  \item \textbf{Distinguishing vehicle types and group-specific slopes determines prediction accuracy:} adding body type and drivetrain dummies (M3) removes the systematic bias by body type to within $\pm 2.1$~km for the large groups and reduces the CV RMSE by 16.3~km; letting the battery slope vary by group (M4) is confirmed by the $F$-test, robustly under all three types of SE ($p < 10^{-4}$ for each interaction block).
+  \item \textbf{Energy consumption improves prediction but does not follow the $1:-1$ inverse proportionality:} M2 does not reject a battery elasticity of 1 ($p_{\text{cluster}} = 0.16$) but rejects a consumption elasticity of $-1$ ($\hat\beta_2 = -0.668$, $p_{\text{cluster}} = 2.5\times 10^{-7}$); at the same time, M2 and M5 have larger errors on the group of 20 cars with a ratio close to 1, which rules out the possibility that their predictive advantage comes from data leakage.
+  \item \textbf{Training loss becomes more optimistic than the real-world error as the number of parameters grows:} the gap $\text{CV RMSE} - \text{training RMSE}$ increases from $-0.6$~km (M1) to $6.4$~km (M5 Ridge), confirming that models must be selected by out-of-sample error (CV by car model) rather than by goodness of fit on the training set.
+\end{enumerate}
+
+\section{How far linear regression is usable}
+Linear regression \textbf{is usable for this problem in its multivariable form, but insufficient as a simple regression}:
+\begin{itemize}[nosep]
+  \item \textbf{For prediction:} the multiple regression models reach $\text{CV } R^2 = 0.893$--$0.924$ (RMSE 26.3--32.1~km) on new car models, good enough for reference estimates; with the eight specifications users can enter themselves, M3 (32.1~km) and M4 (30.6~km) differ by less than the standard deviation across folds.
+  \item \textbf{For explanation and inference:} all four OLS models violate cluster independence ($\text{DW} = 0.66$--$0.98$) and constant variance ($\text{BP } p \le 0.016$), and normality of the residuals is not rejected only for M2 ($p = 0.38$). Therefore, the OLS coefficients remain usable for explaining average trends, but every significance test must use robust/cluster-robust standard errors, and 95\% prediction intervals based on a single common variance are uneven across range levels. M5 prioritizes prediction over explanation.
+\end{itemize}
+
+\section{Limitations and future work}
+\begin{itemize}[nosep]
+  \item \textbf{Sample size, imbalance and source data:} the data contain only 477 variants (Coupe/Cabriolet 7 cars, Station/Estate 27 cars; the fold with many vans always has the largest error), the target is the EVDB Real Range estimate, and the energy consumption column mixes two definitions $\to$ the set of car models should be expanded with a more consistently measured source.
+  \item \textbf{Individual errors and non-linear models:} even the multiple regression models still have extreme deviations (close to $-200$~km in M3/M4 for the Mercedes G~580; $+150$/$-160$~km out of fold in M5) $\to$ non-linear models should also be compared on the same 5 folds by car model.
+  \item \textbf{Improving the application and inference:} upgrade the application to support M4 (so that the battery effect curve reflects the slope specific to each vehicle type), estimate prediction intervals that adapt to heteroscedasticity (quantile regression or WLS), and replace the univariate extrapolation check with a multivariate distance (leverage/Mahalanobis).
+\end{itemize}

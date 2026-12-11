@@ -10,6 +10,7 @@
 - **Chỉ sửa file mình phụ trách** (cột "chủ" ở bảng dưới). Muốn sửa file của người khác thì nhắn người đó hoặc ghi chú trong PR.
 - Commit nhỏ, message tiếng Việt hoặc tiếng Anh đều được, nói rõ làm gì: `M1: thêm Q-Q plot`, `ch2: viết mục tiền xử lý`.
 - Không commit: `.venv/`, `node_modules/`, file build LaTeX, video, file zip, `kaggle.json` (đã có trong `.gitignore`).
+  Ngoại lệ duy nhất: video demo nộp bài `submission/demo.mp4` (TV3 đã commit để video có sẵn khi tạo file nộp).
 
 | File / thư mục | Chủ |
 |---|---|
@@ -21,12 +22,14 @@
 | `notebooks/M4_*`, `90_*` | TV4 |
 | `notebooks/M5_*`, `scripts/`, `requirements.txt` | TV5 |
 | `report/main.tex`, `preamble.tex`, `references.bib`, `appendix/A_*` | TV5 (mọi người được thêm entry vào `.bib`) |
-| `report/chapters/...` | theo bảng ở [phan_cong.md](phan_cong.md) mục 3 |
+| `report/chapters/...` | theo bảng ở [phan_cong.md](phan_cong.md) mục 3 (kèm bảng chương 4 của bản cuối) |
+| `scripts/make_compact_tables.py`, `report/tables/compact_*` | TV5 (sinh tự động, không sửa tay) |
+| `report/Lab01_Nhom2_report.pdf` | TV5: bản PDF cuối để xem trên GitHub, chép từ `report/build/main.pdf` mỗi khi report thay đổi |
 
 ## 2. Dữ liệu và đánh giá
 
 - Mọi notebook đọc dữ liệu bằng `evrange.data.load_clean()`. **Không** đọc trực tiếp CSV, **không** tự chia train/test.
-- Đánh giá chéo bằng `evrange.cv` (GroupKFold 5 fold theo mẫu xe, `SEED` trong `config.py`). Cả nhóm dùng chung một cách chia fold, nên kết quả các mô hình so được với nhau.
+- Đánh giá chéo bằng `evrange.cv` (5 fold chia theo mẫu xe theo ý tưởng GroupKFold, `SEED` trong `config.py`). Cả nhóm dùng chung một cách chia fold, nên kết quả các mô hình so được với nhau.
 - Chỉ số trên dữ liệu chưa thấy (out-of-fold) luôn tính bằng **km**. Mô hình dùng log thì đổi ngược về km trước khi gọi `evrange.metrics`.
 - Chỉ số trên train (R², R² hiệu chỉnh, AIC, BIC, bảng hệ số) lấy từ mô hình fit trên toàn bộ dữ liệu sạch.
 
@@ -65,7 +68,7 @@ Schema của `results/metrics/Mx.json`:
 }
 ```
 
-`target_scale` là `"km"` hoặc `"log"` (thang dùng khi fit; chỉ số CV luôn tính bằng km). `key_coef` là hệ số của dung lượng pin, TV4 dùng để so sánh ở mục 4.7. Với mô hình không có khoảng tin cậy (mô hình có phạt như M5), `ci_low` và `ci_high` là `null`.
+`target_scale` là `"km"` hoặc `"log"` (thang dùng khi fit; chỉ số CV luôn tính bằng km). `key_coef` là hệ số của dung lượng pin, TV4 dùng để so sánh ở mục 4.4.1 của report. Với mô hình không có khoảng tin cậy (mô hình có phạt như M5), `ci_low` và `ci_high` là `null`.
 
 ## 4. Report LaTeX
 
@@ -73,13 +76,14 @@ Schema của `results/metrics/Mx.json`:
 - Bảng và hình do notebook sinh ra thì chèn bằng macro, **không chép số bằng tay**:
   - `\inputtable{M1_coef}` chèn `report/tables/M1_coef.tex`
   - `\modelfig{M1/qq}{Chú thích}{fig:m1-qq}` chèn `report/figures/M1/qq.pdf`
+  - `\modelfigfixed{...}` giống `\modelfig` nhưng ghim hình đúng chỗ viết (dùng khi hình dễ bị đẩy sang mục sau).
   Nếu file chưa có, PDF hiện khung "chưa có" thay vì lỗi, nên report luôn build được.
-- Chạy lại notebook là bảng và hình trong report tự cập nhật.
+- Chạy lại notebook là bảng và hình trong report tự cập nhật. Các bảng gọn `compact_*` và hình `comparison/diag_grid` mà chương 2, 4 dùng thì sinh lại bằng `python scripts/make_compact_tables.py` (chạy sau các notebook).
 - Hình vẽ tay hoặc ảnh chụp app để trong `report/figures/<thư mục của mình>/`.
 - Label: `fig:<mô hình hoặc chương>-<tên>`, `tab:...`, `sec:...`, `eq:...`. Ví dụ `fig:m2-qq`, `tab:comparison`.
 - Chỗ chưa viết đánh dấu `\todo{...}` (hiện chữ đỏ trong PDF). Trước khi nộp TV5 tìm và xoá hết.
 - Tài liệu tham khảo: thêm entry vào `report/references.bib`, trích bằng `\cite{key}`.
-- Viết tiếng Việt, dùng dấu phẩy thập phân thống nhất với bảng (TV5 chốt), đơn vị km, kWh, Wh/km.
+- Viết tiếng Việt, dùng **dấu phẩy thập phân** (đã chốt). `export.save_table_tex` tự đổi dấu chấm sang dấu phẩy khi xuất bảng, nên không sửa tay file `.tex` sinh ra. Đơn vị km, kWh, Wh/km.
 
 ## 5. Diễn giải
 

@@ -1,0 +1,10 @@
+% =============================================================================
+% 3.3 M2: Log-log in battery capacity and energy consumption
+% =============================================================================
+\section{M2: Log-log in battery capacity and energy consumption}\label{sec:M2-design}
+\begin{equation}\label{eq:M2}
+  \log(\range) = \beta_0 + \beta_1 \log(\pin) + \beta_2 \log(\text{consumption}) + \varepsilon,
+\end{equation}
+together with the reduced version $\log(\range) = \gamma_0 + \gamma_1 \log(\pin) + \varepsilon$. All three variables are positive, so the natural logarithm is defined on the whole dataset.
+
+\textbf{Design rationale:} from the unit relationship between kWh, Wh/km and km (Section~\ref{sec:data-leak-vif}), if \texttt{range\_km} is approximately $\pin\times 1000/\text{consumption}$, then on the log scale there is a linear relationship with elasticities $\beta_1 = 1$ and $\beta_2 = -1$. M2 tests this hypothesis directly instead of assuming it, while the reduced version shows the effect of dropping the consumption variable. To avoid the downward bias of the back-transformation $\exp(\widehat{\log\range})$ (which estimates the median rather than the mean), predictions are multiplied by the smearing factor $\hat s = \frac{1}{n}\sum_i \exp(e_i)$~\cite{duan1983smearing}, computed separately on the training residuals of each fold. The group also refits M2 after removing the 20 cars whose leakage ratio lies in $[0.98, 1.02]$ to check sensitivity.

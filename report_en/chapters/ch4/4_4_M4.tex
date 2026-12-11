@@ -1,0 +1,22 @@
+% =============================================================================
+% 4.3.3 M4: With interactions
+% =============================================================================
+\subsection{M4: With interactions}\label{sec:M4-results}
+Despite adding 8 parameters, M4 improves on M3 by every criterion: adjusted $R^2$ increases ($0.918 \to 0.931$), AIC ($4600.8 \to 4521.9$) and BIC ($4663.3 \to 4617.7$) both decrease, and the CV RMSE drops by 1.5~km ($32.1 \to 30.6$~km; MAE $24.8 \to 23.3$~km).
+
+\begin{figure}[!htbp]
+  \centering
+  \figslot{M4/slopes}{0.58\linewidth}
+  \caption{Battery slope in M4 according to Equation~\eqref{eq:M4-slope} (by body type, computed for AWD; by drivetrain, computed for SUV). Thick segments: 95\% OLS CI; thin segments: 95\% CI clustered by car model}\label{fig:M4-slopes}
+\end{figure}
+
+\paragraph{Testing group-specific slopes by vehicle type.} The partial $F$-test against M3 rejects the hypothesis of a homogeneous battery slope ($F = 12.5$, 8 and 454 degrees of freedom, $p \approx 3\times 10^{-16}$); the conclusion holds under both HC3 and cluster-robust SE ($p < 10^{-4}$ for each block of battery $\times$ body type and battery $\times$ drivetrain interactions). For the SUV--AWD reference group, the slope is $\hat\beta_1 = 3.32$~km/kWh (95\% OLS CI $[2.94, 3.70]$). Figure~\ref{fig:M4-slopes} shows a clear differentiation: among AWD cars, the slope increases from 2.19~km/kWh (van) to 4.16 (sedan) and 4.64 (hatchback); among SUVs, FWD (4.65) and RWD (4.34) are both higher than AWD. Pairwise comparisons show that van, hatchback and Station/Estate differ from SUV, and FWD and RWD differ from AWD, at the 5\% level under all three types of SE (sedan $-$ SUV reaches $p_{\text{cluster}} = 0.052$; liftback $-$ SUV is not significant; since no multiple-testing correction is applied, borderline differences such as Station/Estate with $p_{\text{cluster}} = 0.026$ should be read with caution). Averaged over the group proportions in the data, the average slope of M4 is 4.29~km/kWh $[4.02, 4.56]$: M4 does not change the average effect of battery capacity but reveals that it is unevenly distributed across groups. Table~\ref{tab:M4-coef} presents all 23 coefficients; since battery capacity is mean-centered, the dummy coefficients are differences in range at the mean battery capacity relative to an AWD SUV: vans are 81.0~km lower and sedans 60.5~km higher, both significant under all three types of SE. Among the control variables, length keeps a significant negative coefficient under both types of SE ($-0.030$~km/mm, $p_{\text{OLS}} < 0.001$, $p_{\text{cluster}} = 0.030$); DC charging has a positive coefficient that is significant under OLS ($+0.110$~km/kW, $p_{\text{OLS}} = 0.0076$) but loses significance at the 5\% level under cluster-robust SE ($p_{\text{cluster}} = 0.073$); while top speed ($p_{\text{OLS}} = 0.14$, $p_{\text{cluster}} = 0.37$) and acceleration time ($p_{\text{OLS}} = 0.78$, $p_{\text{cluster}} = 0.73$) are both non-significant, possibly because of the strong correlation between them ($r = -0.82$; VIF 6.1 and 7.5).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Coefficients of M4 (23 parameters; battery capacity mean-centered, reference categories SUV and AWD) under three ways of computing standard errors: OLS, HC3 and clustered by 162 car models}\label{tab:M4-coef}
+  \scriptsize
+  \inputtable{M4_coef_full}
+\end{table}
+
+\paragraph{Prediction trade-off.} The 1.5~km improvement of M4 is not uniform across groups: the RMSE drops sharply for hatchbacks ($27.0 \to 15.9$~km) and vans ($25.9 \to 18.3$~km), but increases for Station/Estate ($34.6 \to 40.1$~km) and sedans ($38.4 \to 40.9$~km). On fold~0 alone (which contains 14/27 Station/Estate cars), the RMSE increases by 2.5~km because the group-specific slope of this small group is estimated from only the remaining 13 cars - an illustration of the risk of estimation variance when parameters are added for groups with few observations.
