@@ -28,7 +28,9 @@ Quy trình làm sạch được triển khai bằng pandas và NumPy~\cite{mckin
 Sau làm sạch còn \textbf{477 dòng, 19 cột và 162 mẫu xe}. Năm biến số còn lại (\texttt{width\_mm}, \texttt{height\_mm}, \texttt{torque\_nm}, \texttt{towing\_capacity\_kg}, \texttt{cargo\_volume\_l}) chỉ dùng khi khám phá tương quan, không đưa vào tập biến mô hình.
 
 \section{Trực quan hóa và đặc điểm phân phối}\label{sec:data-viz}
-Các biểu đồ được vẽ bằng Matplotlib~\cite{hunter2007matplotlib}. Biến mục tiêu \texttt{range\_km} trải từ 135 đến 685~km (trung bình 393~km, trung vị 400~km, độ lệch chuẩn 103~km), phân phối gần đối xứng (skewness $-0{,}16$) và không có ngoại lai theo quy tắc $1{,}5\,\text{IQR}$. Phép lấy log làm phân phối lệch trái hơn (skewness $-0{,}83$), nên nhóm giữ \texttt{range\_km} ở thang km cho các mô hình cơ sở; M2 dùng log chỉ vì dạng hàm nhân/chia.
+Các biểu đồ được vẽ bằng Matplotlib~\cite{hunter2007matplotlib}. Biến mục tiêu \texttt{range\_km} trải từ 135 đến 685~km (trung bình 393~km, trung vị 400~km, độ lệch chuẩn 103~km), phân phối gần đối xứng (skewness $-0{,}16$, hình~\ref{fig:eda-range-hist}) và không có ngoại lai theo quy tắc $1{,}5\,\text{IQR}$. Phép lấy log làm phân phối lệch trái hơn (skewness $-0{,}83$), nên nhóm giữ \texttt{range\_km} ở thang km cho các mô hình cơ sở; M2 dùng log chỉ vì dạng hàm nhân/chia.
+
+\modelfigfixed[0.7\linewidth]{eda/range_hist}{Phân phối của \texttt{range\_km} (trái) và $\log(\texttt{range\_km})$ (phải)}{fig:eda-range-hist}
 
 \begin{table}[htbp]
   \centering
