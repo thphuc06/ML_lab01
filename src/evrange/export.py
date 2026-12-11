@@ -89,21 +89,6 @@ def save_oof(model: str, cv_result: CVResult) -> Path:
     return path
 
 
-# Số thập phân dạng 12.34 đứng riêng (không dính chữ như "ID.3", không thuộc chuỗi như "5.2.0").
-_DECIMAL_POINT = re.compile(r"(?<![A-Za-z0-9.])(\d+)\.(\d+)(?![.\d])")
-
-
-def _vn_decimal(tex: str) -> str:
-    """Đổi dấu thập phân sang dấu phẩy theo chuẩn tiếng Việt (0.755 -> 0,755) trong thân bảng.
-
-    Bỏ qua dòng \\begin{tabular}{...} vì đặc tả cột có độ dài như p{2.9cm}.
-    """
-    lines = tex.split("\n")
-    return "\n".join(
-        line if line.startswith("\\begin{tabular}") else _DECIMAL_POINT.sub(r"\1,\2", line) for line in lines
-    )
-
-
 def save_table_tex(
     df: pd.DataFrame,
     name: str,
@@ -111,12 +96,12 @@ def save_table_tex(
     formatters: dict[str, str] | None = None,
     index: bool = True,
     column_format: str | None = None,
+    decimal_comma: bool = True,
 ) -> Path:
     """Ghi bảng ra report/tables/<name>.tex dưới dạng tabular (booktabs).
 
     Chỉ ghi phần tabular, không có môi trường table, caption, label: người viết chương tự bọc bằng
     \\begin{table}...\\inputtable{<name>}...\\end{table}. Ký tự đặc biệt của LaTeX (như _) được escape.
-    Số thập phân được ghi với dấu phẩy (0,755) theo chuẩn tiếng Việt của report.
 
     Args:
         precision: số chữ số thập phân mặc định cho cột số.
@@ -124,6 +109,8 @@ def save_table_tex(
         index: có in cột index hay không.
         column_format: căn cột kiểu LaTeX, ví dụ "lp{5cm}r" để cột chữ dài tự xuống dòng;
             mặc định l cho cột chữ, r cho cột số.
+        decimal_comma: đổi dấu thập phân sang dấu phẩy theo quy ước tiếng Việt của report (3,14 thay vì 3.14).
+            Dòng \\begin{tabular} không bị đổi vì có độ rộng cột như p{2.9cm}.
     """
     table = df if index else df.reset_index(drop=True)
     fmt = {c: f"{{:.{precision}f}}" for c in table.columns if pd.api.types.is_float_dtype(table[c])}
@@ -135,11 +122,14 @@ def save_table_tex(
     align = column_format or (
         ("l" if index else "") + "".join("r" if pd.api.types.is_numeric_dtype(t) else "l" for t in table.dtypes)
     )
-    tex = _vn_decimal(styler.to_latex(hrules=True, column_format=align))
+    tex = styler.to_latex(hrules=True, column_format=align)
+    if decimal_comma:
+        head, _, body = tex.partition("\n")
+        tex = head + "\n" + re.sub(r"(?<=\d)\.(?=\d)", ",", body)
 
     path = config.TABLES_DIR / f"{name}.tex"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(tex, encoding="utf-8")
+    path.write_text(tex, encoding="utf-8", newline="\n")  # LF trên mọi hệ điều hành, tránh diff giả
     return path
 
 

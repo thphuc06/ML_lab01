@@ -2,11 +2,11 @@
 % 4.1 So sánh tổng quan năm mô hình (và 4.2 Chẩn đoán giả định chung)
 % =============================================================================
 \section{So sánh tổng quan năm mô hình}\label{sec:comparison}
-Cả năm mô hình đều được đánh giá trên cùng 5 fold GroupKFold theo mẫu xe và quy đổi dự đoán về cùng đơn vị \textbf{km} (bảng~\ref{tab:comparison}, hình~\ref{fig:comparison-cv}). Các chỉ số trên train chỉ so trực tiếp giữa các mô hình cùng biến mục tiêu (M2 fit trên $\log\range$, còn M5 có phạt nên không báo $R^2$ hiệu chỉnh, AIC, BIC).
+Cả năm mô hình đều được đánh giá trên cùng 5 fold chia theo mẫu xe (mục~\ref{sec:data-split}) và quy đổi dự đoán về cùng đơn vị \textbf{km} (bảng~\ref{tab:comparison}, hình~\ref{fig:comparison-cv}). Các chỉ số trên train chỉ so trực tiếp giữa các mô hình cùng biến mục tiêu (M2 fit trên $\log\range$, còn M5 có phạt nên không báo $R^2$ hiệu chỉnh, AIC, BIC).
 
 \begin{table}[!htbp]
   \centering
-  \caption{So sánh độ khớp trên train và lỗi trên dữ liệu chưa thấy (5-fold GroupKFold, thang km). *Ridge là đại diện chính của M5; $R^2$ train, AIC, BIC của M2 tính trên thang log nên không so trực tiếp với mô hình thang km}\label{tab:comparison}
+  \caption{So sánh độ khớp trên train và lỗi trên dữ liệu chưa thấy (5 fold theo mẫu xe, thang km). *Ridge là đại diện chính của M5; $R^2$ train, AIC, BIC của M2 tính trên thang log nên không so trực tiếp với mô hình thang km}\label{tab:comparison}
   \scriptsize
   \inputtablefit{compact_comparison}
 \end{table}
@@ -17,7 +17,7 @@ Cả năm mô hình đều được đánh giá trên cùng 5 fold GroupKFold th
   \caption{$R^2$, RMSE và MAE qua 5 fold của năm mô hình (đường xám: từng fold; điểm màu: trung bình $\pm$ độ lệch chuẩn)}\label{fig:comparison-cv}
 \end{figure}
 
-\paragraph{Xếp hạng và độ ổn định trên dữ liệu chưa thấy.} Theo RMSE CV (MAE cho cùng thứ tự): M5 Ridge (26,3~km) $<$ M5 Lasso (27,0~km) $<$ M2 (29,7~km) $<$ M4 (30,6~km) $<$ M3 (32,1~km) $\ll$ M1 (48,4~km). So theo cặp trên từng fold (hình~\ref{fig:comparison-cv}), M3 và M4 đều thắng M1 ở cả 5/5 fold, M4 thắng M3 ở 4/5 fold (một fold chỉ chênh 0,1~km), còn M2 và M5 thắng M4 ở 4/5 fold. Tuy nhiên, thứ hạng gắn liền với tập biến đầu vào: M2 và M5 dùng thêm mức tiêu thụ điện (M5 thêm hãng xe), còn trong nhóm chỉ dùng tám biến của ứng dụng, M4 hơn M3 đúng 1,5~km cả RMSE lẫn MAE --- nhỏ hơn nhiều so với độ lệch chuẩn giữa các fold (4,7 và 5,5~km). Về độ ổn định, M2 ít dao động nhất ($\Delta R^2 = 0{,}05$; ĐLC RMSE 3,4~km), tiếp theo là M4 (0,08; 4,7~km) và M3 (0,10; 5,5~km); M5 đạt trung bình thấp nhất nhưng dao động lớn hơn ($\Delta R^2 = 0{,}12$; RMSE từ 20,4 đến 39,0~km), còn M1 dao động mạnh nhất ($\Delta R^2 = 0{,}26$). Fold kém nhất ở cả năm mô hình đều là fold có tỉ lệ van cao nhất (15\%).
+\paragraph{Xếp hạng và độ ổn định trên dữ liệu chưa thấy.} Theo RMSE CV (MAE cho cùng thứ tự): M5 Ridge (26,3~km) $<$ M5 Lasso (27,0~km) $<$ M2 (29,7~km) $<$ M4 (30,6~km) $<$ M3 (32,1~km) $\ll$ M1 (48,4~km). So theo cặp trên từng fold (hình~\ref{fig:comparison-cv}), M3 và M4 đều thắng M1 ở cả 5/5 fold, M4 thắng M3 ở 4/5 fold (một fold chỉ chênh 0,1~km), còn M2 và M5 thắng M4 ở 4/5 fold. Tuy nhiên, thứ hạng gắn liền với tập biến đầu vào: M2 và M5 dùng thêm mức tiêu thụ điện (M5 thêm hãng xe), còn trong nhóm chỉ dùng tám biến của ứng dụng, M4 hơn M3 đúng 1,5~km cả RMSE lẫn MAE - nhỏ hơn nhiều so với độ lệch chuẩn giữa các fold (4,7 và 5,5~km). Về độ ổn định, M2 ít dao động nhất ($\Delta R^2 = 0{,}05$; ĐLC RMSE 3,4~km), tiếp theo là M4 (0,08; 4,7~km) và M3 (0,10; 5,5~km); M5 đạt trung bình thấp nhất nhưng dao động lớn hơn ($\Delta R^2 = 0{,}12$; RMSE từ 20,4 đến 39,0~km), còn M1 dao động mạnh nhất ($\Delta R^2 = 0{,}26$). Fold kém nhất ở cả năm mô hình đều là fold có tỉ lệ van cao nhất (15\%).
 
 \paragraph{Loss trên train và độ lỗi thực tế.} Hiệu $\text{RMSE CV} - \text{RMSE train}$ tăng đơn điệu theo số tham số: $-0{,}6$~km ở M1 (2 tham số), $2{,}9$~km ở M3 (15), $4{,}2$~km ở M4 (23), $6{,}4$~km ở M5 Ridge (50) và $7{,}3$~km ở M5 Lasso. Mô hình càng nhiều tham số thì loss trên train càng đánh giá thấp sai số khi gặp mẫu xe mới: chênh lệch RMSE train giữa M3 và M4 là 2,8~km, gần gấp đôi mức cải thiện thực tế 1,5~km trên CV.
 

@@ -16,8 +16,12 @@ Tạo submission/Group <GROUP_ID>.zip gồm:
 
 import argparse
 import re
+import sys
 import zipfile
 from pathlib import Path
+
+# Console Windows mặc định cp1252 không in được tiếng Việt: lỗi UnicodeEncodeError trước khi kịp ghi links.txt.
+sys.stdout.reconfigure(encoding="utf-8")
 
 GROUP_ID = "2"  # Mã nhóm chính thức dùng cho tên file nộp Group 2.zip
 GITHUB_URL = "https://github.com/thphuc06/ML_lab01"

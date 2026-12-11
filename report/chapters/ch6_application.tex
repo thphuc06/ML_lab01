@@ -8,7 +8,7 @@
 
 \textbf{Cảnh báo ngoại suy:} khi một biến số vượt khỏi miền huấn luyện (ví dụ nhập pin 170~kWh vượt mức tối đa 118~kWh), ứng dụng vẫn trả kết quả dự đoán đồng thời hiển thị cảnh báo nêu rõ tên biến và khoảng đã quan sát. Lưu ý cảnh báo này kiểm tra từng biến riêng lẻ nên một tổ hợp thông số ít gặp vẫn có thể nằm trong miền từng biến.
 
-\modelfig[0.80\linewidth]{app/overview}{Giao diện chính của ứng dụng EV Range Lab (form thông số, dự đoán, KDB 95\% và chỉ số CV của M3)}{fig:app-overview}
+\modelfigfixed[0.80\linewidth]{app/overview}{Giao diện chính của ứng dụng EV Range Lab (form thông số, dự đoán, khoảng dự báo 95\% và chỉ số CV của M3)}{fig:app-overview}
 
 \section{Tích hợp mô hình M3 và trực quan hóa}
 Notebook M3 fit trên 477 quan sát sạch và xuất mô hình (\texttt{M3.pkl}) cùng metadata (\texttt{M3\_meta.json}) vào \texttt{results/models/}. Backend FastAPI~\cite{fastapi} nạp hai tệp khi khởi động và giữ nguyên công thức cùng mã hóa biến phân loại; frontend React~\cite{react} đọc metadata để dựng form và gửi tám giá trị thô tới \texttt{/api/predict}.
