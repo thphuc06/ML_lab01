@@ -1,0 +1,13 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+Mô hình & Hệ số / Giả thuyết & Ước lượng & SE (OLS) & $p$ (OLS) & SE / $t,F$ (HC3) & $p$ (HC3) & SE / $t,F$ (cụm) & $p$ (cụm) \\
+\midrule
+\multirow{2}{*}{M1 (km)} & Hệ số chặn & 61,783 & 8,517 & $1{,}7\times10^{-12}$ & — & — & — & — \\
+ & Pin (kWh), $H_0:\beta_1=0$ & 4,475 & 0,111 & $1{,}1\times10^{-155}$ & SE 0,114 & $8{,}4\times10^{-151}$ & SE 0,155 & $1{,}1\times10^{-65}$ \\
+\midrule
+\multirow{4}{*}{M2 (log)} & Hệ số chặn & 4,905 & 0,095 & $4{,}8\times10^{-197}$ & — & — & — & — \\
+ & $\log(\pin)$, $H_0:\beta_1=1$ & 1,037 & 0,013 & 0,004 & $t=2{,}50$ & 0,013 & $t=1{,}42$ & 0,16 \\
+ & $\log(\text{tiêu thụ})$, $H_0:\beta_2=-1$ & $-0{,}668$ & 0,021 & $1{,}5\times10^{-45}$ & $t=9{,}66$ & $2{,}8\times10^{-20}$ & $t=5{,}39$ & $2{,}5\times10^{-7}$ \\
+ & Đồng thời $\beta_1=1, \beta_2=-1$ & — & — & $1{,}6\times10^{-61}$ & $F=137{,}9$ & $6{,}4\times10^{-48}$ & $F=42{,}7$ & $1{,}4\times10^{-15}$ \\
+\bottomrule
+\end{tabular}

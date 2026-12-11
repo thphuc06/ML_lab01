@@ -1,29 +1,10 @@
-% 3.4 M3. Đa biến dùng cho ứng dụng (TV3, Học)
+% =============================================================================
+% 3.4 M3: Đa biến dùng cho ứng dụng
+% =============================================================================
 \section{M3: Đa biến dùng cho ứng dụng}\label{sec:M3-design}
+\begin{equation}\label{eq:M3}
+  \range = \beta_0 + \beta_1\pin + \boldsymbol\beta_{\text{kt}}^\top \mathbf{x}_{\text{kt}} + \boldsymbol\gamma^\top\mathbf{d}_{\text{dẫn động}} + \boldsymbol\delta^\top\mathbf{d}_{\text{thân xe}} + \varepsilon,
+\end{equation}
+trong đó $\mathbf{x}_{\text{kt}}$ gồm năm biến số bổ sung trên thang gốc: tốc độ tối đa (km/h), tăng tốc 0--100~km/h (s), sạc nhanh DC 10--80\% (kW), số chỗ ngồi và chiều dài (mm); hai biến phân loại dùng mã hóa biến giả với nhóm tham chiếu mặc định là AWD và Coupe/Cabriolet (tổng 15 tham số).
 
-M3 dự đoán quãng đường thực tế ước tính sau một lần sạc (\texttt{range\_km}, km)
-từ tám thông số có thể tra trong bảng thông số kỹ thuật và nhập vào ứng dụng.
-Ngoài dung lượng pin của M1, M3 dùng thêm các đặc điểm về vận hành, kích thước
-và nhóm xe để phân biệt các xe có cùng dung lượng pin. Bộ đầu vào này cho phép
-dự đoán từ thông số kỹ thuật và tránh dùng mức tiêu thụ điện có thể được suy
-ra từ chính quãng đường ở một số xe (mục~\ref{sec:data-leak-vif}).
-
-\begin{multline}\label{eq:M3}
-  \range = \beta_0 + \beta_1 \pin + \beta_2 \text{tốc độ} + \beta_3 \text{tăng tốc}
-    + \beta_4 \text{sạc DC} \\
-  + \beta_5 \text{số chỗ} + \beta_6 \text{chiều dài}
-  + \boldsymbol{\gamma}^{\top}\mathbf{d}_{\text{dẫn động}}
-  + \boldsymbol{\delta}^{\top}\mathbf{d}_{\text{thân xe}} + \varepsilon .
-\end{multline}
-
-\paragraph{Biến và mã hóa.} M3 fit bằng OLS, giữ sáu biến số trên thang gốc:
-dung lượng pin (kWh), tốc độ tối đa (km/h), thời gian tăng tốc 0--100~km/h (s),
-công suất sạc DC trung bình trong khoảng 10--80\% pin (kW), số chỗ ngồi và
-chiều dài xe (mm). Hai biến phân loại dùng mã hóa biến giả với nhóm tham chiếu
-AWD cho kiểu dẫn động và Coupe/Cabriolet cho kiểu thân xe. Mỗi mức còn lại có
-một biến nhận giá trị 1 nếu xe thuộc mức đó và 0 nếu không. Mỗi hệ số biến giả
-là chênh lệch dự đoán so với nhóm tham chiếu khi các biến khác giữ nguyên.
-
-\paragraph{Câu hỏi đánh giá.} Tám thông số này dự đoán quãng đường của mẫu xe chưa
-gặp chính xác đến đâu? Sai số có giảm so với M1 chỉ dùng pin, và hệ số pin thay
-đổi thế nào khi giữ nguyên các thông số còn lại?
+\textbf{Lý do thiết kế:} M3 mở rộng M1 bằng bảy thông số kỹ thuật có thể tra cứu trực tiếp để phân biệt các xe cùng dung lượng pin. Nhóm chủ động không đưa \texttt{efficiency\_wh\_km} vào M3 vì cột này trộn hai định nghĩa khác nhau trong dữ liệu nguồn (mục~\ref{sec:data-source}) và không có quy chuẩn thống nhất để người dùng tự nhập vào giao diện ứng dụng. M3 kiểm chứng xem bộ tám thông số này giảm sai số bao nhiêu so với M1 và hệ số pin thay đổi ra sao khi kiểm soát các thông số còn lại.

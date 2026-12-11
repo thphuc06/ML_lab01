@@ -1,34 +1,10 @@
 % =============================================================================
-% 3.3 M2. Log-log dạng vật lý: thiết kế
-% Chủ: TV2 (Loan) · Mục tiêu: khoảng nửa trang · Notebook: notebooks/M2_loglog.ipynb
+% 3.3 M2: Log-log theo pin và mức tiêu thụ
 % =============================================================================
-\section{M2: Log-log dạng vật lý}\label{sec:M2-design}
-
-\paragraph{Câu hỏi.} Range có tỉ lệ thuận với pin và tỉ lệ nghịch với mức tiêu thụ như công thức range = pin / mức tiêu thụ không? Kiểm định $\beta_1 = 1$ và $\beta_2 = -1$; so với bản chỉ có $\log(\pin)$.
-
-\paragraph{Công thức.}
+\section{M2: Log-log theo pin và mức tiêu thụ}\label{sec:M2-design}
 \begin{equation}\label{eq:M2}
-  \log(\range) = \beta_0 + \beta_1 \log(\pin) + \beta_2 \log(\text{tiêu thụ}) + \varepsilon
+  \log(\range) = \beta_0 + \beta_1 \log(\pin) + \beta_2 \log(\text{tiêu thụ}) + \varepsilon,
 \end{equation}
-và bản rút gọn $\log(\range) = \gamma_0 + \gamma_1 \log(\pin) + \varepsilon$.
+kèm bản rút gọn $\log(\range) = \gamma_0 + \gamma_1 \log(\pin) + \varepsilon$. Cả ba biến đều dương nên phép lấy log tự nhiên xác định trên toàn dữ liệu.
 
-\paragraph{Biến và phép biến đổi.} Hai biến đầu vào là dung lượng pin (kWh) và mức tiêu thụ điện
-(Wh/km), không có biến giả. Lấy logarit tự nhiên cho cả biến mục tiêu và hai biến đầu vào; cả ba biến đều dương trên
-dữ liệu sạch nên phép biến đổi xác định với mọi xe.
-
-\paragraph{Lý do thiết kế.} Nếu range đúng bằng pin chia mức tiêu thụ thì
-$\log(\range) = \log 1000 + \log(\pin) - \log(\text{tiêu thụ})$: một quan hệ tuyến tính trên thang log với
-$\beta_1 = 1$ và $\beta_2 = -1$. Mô hình~\eqref{eq:M2} vì vậy cho phép kiểm tra dạng quan hệ này bằng dữ liệu thay vì
-giả định nó. Trên thang log, hệ số là độ co giãn: khi các biến khác giữ nguyên, pin tăng 1\% thì range thay đổi
-khoảng $\beta_1$\%. Mức tiêu thụ gần như không tương quan tuyến tính với range ($r = 0{,}02$,
-mục~\ref{sec:data-viz}) nhưng tương quan dương với pin; bản rút gọn cho thấy bỏ biến này thì hệ số của pin thay đổi ra
-sao. Khoảng 4,2\% số xe (20 xe) có mức tiêu thụ đúng bằng pin chia range (mục~\ref{sec:data-leak-vif}); với các xe
-này phương trình trên đúng tuyệt đối, nên M2 được fit lại khi bỏ nhóm này để kiểm tra độ nhạy.
-
-\paragraph{Đổi dự đoán về km.} $\exp\bigl(\widehat{\log \range}\bigr)$ ước lượng trung vị chứ không phải trung bình của
-range, nên dự đoán có xu hướng thấp. Dự đoán được nhân với hệ số smearing
-$\hat s = \frac1n \sum_i \exp(e_i)$~\cite{duan1983smearing}, trong đó $e_i$ là phần dư log trên phần huấn luyện của
-từng fold, để không dùng thông tin của fold kiểm tra.
-
-\paragraph{Giả thuyết.} $H_0$: $\beta_1 = 1$; $H_0$: $\beta_2 = -1$; và $H_0$ đồng thời cả hai (kiểm định $F$).
-Bác bỏ giả thuyết đồng thời nghĩa là dữ liệu không khớp với dạng range = pin / mức tiêu thụ.
+\textbf{Lý do thiết kế:} từ mối liên hệ đơn vị giữa kWh, Wh/km và km (mục~\ref{sec:data-leak-vif}), nếu \texttt{range\_km} xấp xỉ $\pin\times 1000/\text{tiêu thụ}$ thì trên thang log ta có quan hệ tuyến tính với độ co giãn $\beta_1 = 1$ và $\beta_2 = -1$. M2 kiểm định trực tiếp giả thuyết này thay vì giả định trước, còn bản rút gọn cho thấy tác động khi bỏ biến tiêu thụ. Để tránh thiên lệch thấp khi biến đổi ngược $\exp(\widehat{\log\range})$ (ước lượng trung vị thay vì trung bình), dự đoán được nhân hệ số smearing $\hat s = \frac{1}{n}\sum_i \exp(e_i)$~\cite{duan1983smearing} tính riêng trên phần dư train của từng fold. Nhóm cũng fit lại M2 sau khi loại 20 xe có tỉ số rò rỉ trong $[0{,}98;\ 1{,}02]$ để kiểm tra độ nhạy.

@@ -1,52 +1,15 @@
-% 4.3 M3. Đa biến dùng cho ứng dụng (TV3, Học)
-\section{M3: Đa biến dùng cho ứng dụng}\label{sec:M3-results}
+% =============================================================================
+% 4.3.2 M3: Đa biến dùng cho ứng dụng
+% =============================================================================
+\subsection{M3: Đa biến dùng cho ứng dụng}\label{sec:M3-results}
+M3 nâng $R^2\text{ CV}$ từ 0,755 lên $0{,}893 \pm 0{,}039$, giảm RMSE CV từ 48,4 xuống $32{,}1 \pm 5{,}5$~km và MAE từ 37,3 xuống $24{,}8 \pm 3{,}7$~km so với M1. Bảng~\ref{tab:M3-coef} trình bày đầy đủ 15 hệ số kèm so sánh trực tiếp giữa sai số chuẩn OLS và sai số chuẩn cụm (162 mẫu xe).
 
-M3 được fit theo phương trình~\eqref{eq:M3} với 477 quan sát sạch.
-Bảng~\ref{tab:M3-coef} trình bày hệ số OLS và khoảng tin cậy 95\%;
-bảng~\ref{tab:M3-fit} tóm tắt độ khớp và kết quả trên các mẫu xe chưa gặp.
-
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
-  \caption{Bảng hệ số của M3}\label{tab:M3-coef}
-  \small
-  \inputtablefit{M3_coef}
+  \caption{Bảng hệ số của M3 (nhóm tham chiếu: AWD, Coupe/Cabriolet) kèm sai số chuẩn OLS thông thường và sai số chuẩn theo 162 cụm mẫu xe}\label{tab:M3-coef}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.92}
+  \inputtablefit{compact_M3_coef}
 \end{table}
 
-\begin{table}[htbp]
-  \centering
-  \caption{Độ khớp và đánh giá chéo của M3}\label{tab:M3-fit}
-  \inputtable{M3_fit}
-\end{table}
-
-\paragraph{Độ khớp và độ tổng quát.} Trên toàn bộ dữ liệu dùng để fit,
-$R^2 = 0{,}920$. Đánh giá chéo bằng GroupKFold gom các phiên bản của cùng
-một mẫu xe vào cùng một fold. Trên năm fold kiểm tra, $R^2$ trung bình là
-$0{,}893 \pm 0{,}039$ (trung bình $\pm$ độ lệch chuẩn giữa các fold).
-MAE trung bình $24{,}75$~km là độ lệch tuyệt đối trung bình. RMSE trung bình
-$32{,}07$~km nhạy hơn với những dự đoán lệch nhiều.
-
-\paragraph{Hệ số pin.} Khi các biến khác giữ nguyên, thêm 1~kWh pin tương ứng
-với quãng đường dự đoán tăng $4{,}21$~km. Khoảng tin cậy 95\% theo sai số
-chuẩn OLS thông thường là $[3{,}92; 4{,}50]$~km/kWh. M1 cho $4{,}48$~km/kWh
-khi chỉ xét pin. Hai hệ số mô tả hai quan hệ khác nhau: M1 phản ánh liên hệ
-giữa pin và quãng đường trên toàn mẫu, còn M3 ước lượng liên hệ có điều kiện
-theo các thông số còn lại.
-
-\residpair{M3}
-
-\paragraph{Chẩn đoán.} Trong hình~\ref{fig:M3-resid}, đường LOWESS gần 0
-ở vùng giữa rồi hạ xuống ở vùng dự đoán cao. Độ phân tán thay đổi theo giá
-trị dự đoán, với một phần dư âm gần $-200$~km. Q--Q plot bám đường chuẩn ở
-phần giữa nhưng lệch ở hai đuôi, rõ nhất ở điểm cực trị phía âm.
-Jarque--Bera ($p \approx 3{,}93 \times 10^{-77}$) và Breusch--Pagan
-($p \approx 0{,}016$) lần lượt bác bỏ giả định phần dư chuẩn và phương sai
-không đổi ở mức 5\%. VIF lớn nhất là $20{,}47$, cho thấy có đa cộng tuyến
-đáng kể ở một số biến. Cần thận trọng khi diễn giải từng hệ số và khoảng
-tin cậy OLS thông thường.
-
-\paragraph{Phạm vi sử dụng.} Với cùng cách chia nhóm, M3 nâng $R^2$ CV từ
-$0{,}755$ lên $0{,}893$ so với M1, giảm RMSE trung bình từ $48{,}40$ xuống
-$32{,}07$~km và MAE từ $37{,}32$ xuống $24{,}75$~km. Các thông số bổ sung
-cải thiện dự đoán trên mẫu xe chưa gặp trong đánh giá chéo. M3 phù hợp để
-ước tính quãng đường cho các cấu hình tương tự dữ liệu huấn luyện. Sai số
-có thể lớn ở từng xe, nhất là với tổ hợp thông số ít gặp hoặc khi ngoại suy.
+\paragraph{Diễn giải hệ số và tác động của sai số chuẩn cụm.} Khi giữ nguyên các biến còn lại, thêm 1~kWh pin tương ứng với $+4{,}210$~km (KTC 95\% OLS $[3{,}92;\ 4{,}50]$; KTC cụm $[3{,}78;\ 4{,}64]$, $p_{\text{cụm}} < 10^{-43}$). Các biến phân loại giữ ý nghĩa rất mạnh dưới cả hai loại SE: so với AWD, xe RWD ($+30{,}8$~km) và FWD ($+20{,}6$~km) có quãng đường dự đoán cao hơn; so với Coupe/Cabriolet, Sedan ($+74{,}7$~km), Liftback ($+66{,}4$~km) và Station/Estate ($+50{,}7$~km) đi xa hơn rõ rệt, trong khi Small Passenger Van thấp hơn ($-49{,}6$~km, $p_{\text{cụm}} = 0{,}0073$). Đối với năm biến số bổ sung, bức tranh thay đổi đáng kể khi dùng SE cụm: công suất sạc DC ($+0{,}123$~km/kW, $p_{\text{cụm}} = 0{,}048$) và thời gian tăng tốc ($-2{,}624$~km/s, $p_{\text{cụm}} = 0{,}043$) ở sát ngưỡng 5\%, còn tốc độ tối đa ($-0{,}215$), số chỗ ($-5{,}030$) và chiều dài ($-0{,}023$~km/mm) đều có $p_{\text{OLS}} < 0{,}04$ nhưng \textbf{không còn ý nghĩa thống kê ở mức 5\% theo SE cụm} ($p_{\text{cụm}}$ lần lượt 0,148; 0,130 và 0,089). Điều này minh họa trực tiếp lý do không được tin hoàn toàn vào $p$-value OLS thông thường khi dữ liệu có cấu trúc cụm.

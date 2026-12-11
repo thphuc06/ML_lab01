@@ -1,44 +1,18 @@
 % =============================================================================
-% Chương 1. Bài toán và động lực
-% Chủ: TV1 (Phúc) · Mục tiêu: khoảng 1 trang
-% Trả lời mục 3.1 của đề: động lực, mục tiêu, dự đoán cái gì, dùng biến nào.
+% Chương 1. Bài toán và động lực (mục tiêu: ~0,75 trang)
 % =============================================================================
 \chapter{Bài toán và động lực}\label{ch:problem}
 
-\section{Động lực}\label{sec:motivation}
-Quãng đường đi được sau một lần sạc là một trong những thông số được quan tâm nhiều nhất khi so sánh các mẫu xe
-điện. Tuy nhiên, con số này phụ thuộc đồng thời vào nhiều thông số kỹ thuật khác của xe: dung lượng pin, kích thước,
-kiểu thân xe, hiệu năng. Khi hai xe có cùng dung lượng pin, người xem bảng thông số khó biết xe nào đi xa hơn và
-xa hơn bao nhiêu.
+\section{Động lực và mục tiêu}\label{sec:motivation}
+Quãng đường đi được sau một lần sạc đầy (\texttt{range\_km}) là một thông số cốt lõi khi so sánh các mẫu xe điện, nhưng lại phụ thuộc đồng thời vào nhiều yếu tố như dung lượng pin, kích thước, kiểu thân xe và hiệu năng. Với hai mẫu xe có cùng dung lượng pin, bảng thông số rời rạc không cho biết xe nào đi xa hơn và mỗi yếu tố gắn với quãng đường ra sao khi các yếu tố khác giữ nguyên.
 
-Bài toán có ích cho hai nhóm người dùng. Người mua xe hoặc người so sánh xe có thể ước lượng quãng đường của một
-cấu hình từ những thông số thường được công bố. Người phân tích dữ liệu có thể xem mỗi thông số gắn với quãng đường
-như thế nào khi các thông số khác được giữ nguyên, điều mà bảng thông số rời rạc của từng xe không cho thấy.
+Hồi quy tuyến tính phù hợp cho bài toán này nhờ hệ số có thể diễn giải trực tiếp (số km thay đổi khi một biến tăng một đơn vị) và đi kèm bộ kiểm định giả định rõ ràng. Vì vậy, mục tiêu của đề tài là \textbf{xây dựng và so sánh năm mô hình hồi quy tuyến tính dự đoán \texttt{range\_km} trên các mẫu xe chưa thấy khi huấn luyện}, phân tích vai trò của từng thông số qua hệ số mô hình, và \textbf{đánh giá hồi quy tuyến tính dùng được đến đâu} cho cả hai mục đích giải thích và dự đoán, thay vì chỉ chạy theo sai số nhỏ nhất.
 
-Hồi quy tuyến tính phù hợp với mục tiêu thứ hai vì hệ số của mô hình diễn giải trực tiếp được (số km thay đổi khi một
-biến tăng một đơn vị) và có kiểm định thống kê đi kèm. Bài làm vì vậy chú trọng việc phân tích mô hình có dùng được
-hay không và dùng được đến đâu, hơn là tìm mô hình có sai số nhỏ nhất.
-
-\section{Mục tiêu}\label{sec:goal}
-Xây dựng và so sánh các mô hình hồi quy tuyến tính dự đoán quãng đường \texttt{range\_km} của một mẫu xe điện từ thông
-số kỹ thuật của nó, đánh giá trên các mẫu xe mô hình chưa thấy khi huấn luyện, và từ hệ số của mô hình rút ra mỗi
-thông số gắn với quãng đường như thế nào.
-
-\section{Đầu vào và đầu ra}\label{sec:io}
+\section{Đầu vào, đầu ra và phạm vi}\label{sec:io}
 \begin{itemize}[nosep]
-  \item \textbf{Đầu ra:} \texttt{range\_km}, quãng đường thực tế ước tính sau một lần sạc đầy (km).
-  \item \textbf{Đầu vào (biến số):} dung lượng pin (kWh), mức tiêu thụ điện (Wh/km), tốc độ tối đa (km/h), thời gian
-        tăng tốc 0--100~km/h (s), công suất sạc nhanh DC (kW), số chỗ, chiều dài xe (mm).
-  \item \textbf{Đầu vào (biến phân loại):} kiểu dẫn động (AWD, FWD, RWD), kiểu thân xe, hãng.
+  \item \textbf{Đầu ra (target):} \texttt{range\_km} --- quãng đường thực tế ước tính sau một lần sạc đầy (km).
+  \item \textbf{Đầu vào (biến số):} dung lượng pin (kWh), mức tiêu thụ điện (Wh/km), tốc độ tối đa (km/h), thời gian tăng tốc 0--100~km/h (s), công suất sạc nhanh DC (kW), số chỗ ngồi và chiều dài xe (mm).
+  \item \textbf{Đầu vào (biến phân loại):} kiểu dẫn động (AWD, FWD, RWD), kiểu thân xe, và hãng xe (riêng hãng chỉ dùng ở M5). Mỗi mô hình sử dụng một tập con biến phù hợp với câu hỏi nghiên cứu (chương~\ref{ch:design}).
 \end{itemize}
-Mỗi mô hình dùng một tập con của các biến trên (chương~\ref{ch:design}). Mô tả đầy đủ các cột ở
-bảng~\ref{tab:data-columns}.
 
-\section{Phạm vi}\label{sec:scope}
-\begin{itemize}[nosep]
-  \item \texttt{range\_km} là quãng đường thực tế \emph{ước tính} do ev-database.org công bố, không phải số đo của nhóm
-        và không phải quãng đường theo chuẩn WLTP (mục~\ref{sec:data-verify}). Mô hình học cách dự đoán con số ước tính này.
-  \item Dung lượng pin trong dữ liệu là dung lượng khả dụng (useable), không phải dung lượng danh định.
-  \item Dữ liệu là ảnh chụp danh mục xe tại thời điểm 06/2025 (477 phiên bản sau làm sạch).
-        Kết luận chỉ áp dụng trong vùng giá trị của dữ liệu này.
-\end{itemize}
+\paragraph{Phạm vi dữ liệu.} (i)~\texttt{range\_km} là quãng đường thực tế \emph{ước tính} (\emph{EVDB Real Range}) do ev-database.org công bố, không phải số đo thực nghiệm của nhóm và không phải chuẩn WLTP (mục~\ref{sec:data-source}); (ii)~dung lượng pin là dung lượng \emph{khả dụng} (useable), không phải dung lượng danh định; (iii)~dữ liệu là ảnh chụp danh mục xe tại tháng 06/2025 (477 phiên bản thuộc 162 mẫu xe sau làm sạch), nên mọi kết luận chỉ áp dụng trong miền giá trị của dữ liệu này.

@@ -1,15 +1,15 @@
 \begin{tabular}{llrrrrl}
 \toprule
- & Thang & Hệ số chặn (km) & Hệ số pin (km/kWh) & Loss cuối & Max 10\% cuối & Số vòng tới OLS \\
+ & Thang & Hệ số chặn (km) & Hệ số pin (km/kWh) & Loss cuối & Max 10\% cuối & Vòng đạt $< 10^{-6}$ \\
 \midrule
-OLS dạng đóng &  & 61.783 & 4.475 & 0.0e+00 & 0.0e+00 & — \\
-GD, lr = 3e-4 & gốc & 40.053 & 4.748 & 1.4e-02 & 1.7e-02 & không đạt \\
+OLS dạng đóng &  & 61,783 & 4,475 & 0,0e+00 & 0,0e+00 & — \\
+GD, lr = 3e-4 & gốc & 40,053 & 4,748 & 1,4e-02 & 1,7e-02 & không đạt \\
 GD, lr = 3,5e-4 (phân kỳ) & gốc &  &  &  &  & không đạt \\
-Adam, lr = 0,1 & gốc & 61.783 & 4.475 & 3.4e-13 & 1.5e-03 & 6434 \\
-GD, lr = 0,1 & chuẩn hóa & 61.783 & 4.475 & 0.0e+00 & 0.0e+00 & 72 \\
-Adam, lr = 0,001 & chuẩn hóa & 61.804 & 4.475 & 6.1e-08 & 2.6e-07 & 2555 \\
-Adam, lr = 0,01 & chuẩn hóa & 61.783 & 4.475 & 1.0e-14 & 3.0e-05 & 235 \\
-Adam, lr = 0,1 & chuẩn hóa & 61.790 & 4.475 & 2.2e-08 & 2.2e-08 & 76 \\
-AdamW, lr = 0,01, λ = 0,01 & chuẩn hóa & 61.907 & 4.474 & 4.8e-07 & 6.6e-07 & 2320 \\
+Adam, lr = 0,1 & gốc & 61,783 & 4,475 & 3,4e-13 & 1,5e-03 & 6434 \\
+GD, lr = 0,1 & chuẩn hóa & 61,783 & 4,475 & 0,0e+00 & 0,0e+00 & 72 \\
+Adam, lr = 0,001 & chuẩn hóa & 61,804 & 4,475 & 6,1e-08 & 2,6e-07 & 2555 \\
+Adam, lr = 0,01 & chuẩn hóa & 61,783 & 4,475 & 1,0e-14 & 3,0e-05 & 235 \\
+Adam, lr = 0,1 & chuẩn hóa & 61,790 & 4,475 & 2,2e-08 & 2,2e-08 & 76 \\
+AdamW, lr = 0,01, λ = 0,01 & chuẩn hóa & 61,907 & 4,474 & 4,8e-07 & 6,6e-07 & 2320 \\
 \bottomrule
 \end{tabular}

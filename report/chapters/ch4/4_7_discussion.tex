@@ -1,117 +1,26 @@
 % =============================================================================
-% 4.7 Thảo luận
-% Chủ: TV4 (Minh)
-% Trả lời lời dặn của thầy: mô hình có dùng được không; không phải bài toán nào cũng dùng
-% được hồi quy tuyến tính; hồi quy đơn (M1) khác hồi quy bội (M3).
-% Bảng và hình sinh từ notebooks/90_comparison.ipynb; số của từng mô hình lấy từ mục 4.1--4.5
-% và từ output của notebook M2, M5 (kiểm định, chẩn đoán); Durbin--Watson, Jarque--Bera, VIF của M3 lấy từ
-% notebook 90 mục 6.2 (nạp results/models/M3.pkl).
+% 4.4 Thảo luận tổng hợp (hệ số pin, M1 vs M3, mô hình nào dùng được)
 % =============================================================================
 \section{Thảo luận}\label{sec:discussion}
 
-\subsection{Hệ số của pin qua các mô hình}
-Hệ số của pin ở mọi mô hình được đưa về cùng đơn vị km/kWh: M4 dùng độ dốc trung bình theo tỉ lệ các nhóm xe, M5 dùng
-hệ số đã quy về đơn vị gốc, còn M2 được quy đổi từ độ co giãn tại giá trị trung bình nên chỉ là xấp xỉ. Bốn mô hình
-thang km cho kết quả rất gần nhau (hình~\ref{fig:comparison-battery}): M1 cho 4,48~km/kWh $[4{,}26;\ 4{,}69]$, M3 cho
-4,21 $[3{,}92;\ 4{,}50]$, M4 cho 4,29 $[4{,}02;\ 4{,}56]$ và M5 (Ridge) cho 4,20 (Lasso: 4,27). Từ hồi quy đơn sang hồi
-quy bội, hệ số giảm khoảng 6\%: ở M1, hệ số của pin gộp cả ảnh hưởng của những biến tương quan với pin, như công suất
-sạc DC ($r = 0{,}73$), tốc độ tối đa ($0{,}71$) và chiều dài ($0{,}69$; hình~\ref{fig:eda-corr}), còn ở mô hình bội, hệ
-số chỉ là ảnh hưởng của pin khi các biến khác giữ nguyên. Mức giảm này nhỏ so với độ bất định của ước lượng, vì hệ số của
-M1 nằm trong khoảng tin cậy của M3, và hệ số của M1, M3, M5 đều nằm trong khoảng tin cậy của M4; việc bổ sung các biến
-khác, kể cả mức tiêu thụ và hãng ở M5, không làm thay đổi đáng kể ảnh hưởng trung bình của pin.
-
-\begin{figure}[!htbp]
-  \centering
-  \figslot{comparison/battery_coef}{0.55\linewidth}
-  \caption{Hệ số của dung lượng pin và khoảng tin cậy 95\% qua các mô hình (km/kWh); dấu * là hệ số quy đổi từ độ co
-    giãn tại giá trị trung bình. M5 (Ridge) không có khoảng tin cậy}\label{fig:comparison-battery}
-\end{figure}
-
-Độ co giãn 1,037 của M2 tương ứng khoảng 5,50~km/kWh $[5{,}37;\ 5{,}64]$ tại giá trị trung bình, cao hơn rõ. Chênh lệch
-này phản ánh dạng hàm hơn là một mâu thuẫn: ảnh hưởng biên của mô hình log-log xấp xỉ
-$1{,}037 \times \overline{\range}/\overline{\pin} = 1{,}037 \times 5{,}31 \approx 5{,}50$~km/kWh, trong khi mô hình tuyến
-tính có hệ số chặn dương (61,8~km ở M1) nên ảnh hưởng biên của pin nhỏ hơn tỉ số range/pin. Vì giá trị quy đổi phụ thuộc
-vào điểm được chọn, hệ số của M2 chỉ nên so sánh về chiều và độ lớn tương đối.
+\subsection{Hệ số của dung lượng pin qua các mô hình}
+Đưa về cùng đơn vị km/kWh (hình~\ref{fig:M1-battery}b), bốn mô hình thang km cho ước lượng rất đồng nhất: M1 đạt 4,48 $[4{,}26;\ 4{,}69]$, M3 đạt 4,21 $[3{,}92;\ 4{,}50]$ (KTC cụm $[3{,}78;\ 4{,}64]$), độ dốc trung bình M4 đạt 4,29 $[4{,}02;\ 4{,}56]$ và M5 Ridge đạt 4,20 (Lasso 4,27). Chuyển từ hồi quy đơn sang hồi quy bội chỉ làm hệ số pin giảm khoảng 6\% --- phần M1 gộp từ các biến tương quan với pin như sạc DC ($r=0{,}73$), tốc độ tối đa ($0{,}71$) và chiều dài ($0{,}69$) --- và vẫn nằm trong khoảng tin cậy của M3, M4. Riêng độ co giãn 1,037 của M2 quy đổi tại giá trị trung bình xấp xỉ $1{,}037 \times \overline{\range}/\overline{\pin} = 1{,}037 \times 5{,}31 \approx 5{,}50$~km/kWh $[5{,}37;\ 5{,}64]$; mức cao hơn này phản ánh đặc tính dạng hàm log-log (không có hệ số chặn tuyến tính dương 61,8~km như M1) hơn là mâu thuẫn dữ liệu.
 
 \subsection{Hồi quy đơn và hồi quy bội: M1 so với M3}
-M1 chỉ có pin, nên khác biệt về range giữa các kiểu xe có cùng dung lượng pin nằm cả trong phần dư: trên dữ liệu chưa
-thấy, M1 dự đoán van cao hơn thực tế trung bình 85~km, còn sedan và liftback thấp hơn khoảng 45~km
-(bảng~\ref{tab:comparison-body}). M3 thêm biến giả kiểu thân xe, kiểu dẫn động và các thông số khác, nên hệ số của mỗi
-biến được diễn giải khi các biến còn lại giữ nguyên. Trên dữ liệu chưa thấy, RMSE giảm từ 48,4 xuống 32,1~km (MAE từ
-37,3 xuống 24,8~km; R² từ 0,755 lên 0,893), M3 có RMSE nhỏ hơn M1 ở cả 5 fold, và khoảng chênh R² giữa fold tốt nhất và
-kém nhất giảm từ 0,26 xuống 0,10. Phần dư trung bình của năm nhóm có từ 33 xe trở lên nằm trong khoảng $\pm 2{,}1$~km ở
-M3, so với từ $-85$ đến $+47$~km ở M1; hai nhóm còn lệch là hai nhóm nhỏ, Station/Estate ($-11{,}0$~km; 27 xe) và
-Coupe/Cabriolet ($-9{,}2$~km; 7 xe). Tuy nhiên, biến giả chỉ dịch mức range của từng nhóm, còn độ dốc của pin vẫn chung,
-nên RMSE trong từng nhóm không giảm đều: RMSE của van giảm mạnh (từ 90,0 xuống 25,9~km), của hatchback gần như không đổi
-(28,9 và 27,0~km) và chỉ giảm còn 15,9~km khi độ dốc được phép khác nhau giữa các nhóm (M4,
-mục~\ref{sec:M4-results}). Vì vậy, trên dữ liệu này, khác biệt giữa hồi quy đơn và hồi quy bội không nằm chủ yếu ở hệ số
-của pin, vốn chỉ giảm khoảng 6\%, mà ở khả năng tách ảnh hưởng của kiểu xe khỏi ảnh hưởng của pin; cái giá là 15 tham số
-thay vì 2.
+Bảng~\ref{tab:comparison-body} cho thấy sự khác biệt cốt lõi giữa hồi quy đơn (M1) và hồi quy bội (M3) trên dữ liệu chưa thấy. M1 bỏ qua kiểu xe nên dồn toàn bộ chênh lệch giữa các nhóm vào phần dư (từ $-84{,}7$~km ở van đến $+46{,}7$~km ở sedan). Khi thêm biến giả kiểu thân xe, dẫn động và năm biến số kỹ thuật, M3 giảm RMSE CV 16,3~km (48,4 $\to$ 32,1~km) trên cả 5/5 fold, thu hẹp biên độ $R^2$ giữa các fold từ 0,26 còn 0,10, và đưa độ lệch trung bình của cả năm nhóm lớn ($n \ge 33$) về trong $\pm 2{,}1$~km (hai nhóm còn lệch là hai nhóm nhỏ Station/Estate $-11{,}0$~km và Coupe/Cabriolet $-9{,}2$~km). Tuy nhiên, vì M3 giữ chung một độ dốc pin, RMSE của hatchback gần như không đổi (28,9 $\to$ 27,0~km) và chỉ giảm còn 15,9~km ở M4. Như vậy, trên bộ dữ liệu này, giá trị lớn nhất của hồi quy bội so với hồi quy đơn không nằm ở việc chỉnh hệ số pin (chỉ giảm 6\%) mà ở khả năng tách ảnh hưởng của kiểu xe khỏi pin, với cái giá 15 tham số thay vì 2.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Phần dư trung bình trên dữ liệu chưa thấy (thật $-$ dự đoán, km) theo kiểu thân xe}\label{tab:comparison-body}
-  \footnotesize
+  \caption{Phần dư trung bình trên dữ liệu chưa thấy (thực tế $-$ dự đoán, km) theo kiểu thân xe qua năm mô hình}\label{tab:comparison-body}
+  \scriptsize
   \inputtablefit{comparison_body_bias}
 \end{table}
 
-\subsection{Mô hình nào dùng được}
-Một mô hình có thể phục vụ hai mục đích: \emph{giải thích} (đọc hệ số và kiểm định) và \emph{dự đoán} (sai số khi gặp
-mẫu xe mới). Các vi phạm giả định ảnh hưởng tới hai mục đích này theo những cách khác nhau.
+\subsection{Mô hình nào dùng được cho giải thích và dự đoán}
+Đối chiếu kết quả định lượng (mục~\ref{sec:comparison}) với chẩn đoán giả định (mục~\ref{sec:diagnostics}) cho kết luận rõ theo từng mô hình:
 \begin{itemize}[nosep]
-  \item \textbf{Độc lập.} Giả định là các quan sát độc lập và sai số của chúng không tương quan. Các phiên bản của
-        cùng một mẫu xe có thông số gần trùng nhau (mục~\ref{sec:data-split}), nên thống kê Durbin--Watson của cả bốn
-        mô hình OLS nhỏ hơn 2 rõ rệt (0,66 ở M1; 0,74 ở M2; 0,97 ở M3; 0,98 ở M4), và với M3, M4 trở về xấp xỉ 2 khi
-        thứ tự các dòng được xáo ngẫu nhiên. Khi sai số tương quan dương, hệ số vẫn không chệch nhưng sai số chuẩn
-        thông thường bị ước lượng thấp, nên các giá trị $p$ phải được đọc thận trọng: M1, M2 và M4 được kiểm định lại
-        bằng sai số chuẩn theo cụm mẫu xe, còn bảng hệ số của M3 chỉ dùng sai số chuẩn thông thường. Sai số dự đoán đo
-        bằng đánh giá chéo theo mẫu xe không chịu ảnh hưởng này.
-  \item \textbf{Phương sai không đổi.} Kiểm định Breusch--Pagan bác bỏ giả thuyết này ở cả bốn mô hình OLS ($p$ từ
-        $7 \cdot 10^{-18}$ ở M2 đến $0{,}016$ ở M3). Khi đó hệ số vẫn không chệch
-        nhưng không còn hiệu quả, và sai số chuẩn thông thường không còn đúng; kiểm định vì vậy cần sai số chuẩn vững,
-        và khoảng dự báo tính với một phương sai chung không chính xác như nhau ở mọi mức range.
-  \item \textbf{Phân phối chuẩn của sai số.} Giả định này bị bác bỏ ở M1 ($JB = 40{,}4$), M3 ($JB = 352$; kurtosis 7,2)
-        và M4 ($JB = 258$; kurtosis 6,6), nhưng không bị bác bỏ ở M2 ($p = 0{,}38$): trên thang log, phần dư gần với
-        phân phối chuẩn hơn. Ở M3 và M4, quan sát tách biệt nhất là cùng một xe, Mercedes G~580 (phần dư chuẩn hóa $-6{,}8$
-        và $-6{,}4$). Giả định này không cần để ước lượng OLS không chệch, và với 477 quan sát, các kiểm định $t$, $F$ vẫn
-        dùng được ở mức xấp xỉ.
-  \item \textbf{Dạng tuyến tính và đa cộng tuyến.} Phần dư của M1 lệch có hệ thống theo kiểu thân xe; sau khi thêm biến
-        giả (M3), phần dư trung bình của năm nhóm lớn chỉ còn trong khoảng $\pm 2{,}1$~km, và dưới 1,5~km khi có thêm
-        tương tác (M4; bảng~\ref{tab:comparison-body}). Hồi quy tuyến tính vì vậy dùng được với dữ liệu này nếu có các
-        biến phân loại phù hợp, nhưng không dùng được ở dạng hồi quy đơn để dự đoán cho từng xe. VIF lớn nhất của M3 là
-        20,5, thuộc biến giả SUV do nhóm tham chiếu mặc định của kiểu thân xe là Coupe/Cabriolet, nhóm chỉ có 7 xe; khi
-        lấy SUV làm nhóm tham chiếu (không làm thay đổi giá trị dự đoán), VIF lớn nhất còn 6,8 (thời gian tăng tốc),
-        cùng khoảng 5--10 với M4 (9,9): tương quan khá cao nhưng chưa vượt ngưỡng 10 thường dùng.
+  \item \textbf{M1:} dùng được để tóm tắt xu hướng biên trung bình của pin ($\approx 4{,}5$~km/kWh, đứng vững dưới SE cụm), nhưng \emph{không dùng được} để dự đoán cho từng xe (RMSE 48,4~km, lệch hệ thống theo thân xe).
+  \item \textbf{M2:} dùng được cho cả giải thích độ co giãn lẫn dự đoán khi có sẵn mức tiêu thụ điện (RMSE 29,7~km, ổn định nhất qua các fold và là mô hình duy nhất không bác bỏ tính chuẩn phần dư, $p = 0{,}38$). Hạn chế là đòi hỏi cột mức tiêu thụ vốn không nhất quán định nghĩa và dự đoán thấp trung bình 41~km ở nhóm 20 xe có tiêu thụ thực tế.
+  \item \textbf{M3 và M4:} dùng được cho cả hai mục đích chỉ với tám thông số bảng kỹ thuật (RMSE CV 32,1 và 30,6~km). Cả hai đều cần SE cụm cho kiểm định $t, F$ (bảng~\ref{tab:M3-coef} cho thấy ba biến số ở M3 mất ý nghĩa ở mức 5\% dưới SE cụm) và cùng chịu hạn chế khoảng dự báo 95\% không đồng đều do phương sai thay đổi. M4 chứng minh vững chắc độ dốc pin khác nhau theo kiểu xe nhưng chỉ giảm 1,5~km RMSE tổng thể và nhạy hơn ở nhóm nhỏ.
+  \item \textbf{M5 (Ridge/Lasso):} phù hợp nhất cho \emph{dự đoán} khi biết đủ mức tiêu thụ điện và hãng xe (RMSE 26,3~km), nhưng kém phù hợp cho \emph{giải thích} vì không cung cấp sai số chuẩn và $p$-value, hệ số bị co thiên lệch và Lasso vẫn giữ 46/49 cột.
 \end{itemize}
-Trên cơ sở đó, có thể kết luận cho từng mô hình như sau.
-\begin{itemize}[nosep]
-  \item \textbf{M1} dùng được để giải thích ảnh hưởng trung bình của pin, nhưng không đủ để dự đoán (sai số khoảng
-        48~km, lệch theo nhóm xe).
-  \item \textbf{M2} dùng được cho cả hai mục đích khi biết mức tiêu thụ điện. Với sai số chuẩn theo cụm, giả thuyết độ
-        co giãn theo pin bằng 1 không bị bác bỏ ($p = 0{,}16$), nhưng độ co giãn theo mức tiêu thụ ($-0{,}67$) khác
-        $-1$ rõ rệt ($p \approx 2{,}5 \cdot 10^{-7}$): range xấp xỉ tỉ lệ thuận với pin nhưng không tỉ lệ nghịch với
-        mức tiêu thụ như công thức range = pin $\div$ mức tiêu thụ, phù hợp với việc mức tiêu thụ trong dữ liệu không
-        cùng định nghĩa với range (mục~\ref{sec:data-verify}). M2 có sai số 29,7~km và ổn định nhất giữa các fold,
-        nhưng dự đoán thấp hơn thực tế khoảng 41~km ở nhóm xe có mức tiêu thụ suy ra từ range
-        (mục~\ref{sec:comparison}).
-  \item \textbf{M3 và M4} dùng được cho cả hai mục đích chỉ với tám thông số người dùng tự nhập, với sai số trên dữ
-        liệu chưa thấy khoảng 32~km (M3) và 31~km (M4). Với M3, các kiểm định $t$ dùng sai số chuẩn thông thường nên các
-        biến có $p$ gần 0,05 (tốc độ tối đa, thời gian tăng tốc, số chỗ; bảng~\ref{tab:M3-coef}) cần được đọc thận
-        trọng; giả định một độ dốc chung của pin bị bác bỏ khi so với M4, và kết luận này đứng vững dưới ba cách tính
-        sai số chuẩn.
-  \item \textbf{M5} có sai số trên dữ liệu chưa thấy thấp nhất (26,3~km), nên phù hợp nhất cho mục đích dự đoán khi có
-        đủ mức tiêu thụ và hãng xe; tuy nhiên, mô hình có phạt không cung cấp sai số chuẩn và kiểm định cho hệ số, các
-        hệ số bị co về phía 0, và Lasso vẫn giữ 46 trên 49 cột, nên M5 kém phù hợp cho mục đích giải thích. Khi bỏ mức
-        tiêu thụ, sai số của M5 tăng lên 29,1~km (mục~\ref{sec:M5-results}), gần với M4 (30,6~km) dù M5 vẫn dùng hãng xe
-        và nhiều cột hơn.
-\end{itemize}
-
-\subsection{Mô hình dùng trong ứng dụng}\label{sec:discussion-app}
-Ứng dụng được xây dựng trong đề tài (chương~\ref{ch:application}) dùng M3 để dự đoán. Về đầu vào, M3 chỉ cần tám thông số người dùng tự
-nhập được, trong khi M2 cần mức tiêu thụ điện và M5 cần thêm hãng xe; M1 và M4 cũng chỉ cần tám thông số này. Về sai
-số, RMSE trên dữ liệu chưa thấy của M3 (32,1~km) nhỏ hơn M1 (48,4~km) và lớn hơn M4 (30,6~km) 1,5~km, mức chênh nhỏ hơn
-nhiều so với độ lệch chuẩn của RMSE giữa các fold (4,7 và 5,5~km); M3 vì vậy không phải mô hình có sai số thấp nhất. Cần
-lưu ý hai hạn chế khi đọc kết quả của ứng dụng. Thứ nhất, pin trong M3 chỉ có một độ dốc chung (4,21~km/kWh) cho mọi kiểu
-xe, trong khi M4 cho thấy độ dốc này khác nhau từ 2,19 ở van đến 4,64 ở hatchback (mục~\ref{sec:M4-results}), nên đường
-ảnh hưởng của pin trong ứng dụng không phản ánh sự khác biệt giữa các kiểu xe. Thứ hai, phần dư của M3 có phương sai thay
-đổi (Breusch--Pagan $p = 0{,}016$), nên khoảng dự báo 95\% được tính với một phương sai chung.

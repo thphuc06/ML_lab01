@@ -1,6 +1,6 @@
 # ML Lab 01: Dự đoán quãng đường xe điện bằng hồi quy tuyến tính
 
-Đồ án Lab 01 (Linear Regression), nhóm **[Group-ID]**, 5 thành viên.
+Đồ án Lab 01 (Linear Regression), nhóm **2**, 5 thành viên.
 
 - **Dataset:** [Electric Vehicle Specs 2025](https://www.kaggle.com/datasets/urvishahir/electric-vehicle-specifications-dataset-2025) (Kaggle, nguồn gốc ev-database.org, CC BY 4.0)
 - **Biến cần dự đoán:** `range_km`, quãng đường xe đi được sau một lần sạc (km)
@@ -90,4 +90,4 @@ File PDF nằm ở `report/build/main.pdf`.
 python scripts/make_submission.py
 ```
 
-Script tạo `submission/Group [Group-ID].zip` theo đúng mục 4 của đề. Nhớ thay `GROUP_ID` trong script trước khi nộp.
+Script tạo `submission/Group 2.zip` theo đúng mục 4 của đề.
